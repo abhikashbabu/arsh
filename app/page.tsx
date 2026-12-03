@@ -21,9 +21,12 @@ export default async function HomePage() {
 }
 
 const homeSliderCss = `
-.hero-photo{width:100%;max-height:58vh;aspect-ratio:16/10;min-height:0;align-self:center;background:rgba(255,255,255,.72);border-radius:28px 28px 28px 110px}
-.hero-photo img{object-fit:contain;border-radius:inherit}
-.hero-ctrl{bottom:1.25rem}
+.hero{padding-bottom:4.8rem}
+.slides{width:100%}
+.slide{width:100%;max-width:none;min-height:0;padding:0;display:block}
+.hero-photo{position:relative;width:100%;height:auto;max-height:min(72vh,760px);aspect-ratio:auto;min-height:0;margin:0;border-radius:0;background:#fff;overflow:hidden}
+.hero-photo img{position:relative;inset:auto;display:block;width:100%;height:auto;max-height:min(72vh,760px);object-fit:contain;border-radius:0;box-shadow:none}
+.hero-ctrl{bottom:1rem}
 .hero-ctrl .wrap{justify-content:center;gap:.75rem}
 .hc-btn{width:42px;height:42px;transition:transform .25s,background .25s,color .25s,box-shadow .25s}
 .hc-btn:hover{transform:scale(1.08);box-shadow:0 6px 18px rgba(7,61,120,.22)}
@@ -35,7 +38,7 @@ const homeSliderCss = `
 .dots{align-items:center;gap:.5rem;padding:.35rem .6rem;border-radius:999px;background:rgba(255,255,255,.82)}
 .dots button{width:9px;height:9px;cursor:pointer}
 .dots button.on{width:24px}
-@media(max-width:991.98px){.hero-photo{width:100%;max-height:none;aspect-ratio:16/9;min-height:0;margin:1rem 0 0;border-radius:22px 22px 22px 64px}.hero-photo img{border-radius:inherit}.hero-ctrl{bottom:.8rem}.hc-btn{width:38px;height:38px}}
-@media(max-width:575.98px){.hero-photo{aspect-ratio:16/10;border-radius:18px 18px 18px 48px}.hero-ctrl{bottom:.55rem}.hc-btn{width:34px;height:34px}.hero-ctrl .wrap{gap:.5rem}}
+@media(max-width:991.98px){.hero{padding-bottom:4.5rem}.hero-photo,.hero-photo img{max-height:62vh}.hero-ctrl{bottom:.8rem}.hc-btn{width:38px;height:38px}}
+@media(max-width:575.98px){.hero{padding-bottom:4.2rem}.hero-photo,.hero-photo img{max-height:55vh}.hero-ctrl{bottom:.55rem}.hc-btn{width:34px;height:34px}.hero-ctrl .wrap{gap:.5rem}}
 @media(prefers-reduced-motion:reduce){.hc-btn,.dots button{transition:none;animation:none!important}}
 `;

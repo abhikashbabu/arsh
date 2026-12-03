@@ -183,11 +183,9 @@ function extractDivBlock(html: string, start: number) {
 }
 
 export function renderHomeSlider(body: string, sliders: Ci4Slider[]) {
-  const active = sliders
+  let active = sliders
     .filter(slider => slider.is_active !== false && Boolean(slider.image_url))
     .sort((a, b) => Number(a.sort_order || 0) - Number(b.sort_order || 0));
-  if (!active.length) return body;
-
   const slides: string[] = [];
   const slideOpening = /<div\b[^>]*class="[^"]*\bslide\b[^"]*"[^>]*>/gi;
   const searchFrom = body.indexOf('id="heroSlider"');
@@ -201,21 +199,17 @@ export function renderHomeSlider(body: string, sliders: Ci4Slider[]) {
     slideOpening.lastIndex = block.end;
   }
   if (!slides.length) return body;
+  if (!active.length) {
+    active = slides.map((slide, index) => ({
+      id: `fallback-${index}`,
+      image_url: slide.match(/<img\b[^>]*\bsrc="([^"]+)"/i)?.[1] || "",
+      sort_order: index,
+      is_active: true,
+    })).filter(slider => slider.image_url);
+  }
+  if (!active.length) return body;
 
-  const rendered = active.map((slider, index) => {
-    let slide = slides[index] || slides[0];
-    slide = slide.replace(/\sactive(?=["'])/g, "");
-    if (index === 0) slide = slide.replace(/class="([^"]*\bslide\b[^"]*)"/, (_full, classes: string) => `class="${classes} active"`);
-    const imageTag = /<img\b[^>]*>/i;
-    slide = slide.replace(imageTag, tag => {
-      let next = tag.replace(/\bsrc="[^"]*"/i, `src="${escapeHtml(slider.image_url)}"`);
-      if (/\balt="[^"]*"/i.test(next)) next = next.replace(/\balt="[^"]*"/i, `alt="ARSH Hospital banner ${index + 1}"`);
-      else next = next.replace(/>$/, ` alt="ARSH Hospital banner ${index + 1}">`);
-      next = next.replace(/\sfetchpriority="high"/i, "");
-      return index === 0 ? next.replace(/>$/, ' fetchpriority="high">') : next;
-    });
-    return slide;
-  }).join("\n");
+  const rendered = active.map((slider, index) => `<div class="slide${index === 0 ? " active" : ""}"><div class="hero-photo"><img src="${escapeHtml(slider.image_url)}" alt="ARSH Hospital banner ${index + 1}"${index === 0 ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"></div></div>`).join("\n");
 
   return body.replace(
     /(<div\b[^>]*class="[^"]*\bslides\b[^"]*"[^>]*>)[\s\S]*?(<\/div>\s*<div class="hero-ctrl">)/i,
