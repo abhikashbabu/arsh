@@ -209,7 +209,7 @@ export function renderHomeSlider(body: string, sliders: Ci4Slider[]) {
   }
   if (!active.length) return body;
 
-  const rendered = active.map((slider, index) => `<div class="slide${index === 0 ? " active" : ""}"><div class="hero-photo"><img src="${escapeHtml(slider.image_url)}" alt="ARSH Hospital banner ${index + 1}"${index === 0 ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"></div></div>`).join("\n");
+  const rendered = active.map((slider, index) => `<div class="slide${index === 0 ? " active" : ""}"><img class="home-slider-image" src="${escapeHtml(slider.image_url)}" alt="ARSH Hospital banner ${index + 1}"${index === 0 ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"></div>`).join("\n");
 
   return body.replace(
     /(<div\b[^>]*class="[^"]*\bslides\b[^"]*"[^>]*>)[\s\S]*?(<\/div>\s*<div class="hero-ctrl">)/i,
