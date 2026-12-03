@@ -17,6 +17,7 @@ const ALLOWED_PATHS = [
   /^blogs$/,
   /^blogs\/[a-z0-9-]+$/i,
   /^home$/,
+  /^sliders$/,
 ];
 
 async function proxy(request: NextRequest, context: { params: Promise<{ path: string[] }> }) {

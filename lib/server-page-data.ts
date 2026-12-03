@@ -6,6 +6,14 @@ export type Ci4Speciality = {
   floor?: string;
 };
 
+export type Ci4Slider = {
+  id: string | number;
+  image_url: string;
+  click_url?: string | null;
+  sort_order?: string | number;
+  is_active?: boolean;
+};
+
 const FEATURED_IDS = ["3", "1", "4", "15", "2", "6", "8", "16"];
 const LABELS: Record<string, string> = { "3": "Orthopaedics & Spine", "4": "Neurology & Neurosurgery" };
 const COPY: Record<string, { title: string; description: string; services: string[] }> = {
@@ -156,4 +164,61 @@ export function renderHomeBody(body: string, data: { specialities?: Ci4Specialit
     result = result.slice(0, select.index) + replacement + result.slice(select.index + select[0].length);
   }
   return result;
+}
+
+function extractDivBlock(html: string, start: number) {
+  const opening = /<div\b[^>]*>/gi;
+  opening.lastIndex = start;
+  const first = opening.exec(html);
+  if (!first || first.index !== start) return null;
+  const tags = /<div\b[^>]*>|<\/div\s*>/gi;
+  tags.lastIndex = start;
+  let depth = 0;
+  let tag: RegExpExecArray | null;
+  while ((tag = tags.exec(html))) {
+    depth += tag[0].startsWith("</") ? -1 : 1;
+    if (!depth) return { html: html.slice(start, tags.lastIndex), end: tags.lastIndex };
+  }
+  return null;
+}
+
+export function renderHomeSlider(body: string, sliders: Ci4Slider[]) {
+  const active = sliders
+    .filter(slider => slider.is_active !== false && Boolean(slider.image_url))
+    .sort((a, b) => Number(a.sort_order || 0) - Number(b.sort_order || 0));
+  if (!active.length) return body;
+
+  const slides: string[] = [];
+  const slideOpening = /<div\b[^>]*class="[^"]*\bslide\b[^"]*"[^>]*>/gi;
+  const searchFrom = body.indexOf('id="heroSlider"');
+  if (searchFrom < 0) return body;
+  slideOpening.lastIndex = searchFrom;
+  let match: RegExpExecArray | null;
+  while ((match = slideOpening.exec(body))) {
+    const block = extractDivBlock(body, match.index);
+    if (!block) break;
+    slides.push(block.html);
+    slideOpening.lastIndex = block.end;
+  }
+  if (!slides.length) return body;
+
+  const rendered = active.map((slider, index) => {
+    let slide = slides[index] || slides[0];
+    slide = slide.replace(/\sactive(?=["'])/g, "");
+    if (index === 0) slide = slide.replace(/class="([^"]*\bslide\b[^"]*)"/, (_full, classes: string) => `class="${classes} active"`);
+    const imageTag = /<img\b[^>]*>/i;
+    slide = slide.replace(imageTag, tag => {
+      let next = tag.replace(/\bsrc="[^"]*"/i, `src="${escapeHtml(slider.image_url)}"`);
+      if (/\balt="[^"]*"/i.test(next)) next = next.replace(/\balt="[^"]*"/i, `alt="ARSH Hospital banner ${index + 1}"`);
+      else next = next.replace(/>$/, ` alt="ARSH Hospital banner ${index + 1}">`);
+      next = next.replace(/\sfetchpriority="high"/i, "");
+      return index === 0 ? next.replace(/>$/, ' fetchpriority="high">') : next;
+    });
+    return slide;
+  }).join("\n");
+
+  return body.replace(
+    /(<div\b[^>]*class="[^"]*\bslides\b[^"]*"[^>]*>)[\s\S]*?(<\/div>\s*<div class="hero-ctrl">)/i,
+    (_full, opening: string) => `${opening}${rendered}</div><div class="hero-ctrl">`,
+  );
 }

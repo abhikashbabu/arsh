@@ -59,12 +59,14 @@ window.__arshRegisterEvent(document, "keydown",e=>{if(e.key==="Escape")setDrawer
 (()=>{
   const hero=document.getElementById("heroSlider"),slides=[...hero.querySelectorAll(".slide")],dotsBox=document.getElementById("hDots");
   let i=0,timer;
-  const dots=slides.map((_,n)=>{const b=document.createElement("button");b.setAttribute("aria-label","Slide "+(n+1));b.addEventListener("click",()=>{go(n);restart();});dotsBox.appendChild(b);return b;});
-  function go(n){i=(n+slides.length)%slides.length;slides.forEach((s,k)=>s.classList.toggle("active",k===i));dots.forEach((d,k)=>d.classList.toggle("on",k===i));}
-  function restart(){clearInterval(timer);if(!matchMedia("(prefers-reduced-motion:reduce)").matches)timer=setInterval(()=>go(i+1),6000);}
+  if(!hero||!slides.length||!dotsBox)return;
+  const dots=slides.map((_,n)=>{const b=document.createElement("button");b.type="button";b.setAttribute("aria-label","Go to slide "+(n+1));b.setAttribute("aria-pressed","false");b.addEventListener("click",()=>{go(n);restart();});dotsBox.appendChild(b);return b;});
+  function go(n){i=(n+slides.length)%slides.length;slides.forEach((s,k)=>s.classList.toggle("active",k===i));dots.forEach((d,k)=>{d.classList.toggle("on",k===i);d.setAttribute("aria-pressed",String(k===i));});}
+  function restart(){clearInterval(timer);if(!matchMedia("(prefers-reduced-motion:reduce)").matches)timer=setInterval(()=>go(i+1),3000);}
   document.getElementById("hPrev").addEventListener("click",()=>{go(i-1);restart();});
   document.getElementById("hNext").addEventListener("click",()=>{go(i+1);restart();});
   hero.addEventListener("mouseenter",()=>clearInterval(timer));hero.addEventListener("mouseleave",restart);
+  hero.addEventListener("focusin",()=>clearInterval(timer));hero.addEventListener("focusout",event=>{if(!hero.contains(event.relatedTarget))restart();});
   go(0);restart();
 })();
 
