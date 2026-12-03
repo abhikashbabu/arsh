@@ -21,23 +21,24 @@ export default async function HomePage() {
 }
 
 const homeSliderCss = `
-.hero{padding:0 0 4.8rem;background:#fff}
+.hero{padding:0;background:#fff}
 .slides{width:100%}
 .slide{width:100%;max-width:none;min-height:0;padding:0;display:block;line-height:0}
 .home-slider-image{display:block;width:100%;height:auto;max-width:none;object-fit:contain}
-.hero-ctrl{bottom:1rem}
-.hero-ctrl .wrap{justify-content:center;gap:.75rem}
+.hero-ctrl{inset:0;top:0;bottom:0;pointer-events:none}
+.hero-ctrl .wrap{position:relative;width:100%;max-width:none;height:100%;padding-inline:clamp(.75rem,3vw,2.5rem);justify-content:space-between;gap:.75rem;pointer-events:none}
 .hc-btn{width:42px;height:42px;transition:transform .25s,background .25s,color .25s,box-shadow .25s}
+.hero-ctrl .hc-btn{pointer-events:auto;background:rgba(255,255,255,.9);backdrop-filter:blur(5px)}
 .hc-btn:hover{transform:scale(1.08);box-shadow:0 6px 18px rgba(7,61,120,.22)}
 .hc-btn:active{transform:scale(.94)}
 .hc-btn#hPrev:hover .bi{animation:home-arrow-left .45s ease}
 .hc-btn#hNext:hover .bi{animation:home-arrow-right .45s ease}
 @keyframes home-arrow-left{50%{transform:translateX(-3px)}}
 @keyframes home-arrow-right{50%{transform:translateX(3px)}}
-.dots{align-items:center;gap:.5rem;padding:.35rem .6rem;border-radius:999px;background:rgba(255,255,255,.82)}
+.dots{position:absolute;left:50%;bottom:1rem;transform:translateX(-50%);align-items:center;gap:.5rem;padding:.35rem .6rem;border-radius:999px;background:rgba(255,255,255,.88);backdrop-filter:blur(5px);pointer-events:auto}
 .dots button{width:9px;height:9px;cursor:pointer}
 .dots button.on{width:24px}
-@media(max-width:991.98px){.hero{padding-bottom:4.5rem}.hero-ctrl{bottom:.8rem}.hc-btn{width:38px;height:38px}}
-@media(max-width:575.98px){.hero{padding-bottom:4.2rem}.hero-ctrl{bottom:.55rem}.hc-btn{width:34px;height:34px}.hero-ctrl .wrap{gap:.5rem}}
+@media(max-width:991.98px){.hc-btn{width:38px;height:38px}.dots{bottom:.75rem}}
+@media(max-width:575.98px){.hc-btn{width:34px;height:34px}.hero-ctrl .wrap{padding-inline:.65rem;gap:.5rem}.dots{bottom:.55rem}}
 @media(prefers-reduced-motion:reduce){.hc-btn,.dots button{transition:none;animation:none!important}}
 `;
