@@ -1,5 +1,5 @@
 ;(function () {
-const article=document.querySelector("main article.col-lg-10"),slug=new URLSearchParams(location.search).get("slug");
+const article=document.querySelector("main article.col-lg-10"),slug=new URLSearchParams(location.search).get("slug")||location.pathname.match(/^\/blog\/([^/]+)/)?.[1];
 const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function safeArticleHtml(html){
   const doc=new DOMParser().parseFromString(`<div>${html||""}</div>`,"text/html"),allowed=new Set(["P","H2","H3","H4","STRONG","B","EM","I","UL","OL","LI","BLOCKQUOTE","BR","A"]);
@@ -16,7 +16,7 @@ if(slug&&article){
     const words=String(post.content_html||"").replace(/<[^>]*>/g," ").split(/\s+/).filter(Boolean).length,mins=Math.max(1,Math.ceil(words/180));
     meta.innerHTML=`<span><i class="bi bi-calendar3"></i>${esc(dateText)}</span><span><i class="bi bi-clock"></i>${mins} min read</span>`;
     body.innerHTML=safeArticleHtml(post.content_html);
-  }).catch(error=>{article.querySelector(".post-title").textContent="Article unavailable";article.querySelector(".post-body").textContent=error.message||"This article could not be loaded.";});
+  }).catch(()=>{ /* The article is already server-rendered; keep it visible if refresh fails. */ });
 }
 /* Drawer */
 const menuBtn=document.getElementById("menuBtn");

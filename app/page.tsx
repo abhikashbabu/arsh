@@ -9,12 +9,16 @@ export const revalidate = 60;
 export default async function HomePage() {
   let body = home.body;
   let initialApiData: unknown;
-  const [homeResult, sliderResult] = await Promise.allSettled([getCi4("home"), getCi4("sliders")]);
+  const [homeResult, sliderResult, blogsResult] = await Promise.allSettled([getCi4("home"), getCi4("sliders"), getCi4("blogs?per_page=9")]);
   const data = homeResult.status === "fulfilled" ? homeResult.value : null;
   const sliders = sliderResult.status === "fulfilled" && Array.isArray(sliderResult.value) ? sliderResult.value as Ci4Slider[] : [];
+  const blogs = blogsResult.status === "fulfilled" && Array.isArray(blogsResult.value) ? blogsResult.value : [];
   if (data && Array.isArray(data.specialities) && Array.isArray(data.doctors)) {
-    body = renderHomeBody(body, data);
-    initialApiData = { ...data, sliders };
+    body = renderHomeBody(body, { ...data, blogs });
+    initialApiData = { ...data, sliders, blogs };
+  } else if (blogs.length) {
+    body = renderHomeBody(body, { blogs });
+    initialApiData = { blogs, sliders };
   }
   if (sliders.length) body = renderHomeSlider(body, sliders);
   return <SourcePage data={{ ...home, body, css: `${home.css}\n${homeSliderCss}`, initialApiData }} />;

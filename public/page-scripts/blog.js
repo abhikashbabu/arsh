@@ -7,7 +7,7 @@ const dateLabel=value=>{const d=new Date(String(value||"").replace(" ","T"));ret
 const readMins=post=>Math.max(1,Math.ceil(String(post.content_html||post.excerpt||"").replace(/<[^>]*>/g," ").split(/\s+/).filter(Boolean).length/180));
 const meta=post=>`<div class="bmeta"><span><i class="bi bi-calendar3"></i>${esc(dateLabel(post.publish_date))}</span><span><i class="bi bi-clock"></i>${readMins(post)} min read</span></div>`;
 const image=post=>post.main_image||"/images/blog-placeholder.svg";
-const detailUrl=post=>`/blog-detail?slug=${encodeURIComponent(post.slug)}`;
+const detailUrl=post=>`/blog/${encodeURIComponent(post.slug)}`;
 const card=post=>`<div class="col"><article class="bcard in"><a class="ph" href="${detailUrl(post)}" tabindex="-1"><img src="${esc(image(post))}" alt="${esc(post.main_image_alt||post.title)}" loading="lazy"><span class="cat">${esc(post.category)}</span></a><div class="body">${meta(post)}<h3><a href="${detailUrl(post)}">${esc(post.title)}</a></h3><p>${esc(post.excerpt||"")}</p><a class="read" href="${detailUrl(post)}">Read more <i class="bi bi-arrow-right"></i></a></div></article></div>`;
 const feature=post=>`<article class="feat in"><div class="row g-0"><div class="col-lg-6"><a class="ph" href="${detailUrl(post)}" tabindex="-1"><img src="${esc(image(post))}" alt="${esc(post.main_image_alt||post.title)}"><span class="cat">${esc(post.category)}</span></a></div><div class="col-lg-6"><div class="body"><div class="kicker">Latest article</div>${meta(post)}<h2><a href="${detailUrl(post)}">${esc(post.title)}</a></h2><p>${esc(post.excerpt||"")}</p><a class="btn btn-arsh" href="${detailUrl(post)}">Read article</a></div></div></div></article>`;
 function renderCategories(){
@@ -39,5 +39,11 @@ moreBtn.addEventListener("click",()=>loadPage(false));
 let timer;qEl.addEventListener("input",()=>{clearTimeout(timer);timer=setTimeout(reload,300);});
 document.getElementById("reset").addEventListener("click",()=>{qEl.value="";category="";reload();});
 const params=new URLSearchParams(location.search);if(params.get("q"))qEl.value=params.get("q");if(params.get("cat"))category=params.get("cat");
-reload();
+let serverPosts=[];
+try{serverPosts=JSON.parse(document.getElementById("arshInitialApiData")?.textContent||"{}").blogs||[]}catch{}
+if(!qEl.value.trim()&&!category&&serverPosts.length){
+  serverPosts.forEach(post=>{if(post.category)knownCategories.add(post.category);});renderCategories();
+  countEl.textContent=`Showing ${serverPosts.length} article${serverPosts.length===1?"":"s"}`;
+  moreBtn.parentElement.style.display="none";
+}else reload();
 })();

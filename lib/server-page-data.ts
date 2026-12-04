@@ -14,6 +14,20 @@ export type Ci4Slider = {
   is_active?: boolean;
 };
 
+export type Ci4Blog = {
+  id: string | number;
+  title: string;
+  slug: string;
+  category?: string;
+  excerpt?: string;
+  content_html?: string;
+  main_image?: string;
+  main_image_alt?: string;
+  publish_date?: string;
+  seo_title?: string;
+  meta_description?: string;
+};
+
 const FEATURED_IDS = ["3", "1", "4", "15", "2", "6", "8", "16"];
 const LABELS: Record<string, string> = { "3": "Orthopaedics & Spine", "4": "Neurology & Neurosurgery" };
 const COPY: Record<string, { title: string; description: string; services: string[] }> = {
@@ -135,7 +149,29 @@ export function renderSpecialitiesBody(body: string, items: Ci4Speciality[]) {
   return replaceDivAfter(body, "Clinical Departments", (className) => className === "row g-3 g-lg-4", row);
 }
 
-export function renderHomeBody(body: string, data: { specialities?: Ci4Speciality[]; doctors?: any[] }) {
+function blogSummary(post: Ci4Blog) {
+  const source = post.excerpt?.trim() || post.content_html?.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim() || "Read the latest health updates and care information from ARSH Hospital.";
+  return source.length > 158 ? `${source.slice(0, 155).replace(/\s+\S*$/, "")}…` : source;
+}
+
+function blogDate(date?: string) {
+  if (!date) return "";
+  const parsed = new Date(date.replace(" ", "T"));
+  return Number.isNaN(parsed.getTime()) ? "" : parsed.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+}
+
+function blogReadTime(post: Ci4Blog) {
+  const words = (post.content_html || post.excerpt || "").replace(/<[^>]*>/g, " ").trim().split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.ceil(words / 180));
+}
+
+function homeBlogCard(post: Ci4Blog) {
+  const href = `/blog/${encodeURIComponent(post.slug)}`;
+  const image = post.main_image || "/images/blog-placeholder.svg";
+  return `<div class="col-12 col-md-6 col-lg-4"><article class="card-p life-card"><a class="ph" href="${href}" aria-label="Read ${escapeHtml(post.title)}"><img src="${escapeHtml(image)}" alt="${escapeHtml(post.main_image_alt || post.title)}" loading="lazy" decoding="async"><span class="badge-life" style="background:#1473c8">${escapeHtml(post.category || "HEALTH BLOG")}</span></a><div class="body"><div class="meta">${escapeHtml(blogDate(post.publish_date))}</div><h3><a href="${href}">${escapeHtml(post.title)}</a></h3><div class="meta">${escapeHtml(blogSummary(post))}</div><a class="link-sm" href="${href}">Read article <i class="bi bi-arrow-right"></i></a></div></article></div>`;
+}
+
+export function renderHomeBody(body: string, data: { specialities?: Ci4Speciality[]; doctors?: any[]; blogs?: Ci4Blog[] }) {
   let result = body;
   // Put the doctor finder directly beneath the hero and remove the redundant quick-link strip.
   const finder = takeSectionById(result, "find-doctor");
@@ -156,6 +192,11 @@ export function renderHomeBody(body: string, data: { specialities?: Ci4Specialit
   result = replaceDivAfter(result, 'id="specialities"', (className) => className.includes("snap") && className.includes("row"), `<div class="row row-cols-2 row-cols-md-3 row-cols-xl-4 snap" data-api-rendered="true">${specs}</div>`);
   const doctors = (data.doctors || []).slice(0, 8).map((doctor) => `<div class="col-6 col-lg-3"><article class="card-p"><div class="ph"><img src="${escapeHtml(doctor.photo_url || "/images/doctor-placeholder.svg")}" alt="${escapeHtml(doctor.name)}" loading="lazy"></div><div class="body"><h3>${escapeHtml(doctor.name)}</h3><div class="sub">${escapeHtml(doctor.speciality)}</div><div class="meta"><i class="bi bi-award me-1"></i>${doctor.experience ? `${escapeHtml(doctor.experience)}+ years experience` : escapeHtml(doctor.qualification || "Available for appointments")}</div><a class="link-sm" href="/doctors/${encodeURIComponent(doctor.slug)}">View profile <i class="bi bi-arrow-right"></i></a></div></article></div>`).join("");
   result = replaceDivAfter(result, 'id="doctors"', (className) => className === "row snap", `<div class="row snap" data-api-rendered="true">${doctors}</div>`);
+  const blogCards = (data.blogs || []).slice(0, 9).map(homeBlogCard).join("");
+  if (blogCards) {
+    result = replaceDivAfter(result, 'id="life"', (className) => className === "row snap", `<div class="row snap" data-api-rendered="true">${blogCards}</div>`);
+    result = result.replace('<a class="view d-none d-sm-inline" href="#">View all updates', '<a class="view d-none d-sm-inline" href="/blog">View all articles');
+  }
   const select = /(<select\b[^>]*\bid="speciality"[^>]*>)[\s\S]*?(<\/select>)/.exec(result);
   if (select) {
     const opening = select[1].replace(/\sdata-api-rendered="true"/g, "").replace(/>$/, ' data-api-rendered="true">');

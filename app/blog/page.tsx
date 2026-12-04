@@ -1,0 +1,23 @@
+import type { Metadata } from "next";
+import blogPage from "@/content/blog.json";
+import { SourcePage } from "@/components/SourcePage";
+import { getCi4 } from "@/lib/server-page-data";
+import { renderBlogListBody } from "@/lib/blog-pages";
+
+export const metadata: Metadata = { title: blogPage.title, description: "Health tips, treatment guides and hospital news from ARSH Super Speciality Hospital, Gaya." };
+export const revalidate = 60;
+
+export default async function BlogPage() {
+  let body = blogPage.body;
+  let initialApiData: unknown;
+  try {
+    const posts = await getCi4("blogs?per_page=100");
+    if (Array.isArray(posts)) {
+      body = renderBlogListBody(body, posts);
+      initialApiData = { blogs: posts };
+    }
+  } catch {
+    // Keep the page shell available while the blog API is temporarily unreachable.
+  }
+  return <SourcePage data={{ ...blogPage, body, initialApiData }} />;
+}
