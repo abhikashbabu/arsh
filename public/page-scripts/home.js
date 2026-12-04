@@ -57,12 +57,30 @@ window.__arshRegisterEvent(document, "keydown",e=>{if(e.key==="Escape")setDrawer
 
 /* Hero slider */
 (()=>{
-  const hero=document.getElementById("heroSlider"),slides=[...hero.querySelectorAll(".slide")],dotsBox=document.getElementById("hDots");
-  let i=0,timer;
-  if(!hero||!slides.length||!dotsBox)return;
+  const hero=document.getElementById("heroSlider"),dotsBox=document.getElementById("hDots");
+  if(!hero||!dotsBox)return;
+  const slides=[...hero.querySelectorAll(".slide")];
+  let i=0,timer,animations=[];
+  if(!slides.length)return;
   const dots=slides.map((_,n)=>{const b=document.createElement("button");b.type="button";b.setAttribute("aria-label","Go to slide "+(n+1));b.setAttribute("aria-pressed","false");b.addEventListener("click",()=>{go(n);restart();});dotsBox.appendChild(b);return b;});
-  function go(n){i=(n+slides.length)%slides.length;slides.forEach((s,k)=>s.classList.toggle("active",k===i));dots.forEach((d,k)=>{d.classList.toggle("on",k===i);d.setAttribute("aria-pressed",String(k===i));});}
-  function restart(){clearInterval(timer);if(!matchMedia("(prefers-reduced-motion:reduce)").matches)timer=setInterval(()=>go(i+1),3000);}
+  function go(n){
+    const next=(n+slides.length)%slides.length,previous=i,direction=n<i?-1:1;
+    dots.forEach((d,k)=>{d.classList.toggle("on",k===next);d.setAttribute("aria-pressed",String(k===next));});
+    if(next===i){slides.forEach((s,k)=>{s.classList.toggle("active",k===i);s.setAttribute("aria-hidden",String(k!==i));});return;}
+    animations.forEach(animation=>animation.cancel());animations=[];
+    slides.forEach(s=>s.classList.remove("is-leaving","is-animating"));
+    i=next;
+    slides.forEach((s,k)=>{s.classList.toggle("active",k===i);s.setAttribute("aria-hidden",String(k!==i));});
+    if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+    const outgoing=slides[previous],incoming=slides[i],options={duration:700,easing:"cubic-bezier(.22,.61,.36,1)"};
+    outgoing.classList.add("is-leaving","is-animating");incoming.classList.add("is-animating");
+    const leave=outgoing.animate([{transform:"translateX(0)",opacity:1},{transform:`translateX(${-direction*100}%)`,opacity:.65}],options);
+    const enter=incoming.animate([{transform:`translateX(${direction*100}%)`,opacity:.8},{transform:"translateX(0)",opacity:1}],options);
+    animations=[leave,enter];
+    leave.onfinish=()=>outgoing.classList.remove("is-leaving","is-animating");
+    enter.onfinish=()=>incoming.classList.remove("is-animating");
+  }
+  function restart(){clearInterval(timer);if(slides.length>1&&!matchMedia("(prefers-reduced-motion:reduce)").matches)timer=setInterval(()=>go(i+1),3000);}
   document.getElementById("hPrev").addEventListener("click",()=>{go(i-1);restart();});
   document.getElementById("hNext").addEventListener("click",()=>{go(i+1);restart();});
   hero.addEventListener("mouseenter",()=>clearInterval(timer));hero.addEventListener("mouseleave",restart);

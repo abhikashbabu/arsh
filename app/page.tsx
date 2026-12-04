@@ -33,8 +33,11 @@ const homeBlogCss = `
 
 const homeSliderCss = `
 .hero{padding:0;background:#fff}
-.slides{width:100%}
-.slide{width:100%;max-width:none;min-height:0;padding:0;display:block;line-height:0}
+.slides{width:100%;overflow:hidden;isolation:isolate}
+.slide{width:100%;max-width:none;min-height:0;padding:0;display:block;line-height:0;transition:none}
+.slide.active{position:relative;z-index:2}
+.slide.is-leaving{opacity:1;visibility:visible;z-index:1}
+.slide.is-animating{will-change:transform,opacity}
 .home-slider-image{display:block;width:100%;height:auto;max-width:none;object-fit:contain}
 .hero-ctrl{inset:0;top:0;bottom:0;pointer-events:none}
 .hero-ctrl .wrap{position:relative;width:100%;max-width:none;height:100%;padding-inline:clamp(.75rem,3vw,2.5rem);justify-content:space-between;gap:.75rem;pointer-events:none}
