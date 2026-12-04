@@ -21,8 +21,15 @@ export default async function HomePage() {
     initialApiData = { blogs, sliders };
   }
   if (sliders.length) body = renderHomeSlider(body, sliders);
-  return <SourcePage data={{ ...home, body, css: `${home.css}\n${homeSliderCss}`, initialApiData }} />;
+  return <SourcePage data={{ ...home, body, css: `${home.css}\n${homeSliderCss}\n${homeBlogCss}`, initialApiData }} />;
 }
+
+const homeBlogCss = `
+#life .life-card .ph{aspect-ratio:2.25/1;overflow:hidden;background:#f2f7fb}
+#life .life-card .ph img{width:100%;height:100%;object-fit:contain;object-position:center}
+#life .life-card .body h3 a,#life .life-card .link-sm{color:#073d78}
+#life .life-card .body h3 a:hover,#life .life-card .link-sm:hover{color:#052f5e}
+`;
 
 const homeSliderCss = `
 .hero{padding:0;background:#fff}

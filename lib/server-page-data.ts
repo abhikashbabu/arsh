@@ -150,7 +150,7 @@ export function renderSpecialitiesBody(body: string, items: Ci4Speciality[]) {
 }
 
 function blogSummary(post: Ci4Blog) {
-  const source = post.excerpt?.trim() || post.content_html?.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim() || "Read the latest health updates and care information from ARSH Hospital.";
+  const source = (post.excerpt?.trim() || post.content_html?.replace(/<[^>]*>/g, " ") || "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
   return source.length > 158 ? `${source.slice(0, 155).replace(/\s+\S*$/, "")}…` : source;
 }
 
@@ -168,7 +168,8 @@ function blogReadTime(post: Ci4Blog) {
 function homeBlogCard(post: Ci4Blog) {
   const href = `/blog/${encodeURIComponent(post.slug)}`;
   const image = post.main_image || "/images/blog-placeholder.svg";
-  return `<div class="col-12 col-md-6 col-lg-4"><article class="card-p life-card"><a class="ph" href="${href}" aria-label="Read ${escapeHtml(post.title)}"><img src="${escapeHtml(image)}" alt="${escapeHtml(post.main_image_alt || post.title)}" loading="lazy" decoding="async"><span class="badge-life" style="background:#1473c8">${escapeHtml(post.category || "HEALTH BLOG")}</span></a><div class="body"><div class="meta">${escapeHtml(blogDate(post.publish_date))}</div><h3><a href="${href}">${escapeHtml(post.title)}</a></h3><div class="meta">${escapeHtml(blogSummary(post))}</div><a class="link-sm" href="${href}">Read article <i class="bi bi-arrow-right"></i></a></div></article></div>`;
+  const excerpt = blogSummary(post);
+  return `<div class="col-12 col-md-6 col-lg-4"><article class="card-p life-card"><a class="ph" href="${href}" aria-label="Read ${escapeHtml(post.title)}"><img src="${escapeHtml(image)}" alt="${escapeHtml(post.main_image_alt || post.title)}" loading="lazy" decoding="async"><span class="badge-life" style="background:#1473c8">${escapeHtml(post.category || "HEALTH BLOG")}</span></a><div class="body"><div class="meta">${escapeHtml(blogDate(post.publish_date))}</div><h3><a href="${href}">${escapeHtml(post.title)}</a></h3>${excerpt ? `<div class="meta">${escapeHtml(excerpt)}</div>` : ""}<a class="link-sm" href="${href}">Read article <i class="bi bi-arrow-right"></i></a></div></article></div>`;
 }
 
 export function renderHomeBody(body: string, data: { specialities?: Ci4Speciality[]; doctors?: any[]; blogs?: Ci4Blog[] }) {
