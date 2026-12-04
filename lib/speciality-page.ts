@@ -228,12 +228,46 @@ function renderBanner(banner: any, item: SpecialityItem) {
 
 function renderHighlights(items: any[]) {
   if (!items.length) return "";
-  return `<div class="band"><div class="wrap"><div class="row row-cols-2 row-cols-lg-4 g-0">${items.map(item => {
+  return `<div class="band speciality-highlights"><div class="wrap"><div class="row row-cols-2 row-cols-lg-4 g-0">${items.map((item, index) => {
     const label = field(item, "title", "name", "text", "label") || text(item);
-    const icon = field(item, "icon_url", "icon") || "bi-check2-circle";
-    return `<div class="col"><div class="it">${icon.startsWith("http") ? `<img src="${esc(icon)}" alt="" loading="lazy">` : `<i class="bi ${esc(icon.replace(/^bi\s+/, ""))}"></i>`}${esc(label)}</div></div>`;
+    const icon = field(item, "icon_url", "icon", "icon_class").trim();
+    const number = (field(item, "number", "value") || String(index + 1)).padStart(2, "0");
+    const marker = icon
+      ? /^(https?:\/\/|\/)/i.test(icon)
+        ? `<img src="${esc(icon)}" alt="" loading="lazy">`
+        : `<i class="bi ${esc(icon.replace(/^bi\s+/, ""))}" aria-hidden="true"></i>`
+      : `<span class="highlight-number" aria-hidden="true">${esc(number)}</span>`;
+    return `<div class="col"><div class="it${icon ? " it--icon" : " it--number"}">${marker}<span class="highlight-label">${esc(label)}</span></div></div>`;
   }).join("")}</div></div></div>`;
 }
+
+function replaceHighlightsBand(html: string, replacement: string) {
+  const opening = /<div\b(?=[^>]*\bclass=["'][^"']*\bband\b[^"']*["'])[^>]*>/i.exec(html);
+  if (!opening) return html;
+  const tags = /<div\b[^>]*>|<\/div\s*>/gi;
+  tags.lastIndex = opening.index;
+  let depth = 0;
+  let match: RegExpExecArray | null;
+  while ((match = tags.exec(html))) {
+    depth += match[0].startsWith("</") ? -1 : 1;
+    if (!depth) return html.slice(0, opening.index) + replacement + html.slice(tags.lastIndex);
+  }
+  return html;
+}
+
+export const specialityHighlightsCss = `
+.speciality-highlights{background:#31528e}
+.speciality-highlights .col{border-right:1px solid rgba(255,255,255,.14)}
+.speciality-highlights .col:last-child{border-right:0}
+.speciality-highlights .it{height:100%;min-height:116px;padding:24px 22px}
+.speciality-highlights .it--number{flex-direction:column;align-items:flex-start;justify-content:center;gap:6px}
+.speciality-highlights .highlight-number{font-size:32px;line-height:1.1;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
+.speciality-highlights .highlight-label{font-size:13px;line-height:1.5;font-weight:400;color:#c4d6e9}
+.speciality-highlights .it--icon .highlight-label{font-size:.86rem;font-weight:600}
+.speciality-highlights .it img{width:42px;height:42px;object-fit:contain;flex:none}
+@media(max-width:991.98px){.speciality-highlights .col:nth-child(2n){border-right:0}.speciality-highlights .col:nth-child(n+3){border-top:1px solid rgba(255,255,255,.14)}}
+@media(max-width:575.98px){.speciality-highlights .it{padding:20px 14px;min-height:108px}.speciality-highlights .highlight-number{font-size:28px}}
+`;
 
 function renderFaqs(faqs: any[], item: SpecialityItem) {
   if (!faqs.length) return "";
@@ -269,8 +303,7 @@ export function renderSpecialityBody(body: string, item: SpecialityItem, doctors
   }
   const content = mergeApiContent(specialityFallback(item), apiContent);
   let result = sectionByClass(body, "page-hero", renderBanner(content.banner || {}, item));
-  const band = /<div class="band">[\s\S]*?<\/div>\s*<\/div>\s*<\/div>/i;
-  result = result.replace(band, renderHighlights(list(content.highlights)));
+  result = replaceHighlightsBand(result, renderHighlights(list(content.highlights)));
   result = sectionById(result, "overview", renderOverview(content.arsh, item));
   result = sectionById(result, "facilities", genericSection("facilities", content.hospital_facilities, "Hospital facilities", "section soft-bg"));
   result = sectionById(result, "conditions", genericSection("conditions", content.what_we_treat, "What we treat"));
