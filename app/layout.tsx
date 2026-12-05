@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import homePage from "@/content/home.json";
 import { SiteHeader } from "@/components/SiteHeader";
+import { ApiIconTheme } from "@/components/ApiIconTheme";
 import { siteNavigationCss } from "@/lib/site-navigation";
 
 const pageHeroMarker = homePage.css.indexOf("/* Page hero */");
@@ -25,6 +26,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <style dangerouslySetInnerHTML={{ __html: sharedHeaderCss }} />
       </head>
       <body>
+        <ApiIconTheme />
         <SiteHeader />
         {children}
       </body>

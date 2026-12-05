@@ -10,7 +10,7 @@ type MenuEntry = HeaderIconFields & { id: string | number; name?: string; title?
 
 function MenuEntryIcon({ entry }: { entry: MenuEntry }) {
   const icon = getHeaderMenuIcon(entry);
-  return icon.url ? <img className="menu-entry-image" src={icon.url} alt="" width="22" height="22" loading="lazy" /> : <i className={icon.className} aria-hidden="true" />;
+  return icon.url ? <img className="menu-entry-image api-icon-image" src={icon.url} alt="" width="22" height="22" loading="lazy" /> : <i className={`${icon.className} api-icon-glyph`} aria-hidden="true" />;
 }
 
 function DrawerChevron() {

@@ -194,12 +194,12 @@ function sectionHeading(data: any, kicker: string, kickerWidth = "col-lg-7", des
 
 function apiIconMarkup(item: any, size: number, fallback = "") {
   const url = field(item, "icon_url").trim();
-  if (url) return `<img src="${esc(url)}" alt="" width="${size}" height="${size}" loading="lazy">`;
+  if (url) return `<img class="api-icon-image" src="${esc(url)}" alt="" width="${size}" height="${size}" loading="lazy">`;
   const icon = (field(item, "icon_class", "icon") || fallback).trim();
   if (!icon) return "";
-  if (/^(https?:\/\/|\/)/i.test(icon)) return `<img src="${esc(icon)}" alt="" width="${size}" height="${size}" loading="lazy">`;
+  if (/^(https?:\/\/|\/)/i.test(icon)) return `<img class="api-icon-image" src="${esc(icon)}" alt="" width="${size}" height="${size}" loading="lazy">`;
   const name = icon.replace(/^bi\s+/, "");
-  return `<i class="bi ${esc(name.startsWith("bi-") ? name : `bi-${name}`)}" aria-hidden="true"></i>`;
+  return `<i class="bi ${esc(name.startsWith("bi-") ? name : `bi-${name}`)} api-icon-glyph" aria-hidden="true"></i>`;
 }
 
 function iconMarkup(item: any, extraClass = "") {

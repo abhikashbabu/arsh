@@ -44,7 +44,7 @@ function facilityRow(facility: Facility, index: number) {
   const slug = slugOf(facility);
   const image = facility.banner_url || fallbackImages[index % fallbackImages.length];
   const imageAlt = facility.banner_alt || title;
-  const points = (facility.banner_points || []).map(point => `<span class="fx-badge">${point.image_url ? `<img src="${escapeHtml(point.image_url)}" alt="" loading="lazy">` : `<i class="bi bi-stars"></i>`}<span>${escapeHtml(point.text || "")}</span></span>`).join("");
+  const points = (facility.banner_points || []).map(point => `<span class="fx-badge">${point.image_url ? `<img class="api-icon-image" src="${escapeHtml(point.image_url)}" alt="" loading="lazy">` : `<i class="bi bi-stars api-icon-glyph"></i>`}<span>${escapeHtml(point.text || "")}</span></span>`).join("");
   const recommended = (facility.recommended_points || []).map(point => `<li><i class="bi bi-check-circle-fill"></i>${escapeHtml(point)}</li>`).join("");
   const imageOrder = index % 2 ? " order-lg-2" : "";
   const textOrder = index % 2 ? " order-lg-1" : "";
