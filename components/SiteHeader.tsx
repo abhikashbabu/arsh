@@ -3,9 +3,15 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { getHeaderMenuIcon, type HeaderIconFields } from "@/lib/header-menu-icon";
 
 const logo = "https://arshhospitals.com/wp-content/uploads/2021/12/Arsh-Logo-png-2-e1639235875839.png";
-type MenuEntry = { id: string | number; name?: string; title?: string; slug: string };
+type MenuEntry = HeaderIconFields & { id: string | number; name?: string; title?: string; slug: string };
+
+function MenuEntryIcon({ entry }: { entry: MenuEntry }) {
+  const icon = getHeaderMenuIcon(entry);
+  return icon.url ? <img className="menu-entry-image" src={icon.url} alt="" width="22" height="22" loading="lazy" /> : <i className={icon.className} aria-hidden="true" />;
+}
 
 function DrawerChevron() {
   return <span className="dacc-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg></span>;
@@ -25,7 +31,7 @@ function MenuPanel({ kind, close, specialities, facilities }: { kind: "specialit
           <Link className="mega-link" href="/doctors" onClick={close}>Find a doctor <i className="bi bi-arrow-right" /></Link>
         </aside>
         <div className="mgrid">
-          {entries.map((entry) => <Link className="mi" href={`/${isSpeciality ? "specialities" : "facilities"}/${encodeURIComponent(entry.slug)}`} key={`${entry.id}-${entry.slug}`} onClick={close}><span className="mi-ic"><i className="bi bi-heart-pulse" /></span><span><b>{entry.title || entry.name || entry.slug}</b></span></Link>)}
+          {entries.map((entry) => <Link className="mi" href={`/${isSpeciality ? "specialities" : "facilities"}/${encodeURIComponent(entry.slug)}`} key={`${entry.id}-${entry.slug}`} onClick={close}><span className="mi-ic"><MenuEntryIcon entry={entry} /></span><span><b>{entry.title || entry.name || entry.slug}</b></span></Link>)}
         </div>
       </div>
     </div>
@@ -128,9 +134,9 @@ export function SiteHeader() {
         <nav className="drawer-links">
           <Link href="/" onClick={closeDrawer}><i className="bi bi-house-door" />Home</Link>
           <Link href="/about" onClick={closeDrawer}><i className="bi bi-info-circle" />About</Link>
-          <div className="ditem"><button className="dacc" type="button" aria-expanded={openAccordion === "specialities"} aria-controls="drawer-specialities" onClick={() => toggleAccordion("specialities")}><i className="bi bi-heart-pulse" /><span className="dacc-label">Specialities ({specialities.length})</span><DrawerChevron /></button><div id="drawer-specialities" className={`dsub${openAccordion === "specialities" ? " open" : ""}`}><div><Link className="dall" href="/specialities" onClick={closeDrawer}>Explore all specialities</Link>{specialities.map((item) => <Link href={`/specialities/${encodeURIComponent(item.slug)}`} key={item.slug} onClick={closeDrawer}><i className="bi bi-heart-pulse" />{item.title || item.name || item.slug}</Link>)}</div></div></div>
+          <div className="ditem"><button className="dacc" type="button" aria-expanded={openAccordion === "specialities"} aria-controls="drawer-specialities" onClick={() => toggleAccordion("specialities")}><i className="bi bi-heart-pulse" /><span className="dacc-label">Specialities ({specialities.length})</span><DrawerChevron /></button><div id="drawer-specialities" className={`dsub${openAccordion === "specialities" ? " open" : ""}`}><div><Link className="dall" href="/specialities" onClick={closeDrawer}>Explore all specialities</Link>{specialities.map((item) => <Link href={`/specialities/${encodeURIComponent(item.slug)}`} key={item.slug} onClick={closeDrawer}><MenuEntryIcon entry={item} />{item.title || item.name || item.slug}</Link>)}</div></div></div>
           <Link href="/doctors" onClick={closeDrawer}><i className="bi bi-person-badge" />Doctors</Link>
-          <div className="ditem"><button className="dacc" type="button" aria-expanded={openAccordion === "facilities"} aria-controls="drawer-facilities" onClick={() => toggleAccordion("facilities")}><i className="bi bi-hospital" /><span className="dacc-label">Facilities ({facilities.length})</span><DrawerChevron /></button><div id="drawer-facilities" className={`dsub${openAccordion === "facilities" ? " open" : ""}`}><div><Link className="dall" href="/facilities" onClick={closeDrawer}>Explore all facilities</Link>{facilities.map((item) => <Link href={`/facilities/${encodeURIComponent(item.slug)}`} key={item.slug} onClick={closeDrawer}><i className="bi bi-heart-pulse" />{item.title || item.name || item.slug}</Link>)}</div></div></div>
+          <div className="ditem"><button className="dacc" type="button" aria-expanded={openAccordion === "facilities"} aria-controls="drawer-facilities" onClick={() => toggleAccordion("facilities")}><i className="bi bi-hospital" /><span className="dacc-label">Facilities ({facilities.length})</span><DrawerChevron /></button><div id="drawer-facilities" className={`dsub${openAccordion === "facilities" ? " open" : ""}`}><div><Link className="dall" href="/facilities" onClick={closeDrawer}>Explore all facilities</Link>{facilities.map((item) => <Link href={`/facilities/${encodeURIComponent(item.slug)}`} key={item.slug} onClick={closeDrawer}><MenuEntryIcon entry={item} />{item.title || item.name || item.slug}</Link>)}</div></div></div>
           <Link href="/patient-stories" onClick={closeDrawer}><i className="bi bi-chat-heart" />Patient Stories</Link>
           <Link href="/contact" onClick={closeDrawer}><i className="bi bi-telephone" />Contact</Link>
         </nav>
