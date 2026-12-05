@@ -76,9 +76,15 @@ export const siteNavigationCss = `
 .ditem{display:block}
 .drawer-links .dacc{width:100%;display:flex;align-items:center;gap:.9rem;padding:.65rem .7rem;border:0;background:transparent;border-radius:14px;font-family:inherit;font-size:.95rem;font-weight:600;color:#073d78;text-align:left;cursor:pointer}
 .drawer-links .dacc>i{width:38px;height:38px;border-radius:12px;background:#eef7fd;color:#1267bd;display:grid;place-items:center;font-size:1.05rem}
-.drawer-links .dacc::after{content:"⌄";margin-left:auto;color:#7891a8;transition:transform .2s}
+#drawer .dacc::after{content:none;display:none}
+.drawer-links .dacc-label{flex:1;min-width:0}
+.drawer-links .dacc>i{flex:none}
+.drawer-links .dacc-arrow{width:32px;height:32px;flex:none;margin-left:auto;display:grid;place-items:center;border:1px solid #dce9f4;border-radius:50%;background:#f4f9fd;color:#073d78;transition:background .2s,border-color .2s,color .2s}
+.drawer-links .dacc-arrow svg{display:block;transition:transform .25s ease}
 .drawer-links .dacc[aria-expanded=true]{background:#eef7fd}
-.drawer-links .dacc[aria-expanded=true]::after{transform:rotate(180deg)}
+.drawer-links .dacc[aria-expanded=true] .dacc-arrow{background:#073d78;border-color:#073d78;color:#fff}
+.drawer-links .dacc[aria-expanded=true] .dacc-arrow svg{transform:rotate(180deg)}
+.drawer-links .dacc:focus-visible{outline:2px solid #1267bd;outline-offset:2px}
 .drawer-links .dsub{display:grid;grid-template-rows:0fr;transition:grid-template-rows .25s ease}
 .drawer-links .dsub.open{grid-template-rows:1fr}
 .drawer-links .dsub>div{overflow:hidden;padding-left:1rem}
@@ -88,5 +94,5 @@ export const siteNavigationCss = `
 .drawer-links .dsub a.dall{color:#1267bd;font-weight:700}
 @media(max-width:1199.98px){.site-header .mega-in{grid-template-columns:210px 1fr}.site-header .mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.header-emergency{display:grid;place-items:center;width:42px;height:42px;padding:0;border:0;border-radius:12px;background:#d7192e;color:#fff;flex:none}.header-emergency>i{width:auto;height:auto;background:transparent;color:#fff}.header-emergency span{display:none}}
 @media(max-width:991.98px){.site-header .mega{display:none}.header-emergency{display:none}}
-@media(prefers-reduced-motion:reduce){.site-header .mega,.drawer-links .dsub{transition:none}}
+@media(prefers-reduced-motion:reduce){.site-header .mega,.drawer-links .dsub,.drawer-links .dacc-arrow,.drawer-links .dacc-arrow svg{transition:none}}
 `;
