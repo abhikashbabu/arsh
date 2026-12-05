@@ -56,7 +56,7 @@ const homeSliderCss = `
 .hero-ctrl .wrap{position:relative;width:100%;max-width:none;height:100%;padding-inline:clamp(.75rem,3vw,2.5rem);justify-content:space-between;gap:.75rem;pointer-events:none}
 .hc-btn{width:42px;height:42px;transition:transform .25s,background .25s,color .25s,box-shadow .25s}
 .hero-ctrl .hc-btn{pointer-events:auto;background:rgba(255,255,255,.9);backdrop-filter:blur(5px)}
-.hc-btn:hover{transform:scale(1.08);box-shadow:0 6px 18px rgba(7,61,120,.22)}
+#heroSlider .hero-ctrl .hc-btn:hover,#heroSlider .hero-ctrl .hc-btn:focus-visible{background:#d7192e;border-color:#d7192e;color:#fff;transform:scale(1.08);box-shadow:0 6px 18px rgba(215,25,46,.25)}
 .hc-btn:active{transform:scale(.94)}
 .hc-btn#hPrev:hover .bi{animation:home-arrow-left .45s ease}
 .hc-btn#hNext:hover .bi{animation:home-arrow-right .45s ease}
