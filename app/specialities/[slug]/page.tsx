@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SourcePage } from "@/components/SourcePage";
+import { SpecialityStoryPlayer } from "@/components/SpecialityStoryPlayer";
 import orthopaedicsPage from "@/content/orthopedic-doctor-in-gaya-bihar.json";
 import { getRelevantPatientStories, getSpeciality, getSpecialityDoctors, getSpecialityList, renderSpecialityBody, specialityMetadata, specialityHighlightsCss } from "@/lib/speciality-page";
 
@@ -32,7 +33,7 @@ export default async function SpecialityDetailRoute({ params }: Props) {
       css: `${orthopaedicsPage.css}\n.api-section-image{width:100%;height:180px;object-fit:cover;border-radius:14px}.ico img{width:28px;height:28px;object-fit:contain}.video video{width:100%;height:100%;object-fit:cover;background:#071b2c}\n${specialityHighlightsCss}`,
       slug: orthopaedicsPage.slug,
     };
-    return <SourcePage data={data} />;
+    return <><SourcePage data={data} /><SpecialityStoryPlayer key={speciality.slug} /></>;
   }
   notFound();
 }
