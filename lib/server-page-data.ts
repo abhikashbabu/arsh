@@ -17,6 +17,15 @@ export type Ci4Slider = {
   is_active?: boolean;
 };
 
+// Reserve the API banner's 33:14 frame before its image has downloaded.
+export const HOME_SLIDER_WIDTH = 3168;
+export const HOME_SLIDER_HEIGHT = 1344;
+
+export function activeHomeSliders(sliders: Ci4Slider[]) {
+  return sliders.filter(slider => slider.is_active !== false && Boolean(slider.image_url))
+    .sort((a, b) => Number(a.sort_order || 0) - Number(b.sort_order || 0));
+}
+
 export type Ci4Blog = {
   id: string | number;
   title: string;
@@ -238,9 +247,7 @@ function extractDivBlock(html: string, start: number) {
 }
 
 export function renderHomeSlider(body: string, sliders: Ci4Slider[]) {
-  let active = sliders
-    .filter(slider => slider.is_active !== false && Boolean(slider.image_url))
-    .sort((a, b) => Number(a.sort_order || 0) - Number(b.sort_order || 0));
+  let active = activeHomeSliders(sliders);
   const slides: string[] = [];
   const slideOpening = /<div\b[^>]*class="[^"]*\bslide\b[^"]*"[^>]*>/gi;
   const searchFrom = body.indexOf('id="heroSlider"');
@@ -264,7 +271,7 @@ export function renderHomeSlider(body: string, sliders: Ci4Slider[]) {
   }
   if (!active.length) return body;
 
-  const rendered = active.map((slider, index) => `<div class="slide${index === 0 ? " active" : ""}"><img class="home-slider-image" src="${escapeHtml(slider.image_url)}" alt="ARSH Hospital banner ${index + 1}"${index === 0 ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"></div>`).join("\n");
+  const rendered = active.map((slider, index) => `<div class="slide${index === 0 ? " active" : ""}" aria-hidden="${index !== 0}"><img class="home-slider-image" src="${escapeHtml(slider.image_url)}" width="${HOME_SLIDER_WIDTH}" height="${HOME_SLIDER_HEIGHT}" alt="ARSH Hospital banner ${index + 1}"${index === 0 ? ' loading="eager" fetchpriority="high"' : ' loading="lazy" fetchpriority="low"'} decoding="async"></div>`).join("\n");
 
   return body.replace(
     /(<div\b[^>]*class="[^"]*\bslides\b[^"]*"[^>]*>)[\s\S]*?(<\/div>\s*<div class="hero-ctrl">)/i,

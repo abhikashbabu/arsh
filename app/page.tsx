@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import home from "@/content/home.json";
 import { SourcePage } from "@/components/SourcePage";
 import { SpecialityStoryPlayer } from "@/components/SpecialityStoryPlayer";
-import { getCi4, renderHomeBody, renderHomeSlider, renderHomePatientStories, type Ci4Slider } from "@/lib/server-page-data";
+import { getCi4, renderHomeBody, renderHomeSlider, renderHomePatientStories, activeHomeSliders, HOME_SLIDER_WIDTH, HOME_SLIDER_HEIGHT, type Ci4Slider } from "@/lib/server-page-data";
 
 export const metadata: Metadata = { title: home.title };
 export const revalidate = 60;
@@ -12,7 +12,7 @@ export default async function HomePage() {
   let initialApiData: unknown;
   const [homeResult, sliderResult, blogsResult, storiesResult] = await Promise.allSettled([getCi4("home"), getCi4("sliders"), getCi4("blogs?per_page=9"), getCi4("patient-stories")]);
   const data = homeResult.status === "fulfilled" ? homeResult.value : null;
-  const sliders = sliderResult.status === "fulfilled" && Array.isArray(sliderResult.value) ? sliderResult.value as Ci4Slider[] : [];
+  const sliders = activeHomeSliders(sliderResult.status === "fulfilled" && Array.isArray(sliderResult.value) ? sliderResult.value as Ci4Slider[] : []);
   const blogs = blogsResult.status === "fulfilled" && Array.isArray(blogsResult.value) ? blogsResult.value : [];
   const stories = storiesResult.status === "fulfilled" && Array.isArray(storiesResult.value) ? storiesResult.value : [];
   if (data && Array.isArray(data.specialities) && Array.isArray(data.doctors)) {
@@ -22,9 +22,9 @@ export default async function HomePage() {
     body = renderHomeBody(body, { blogs });
     initialApiData = { blogs, sliders };
   }
-  if (sliders.length) body = renderHomeSlider(body, sliders);
+  body = renderHomeSlider(body, sliders);
   body = renderHomePatientStories(body, stories);
-  return <><SourcePage data={{ ...home, body, css: `${home.css}\n${homeSliderCss}\n${homeBlogCss}`, initialApiData }} /><SpecialityStoryPlayer /></>;
+  return <>{sliders[0] && <link rel="preload" as="image" href={sliders[0].image_url} fetchPriority="high" />}<SourcePage data={{ ...home, body, css: `${home.css}\n${homeSliderCss}\n${homeBlogCss}`, initialApiData }} /><SpecialityStoryPlayer /></>;
 }
 
 const homeBlogCss = `
@@ -45,13 +45,13 @@ const homeBlogCss = `
 `;
 
 const homeSliderCss = `
-.hero{padding:0;background:#fff}
-.slides{width:100%;overflow:hidden;isolation:isolate}
-.slide{width:100%;max-width:none;min-height:0;padding:0;display:block;line-height:0;transition:none}
-.slide.active{position:relative;z-index:2}
+#heroSlider.hero{padding:0;background:#eef5fb}
+#heroSlider .slides{display:block;position:relative;width:100%;aspect-ratio:${HOME_SLIDER_WIDTH}/${HOME_SLIDER_HEIGHT};overflow:hidden;isolation:isolate}
+#heroSlider .slide{position:absolute;inset:0;width:100%;height:100%;max-width:none;min-height:0;padding:0;margin:0;display:block;line-height:0;transition:none}
+#heroSlider .slide.active{z-index:2}
 .slide.is-leaving{opacity:1;visibility:visible;z-index:1}
 .slide.is-animating{will-change:transform,opacity}
-.home-slider-image{display:block;width:100%;height:auto;max-width:none;object-fit:contain}
+#heroSlider .home-slider-image{display:block;width:100%;height:100%;max-width:none;object-fit:contain}
 .hero-ctrl{inset:0;top:0;bottom:0;pointer-events:none}
 .hero-ctrl .wrap{position:relative;width:100%;max-width:none;height:100%;padding-inline:clamp(.75rem,3vw,2.5rem);justify-content:space-between;gap:.75rem;pointer-events:none}
 .hc-btn{width:42px;height:42px;transition:transform .25s,background .25s,color .25s,box-shadow .25s}
