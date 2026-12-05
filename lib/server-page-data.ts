@@ -1,3 +1,6 @@
+import { patientStoryCard } from "@/lib/patient-story-card";
+import type { PatientStory } from "@/lib/speciality-page";
+
 export type Ci4Speciality = {
   id: string | number;
   name: string;
@@ -206,6 +209,16 @@ export function renderHomeBody(body: string, data: { specialities?: Ci4Specialit
     result = result.slice(0, select.index) + replacement + result.slice(select.index + select[0].length);
   }
   return result;
+}
+
+export function renderHomePatientStories(body: string, stories: PatientStory[]) {
+  const cards = stories
+    .filter(story => story.is_published !== false && story.is_published !== 0 && story.is_published !== "0")
+    .map(story => patientStoryCard(story, story.department?.name || "ARSH Hospital", "col-12 col-md-6 col-lg-4"))
+    .join("");
+  const content = cards || '<div class="col-12"><div class="card-p p-4"><p class="mb-0 text-secondary">No patient stories are available right now.</p></div></div>';
+  const result = replaceDivAfter(body, 'id="patients"', className => className === "row snap", `<div class="row snap" data-api-rendered="true">${content}</div>`);
+  return result.replace('<a class="view d-none d-sm-inline" href="#">View all videos', '<a class="view d-none d-sm-inline" href="/patient-stories">View all videos');
 }
 
 function extractDivBlock(html: string, start: number) {

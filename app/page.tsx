@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import home from "@/content/home.json";
 import { SourcePage } from "@/components/SourcePage";
-import { getCi4, renderHomeBody, renderHomeSlider, type Ci4Slider } from "@/lib/server-page-data";
+import { SpecialityStoryPlayer } from "@/components/SpecialityStoryPlayer";
+import { getCi4, renderHomeBody, renderHomeSlider, renderHomePatientStories, type Ci4Slider } from "@/lib/server-page-data";
 
 export const metadata: Metadata = { title: home.title };
 export const revalidate = 60;
@@ -9,10 +10,11 @@ export const revalidate = 60;
 export default async function HomePage() {
   let body = home.body;
   let initialApiData: unknown;
-  const [homeResult, sliderResult, blogsResult] = await Promise.allSettled([getCi4("home"), getCi4("sliders"), getCi4("blogs?per_page=9")]);
+  const [homeResult, sliderResult, blogsResult, storiesResult] = await Promise.allSettled([getCi4("home"), getCi4("sliders"), getCi4("blogs?per_page=9"), getCi4("patient-stories")]);
   const data = homeResult.status === "fulfilled" ? homeResult.value : null;
   const sliders = sliderResult.status === "fulfilled" && Array.isArray(sliderResult.value) ? sliderResult.value as Ci4Slider[] : [];
   const blogs = blogsResult.status === "fulfilled" && Array.isArray(blogsResult.value) ? blogsResult.value : [];
+  const stories = storiesResult.status === "fulfilled" && Array.isArray(storiesResult.value) ? storiesResult.value : [];
   if (data && Array.isArray(data.specialities) && Array.isArray(data.doctors)) {
     body = renderHomeBody(body, { ...data, blogs });
     initialApiData = { ...data, sliders, blogs };
@@ -21,7 +23,8 @@ export default async function HomePage() {
     initialApiData = { blogs, sliders };
   }
   if (sliders.length) body = renderHomeSlider(body, sliders);
-  return <SourcePage data={{ ...home, body, css: `${home.css}\n${homeSliderCss}\n${homeBlogCss}`, initialApiData }} />;
+  body = renderHomePatientStories(body, stories);
+  return <><SourcePage data={{ ...home, body, css: `${home.css}\n${homeSliderCss}\n${homeBlogCss}`, initialApiData }} /><SpecialityStoryPlayer /></>;
 }
 
 const homeBlogCss = `

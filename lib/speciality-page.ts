@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getCi4 } from "@/lib/server-page-data";
+import { patientStoryCard } from "@/lib/patient-story-card";
 
 export type SpecialityItem = {
   id: string | number;
@@ -290,15 +291,7 @@ function renderDoctors(doctors: SpecialityDoctor[], item: SpecialityItem) {
 }
 
 function renderPatientStories(stories: PatientStory[], item: SpecialityItem) {
-  const cards = stories.map(story => {
-    const videoUrl = story.video_url || story.video || story.url || story.youtube_url || "";
-    const suppliedId = story.youtube_id || (story.video_source === "youtube" ? story.video_id : "") || "";
-    const youtubeId = /^[\w-]{11}$/.test(suppliedId) ? suppliedId : (story.youtube_url || videoUrl).match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/))([\w-]{11})/)?.[1] || "";
-    const thumbnail = story.thumbnail_url || story.poster_url || story.image_url || story.thumbnail || (youtubeId ? `https://img.youtube.com/vi/${youtubeId}/hqdefault.jpg` : "");
-    const poster = `<img src="${esc(thumbnail || "/images/blog-placeholder.svg")}" alt="${esc(story.title)}" loading="lazy">${!thumbnail && videoUrl && !youtubeId ? `<video data-story-preview data-video-src="${esc(videoUrl)}" preload="metadata" muted playsinline tabindex="-1" aria-hidden="true"></video>` : ""}`;
-    const departmentName = story.department?.name || titleOf(item);
-    return `<div class="col"><button class="video speciality-story-card" type="button" data-speciality-story data-video-src="${esc(videoUrl)}" data-youtube-id="${esc(youtubeId)}" data-video-title="${esc(story.title)}" data-video-poster="${esc(thumbnail)}" aria-haspopup="dialog" aria-label="Play ${esc(story.title)}">${poster}<span class="play"><i class="bi bi-play-fill"></i></span><span class="cap">${esc(story.title)}<small>${esc(departmentName)}, Gaya</small></span></button></div>`;
-  }).join("");
+  const cards = stories.map(story => patientStoryCard(story, story.department?.name || titleOf(item))).join("");
   const body = cards || `<div class="col-12"><div class="card-p p-4"><p class="text-secondary mb-0">No patient stories are published for ${esc(titleOf(item))} yet.</p></div></div>`;
   return `<section class="section soft-bg pt-5" id="testimonials"><div class="wrap"><div class="d-flex justify-content-between align-items-end mb-4"><div><div class="kicker">Patient stories</div><h2 class="title">What Our ${esc(titleOf(item))} Patients in Gaya Say</h2></div><a class="fw-semibold small d-none d-sm-inline text-nowrap" href="/patient-stories">View all videos <i class="bi bi-arrow-right"></i></a></div><div class="cx"><button class="cx-btn prev" aria-label="Previous"><i class="bi bi-chevron-left"></i></button><div class="row row-cols-2 row-cols-lg-4 snap">${body}</div><button class="cx-btn next" aria-label="Next"><i class="bi bi-chevron-right"></i></button></div></div></section>`;
 }

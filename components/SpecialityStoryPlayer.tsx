@@ -20,7 +20,7 @@ export function SpecialityStoryPlayer() {
     document.addEventListener("click", open);
 
     // Seek to a frame without playing or copying pixels across API origins.
-    const previews = Array.from(document.querySelectorAll<HTMLVideoElement>("#testimonials video[data-story-preview]"));
+    const previews = Array.from(document.querySelectorAll<HTMLVideoElement>(".speciality-story-card video[data-story-preview]"));
     const cleanups: Array<() => void> = [];
     const loadPreview = (video: HTMLVideoElement) => {
       if (video.getAttribute("src")) return;
@@ -92,11 +92,14 @@ export function SpecialityStoryPlayer() {
 }
 
 const storyPlayerCss = `
-#testimonials .speciality-story-card{width:100%;padding:0;border:0;background:#071b2c;text-align:left;cursor:pointer}
-#testimonials .speciality-story-card:focus-visible{outline:3px solid #1267bd;outline-offset:4px}
-#testimonials .speciality-story-card img,#testimonials .speciality-story-card video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#testimonials .speciality-story-card video{opacity:0;pointer-events:none}
-#testimonials .speciality-story-card video.has-story-frame{opacity:1}
+.speciality-story-card.video{width:100%;padding:0;border:0;background:#071b2c;text-align:left;cursor:pointer}
+.speciality-story-card.video:focus-visible{outline:3px solid #1267bd;outline-offset:4px}
+.speciality-story-card.video img,.speciality-story-card.video video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.speciality-story-card.video video{opacity:0;pointer-events:none}
+.speciality-story-card.video video.has-story-frame{opacity:1}
+.speciality-story-card .cap small{display:block;margin-top:4px;font-size:12px;line-height:1.5;font-weight:400;color:#c4d9e7}
+#patients .view{display:inline-flex!important;align-items:center;gap:6px;white-space:nowrap}
+@media(max-width:575.98px){#patients>.wrap>.d-flex{flex-wrap:wrap;align-items:flex-start!important}#patients .view{font-size:13px}}
 .speciality-story-dialog{position:fixed;inset:0;margin:auto;width:min(960px,calc(100% - 32px));max-width:none;max-height:calc(100dvh - 32px);padding:0;border:0;border-radius:18px;background:#071b2c;color:#fff;box-shadow:0 24px 80px #0006;overflow:auto}
 .speciality-story-dialog::backdrop{background:rgba(3,18,35,.8);backdrop-filter:blur(4px)}
 .speciality-story-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px;background:#073d78}
