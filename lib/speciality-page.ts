@@ -192,9 +192,18 @@ function sectionHeading(data: any, kicker: string, kickerWidth = "col-lg-7", des
   return `<div class="row g-3 align-items-end mb-4"><div class="${kickerWidth}"><div class="kicker">${esc(kicker)}</div><h2 class="title">${esc(heading)}</h2></div>${description ? `<div class="${descriptionWidth} lead-sm">${paragraphs(description)}</div>` : ""}</div>`;
 }
 
+function apiIconMarkup(item: any, size: number, fallback = "") {
+  const url = field(item, "icon_url").trim();
+  if (url) return `<img src="${esc(url)}" alt="" width="${size}" height="${size}" loading="lazy">`;
+  const icon = (field(item, "icon_class", "icon") || fallback).trim();
+  if (!icon) return "";
+  if (/^(https?:\/\/|\/)/i.test(icon)) return `<img src="${esc(icon)}" alt="" width="${size}" height="${size}" loading="lazy">`;
+  const name = icon.replace(/^bi\s+/, "");
+  return `<i class="bi ${esc(name.startsWith("bi-") ? name : `bi-${name}`)}" aria-hidden="true"></i>`;
+}
+
 function iconMarkup(item: any, extraClass = "") {
-  const icon = field(item, "icon_url", "icon") || "bi-heart-pulse";
-  return `<span class="ico ${extraClass}">${icon.startsWith("http") ? `<img src="${esc(icon)}" alt="" loading="lazy">` : `<i class="bi ${esc(icon.replace(/^bi\s+/, ""))}"></i>`}</span>`;
+  return `<span class="ico ${extraClass}">${apiIconMarkup(item, 32, "bi-heart-pulse")}</span>`;
 }
 
 function renderOverview(data: any, item: SpecialityItem) {
@@ -238,13 +247,9 @@ function renderHighlights(items: any[]) {
   if (!items.length) return "";
   return `<div class="band speciality-highlights"><div class="wrap"><div class="row row-cols-2 row-cols-lg-4 g-0">${items.map((item, index) => {
     const label = field(item, "title", "name", "text", "label") || text(item);
-    const icon = field(item, "icon_url", "icon", "icon_class").trim();
+    const icon = apiIconMarkup(item, 42);
     const number = (field(item, "number", "value") || String(index + 1)).padStart(2, "0");
-    const marker = icon
-      ? /^(https?:\/\/|\/)/i.test(icon)
-        ? `<img src="${esc(icon)}" alt="" loading="lazy">`
-        : `<i class="bi ${esc(icon.replace(/^bi\s+/, ""))}" aria-hidden="true"></i>`
-      : `<span class="highlight-number" aria-hidden="true">${esc(number)}</span>`;
+    const marker = icon || `<span class="highlight-number" aria-hidden="true">${esc(number)}</span>`;
     return `<div class="col"><div class="it${icon ? " it--icon" : " it--number"}">${marker}<span class="highlight-label">${esc(label)}</span></div></div>`;
   }).join("")}</div></div></div>`;
 }
