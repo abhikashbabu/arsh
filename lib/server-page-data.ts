@@ -169,7 +169,7 @@ function homeBlogCard(post: Ci4Blog) {
   const href = `/blog/${encodeURIComponent(post.slug)}`;
   const image = post.main_image || "/images/blog-placeholder.svg";
   const excerpt = blogSummary(post);
-  return `<div class="col-12 col-md-6 col-lg-4"><article class="card-p life-card"><a class="ph" href="${href}" aria-label="Read ${escapeHtml(post.title)}"><img src="${escapeHtml(image)}" alt="${escapeHtml(post.main_image_alt || post.title)}" loading="lazy" decoding="async"><span class="badge-life" style="background:#1473c8">${escapeHtml(post.category || "HEALTH BLOG")}</span></a><div class="body"><div class="meta">${escapeHtml(blogDate(post.publish_date))}</div><h3><a href="${href}">${escapeHtml(post.title)}</a></h3>${excerpt ? `<div class="meta">${escapeHtml(excerpt)}</div>` : ""}<a class="link-sm" href="${href}">Read article <i class="bi bi-arrow-right"></i></a></div></article></div>`;
+  return `<div class="col-12 col-md-6 col-lg-4"><article class="card-p life-card"><a class="ph" href="${href}" aria-label="Read ${escapeHtml(post.title)}"><img src="${escapeHtml(image)}" alt="${escapeHtml(post.main_image_alt || post.title)}" loading="lazy" decoding="async"></a><div class="body"><div class="blog-meta"><span class="blog-category">${escapeHtml(post.category || "Health")}</span><span>${escapeHtml(blogDate(post.publish_date))}</span></div><h3><a href="${href}">${escapeHtml(post.title)}</a></h3>${excerpt ? `<div class="meta">${escapeHtml(excerpt)}</div>` : ""}<a class="link-sm" href="${href}">Read article <i class="bi bi-arrow-right"></i></a></div></article></div>`;
 }
 
 export function renderHomeBody(body: string, data: { specialities?: Ci4Speciality[]; doctors?: any[]; blogs?: Ci4Blog[] }) {

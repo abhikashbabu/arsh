@@ -4,6 +4,7 @@ import blogDetailPage from "@/content/blog-detail.json";
 import { SourcePage } from "@/components/SourcePage";
 import { getCi4, type Ci4Blog } from "@/lib/server-page-data";
 import { renderBlogDetailBody } from "@/lib/blog-pages";
+import { blogStyles } from "@/lib/blog-styles";
 
 export const revalidate = 60;
 
@@ -33,5 +34,5 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
   if (!post) notFound();
   const posts = Array.isArray(list) ? list as Ci4Blog[] : [];
   const body = renderBlogDetailBody(blogDetailPage.body, post, posts);
-  return <SourcePage data={{ ...blogDetailPage, title: post.seo_title || post.title, body, initialApiData: { post, blogs: posts } }} />;
+  return <SourcePage data={{ ...blogDetailPage, title: post.seo_title || post.title, body, css: `${blogDetailPage.css}\n${blogStyles}`, initialApiData: { post, blogs: posts } }} />;
 }

@@ -42,7 +42,7 @@ function stripMarkup(value: string) {
 }
 
 function summary(post: Ci4Blog) {
-  const text = stripMarkup(post.excerpt || post.content_html || "Read the latest health updates from ARSH Hospital.");
+  const text = stripMarkup(post.excerpt || post.content_html || "");
   return text.length > 150 ? `${text.slice(0, 147).replace(/\s+\S*$/, "")}…` : text;
 }
 
@@ -60,14 +60,18 @@ function readMinutes(post: Ci4Blog) {
 function blogCard(post: Ci4Blog) {
   const href = `/blog/${encodeURIComponent(post.slug)}`;
   const image = post.main_image || "/images/blog-placeholder.svg";
-  const category = post.category || "Health";
-  return `<div class="col"><article class="bcard in"><a class="ph" href="${href}" tabindex="-1"><img src="${escapeHtml(image)}" alt="${escapeHtml(post.main_image_alt || post.title)}" loading="lazy"><span class="cat">${escapeHtml(category)}</span></a><div class="body"><div class="bmeta"><span><i class="bi bi-calendar3"></i>${escapeHtml(dateLabel(post.publish_date))}</span><span><i class="bi bi-clock"></i>${readMinutes(post)} min read</span></div><h3><a href="${href}">${escapeHtml(post.title)}</a></h3><p>${escapeHtml(summary(post))}</p><a class="read" href="${href}">Read more <i class="bi bi-arrow-right"></i></a></div></article></div>`;
+  return `<div class="col"><article class="bcard in"><a class="ph" href="${href}" tabindex="-1"><img src="${escapeHtml(image)}" alt="${escapeHtml(post.main_image_alt || post.title)}" loading="lazy"></a><div class="body">${blogMeta(post)}<h3><a href="${href}">${escapeHtml(post.title)}</a></h3><p>${escapeHtml(summary(post))}</p><a class="read" href="${href}">Read more <i class="bi bi-arrow-right"></i></a></div></article></div>`;
+}
+
+function blogMeta(post: Ci4Blog) {
+  const date = dateLabel(post.publish_date);
+  return `<div class="bmeta"><span class="cat">${escapeHtml(post.category || "Health")}</span>${date ? `<span><i class="bi bi-calendar3"></i>${escapeHtml(date)}</span>` : ""}${post.content_html ? `<span><i class="bi bi-clock"></i>${readMinutes(post)} min read</span>` : ""}</div>`;
 }
 
 function featuredCard(post: Ci4Blog) {
   const href = `/blog/${encodeURIComponent(post.slug)}`;
   const image = post.main_image || "/images/blog-placeholder.svg";
-  return `<article class="feat in"><div class="row g-0"><div class="col-lg-6"><a class="ph" href="${href}" tabindex="-1"><img src="${escapeHtml(image)}" alt="${escapeHtml(post.main_image_alt || post.title)}"><span class="cat">${escapeHtml(post.category || "Health")}</span></a></div><div class="col-lg-6"><div class="body"><div class="kicker">Latest article</div><div class="bmeta"><span><i class="bi bi-calendar3"></i>${escapeHtml(dateLabel(post.publish_date))}</span><span><i class="bi bi-clock"></i>${readMinutes(post)} min read</span></div><h2><a href="${href}">${escapeHtml(post.title)}</a></h2><p>${escapeHtml(summary(post))}</p><a class="btn btn-arsh" href="${href}">Read article</a></div></div></div></article>`;
+  return `<article class="feat in"><div class="row g-0"><div class="col-lg-6"><a class="ph" href="${href}" tabindex="-1"><img src="${escapeHtml(image)}" alt="${escapeHtml(post.main_image_alt || post.title)}" fetchpriority="high"></a></div><div class="col-lg-6"><div class="body"><div class="kicker">Latest article</div>${blogMeta(post)}<h2><a href="${href}">${escapeHtml(post.title)}</a></h2><p>${escapeHtml(summary(post))}</p><a class="btn btn-arsh" href="${href}">Read article</a></div></div></div></article>`;
 }
 
 export function renderBlogListBody(body: string, posts: Ci4Blog[]) {
