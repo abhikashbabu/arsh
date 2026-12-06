@@ -24,17 +24,18 @@ async function loadStories() {
 export default async function PatientStoriesPage() {
   const stories = await loadStories();
 
-  const body = patientStoriesPage.body.replace('<strong>8+</strong>', '<strong id="specialityCount">0</strong>');
-  return <SourcePage data={{ ...patientStoriesPage, body, css: `${patientStoriesPage.css}\n${portraitStoryCss}`, initialApiData: { stories } }} />;
+  const body = patientStoriesPage.body.replace('<strong>8+</strong>', '<strong id="specialityCount">0</strong>')
+    .replace(/<div class="modal fade" id="videoModal"[\s\S]*?<\/div>\s*<\/div>\s*<\/div>\s*<\/div>/, "");
+  return <SourcePage data={{ ...patientStoriesPage, body, needsBootstrap: false, css: `${patientStoriesPage.css}\n${portraitStoryCss}`, initialApiData: { stories } }} />;
 }
 
 const portraitStoryCss = `
 .source-page-patient-stories .v-card{max-width:300px;margin-inline:auto}
 .source-page-patient-stories .v-thumb{aspect-ratio:9/16}
 .source-page-patient-stories .v-thumb img{object-fit:cover;object-position:center}
-#videoModal .modal-dialog{width:min(420px,calc(56.25dvh - 67.5px));max-width:calc(100vw - 24px);margin-inline:auto}
-#videoModal .modal-header{padding:12px 16px}
-#videoBox{--bs-aspect-ratio:177.7777778%;aspect-ratio:9/16}
-#videoBox video{object-fit:cover;object-position:center}
-#videoBox iframe{border:0}
+.source-page-patient-stories .v-start{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:transparent;cursor:pointer;z-index:1;text-align:left}
+.source-page-patient-stories .v-start:focus-visible{outline:3px solid #1267bd;outline-offset:-4px}
+.source-page-patient-stories .v-start::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(4,24,44,.55));pointer-events:none}
+.source-page-patient-stories .v-thumb.is-playing::after,.source-page-patient-stories .v-thumb.is-playing .v-start{display:none}
+.source-page-patient-stories .v-thumb .v-inline-player{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center;background:#000;border:0;z-index:3}
 `;

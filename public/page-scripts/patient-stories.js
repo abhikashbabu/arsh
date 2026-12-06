@@ -19,7 +19,7 @@
     
     const BATCH=8; /* 2 rows of 4 per load */
     const grid=document.getElementById("grid"),sentinel=document.getElementById("sentinel"),endNote=document.getElementById("endNote"),countLabel=document.getElementById("countLabel");
-    let list=STORIES,shown=0,loading=false,filter="All";
+    let list=STORIES,shown=0,loading=false,filter="All",activeVideo=null;
     
     document.getElementById("totalCount").textContent=STORIES.length;
     document.getElementById("specialityCount").textContent=new Set(STORIES.map(s=>s.cat)).size;
@@ -30,11 +30,12 @@
     cats.forEach(c=>{const b=document.createElement("button");b.type="button";b.textContent=c;b.className=c==="All"?"on":"";b.addEventListener("click",()=>{
       fBox.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));
       filter=c;list=c==="All"?STORIES:STORIES.filter(s=>s.cat===c);
+      stopVideo();
       grid.innerHTML="";shown=0;endNote.classList.add("d-none");loadMore();
     });fBox.appendChild(b);});
     
     const thumbOf=s=>s.thumbnail_url||(s.yt?`https://img.youtube.com/vi/${s.yt}/hqdefault.jpg`:`/images/blog-placeholder.svg`);
-    const esc=t=>t.replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+    const esc=t=>String(t??"").replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
 
     const thumbObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{
       if(!entry.isIntersecting)return;
@@ -59,11 +60,11 @@
     
     function card(s){
       const col=document.createElement("div");col.className="col-12 col-sm-6 col-lg-3 v-item";
-      col.innerHTML=`<button class="v-card" type="button" aria-label="Play: ${esc(s.title)}">
-        <div class="v-thumb"><img src="${thumbOf(s)}" data-story-id="${esc(String(s.id))}" alt="${esc(s.title)}" loading="lazy"><span class="v-tag">${esc(s.cat)}</span>${s.dur?'<span class="v-dur">'+esc(s.dur)+'</span>':""}<span class="v-play"><i class="bi bi-play-fill"></i></span></div>
-        <div class="v-body"><h3>${esc(s.title)}</h3><p>${esc(s.who)}</p></div></button>`;
+      col.innerHTML=`<article class="v-card">
+        <div class="v-thumb"><button class="v-start" type="button" aria-label="Play: ${esc(s.title)}"${!s.video_url&&!s.yt?" disabled":""}><img src="${esc(thumbOf(s))}" data-story-id="${esc(String(s.id))}" alt="${esc(s.title)}" loading="lazy"><span class="v-tag">${esc(s.cat)}</span>${s.dur?'<span class="v-dur">'+esc(s.dur)+'</span>':""}<span class="v-play"><i class="bi bi-play-fill"></i></span></button></div>
+        <div class="v-body"><h3>${esc(s.title)}</h3><p>${esc(s.who)}</p></div></article>`;
       const img=col.querySelector("img[data-story-id]");if(img&&s.video_url&&!s.thumbnail_url&&!s.yt)thumbObserver.observe(img);
-      col.querySelector("button").addEventListener("click",()=>openVideo(s));
+      col.querySelector("button").addEventListener("click",()=>openVideo(s,col.querySelector(".v-thumb")));
       return col;
     }
     function updateCount(){countLabel.textContent=`Showing ${Math.min(shown,list.length)} of ${list.length} stories`;}
@@ -85,16 +86,32 @@
     if(!STORIES.length){grid.innerHTML='<div class="col-12"><div class="v-body"><p>No patient stories available yet.</p></div></div>';countLabel.textContent="No patient stories available";endNote.classList.add("d-none");}
     loadMore();
     
-    /* Video modal */
-    const modalEl=document.getElementById("videoModal"),modal=new bootstrap.Modal(modalEl),box=document.getElementById("videoBox"),vt=document.getElementById("videoTitle");
-    function openVideo(s){
-      vt.textContent=s.title;
-      box.innerHTML=s.yt
-        ?`<iframe src="https://www.youtube-nocookie.com/embed/${s.yt}?autoplay=1&rel=0" title="${esc(s.title)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`
-        :s.video_url?`<video controls autoplay playsinline class="w-100 h-100"><source src="${esc(s.video_url)}" type="${esc(s.video_mime||"video/mp4")}"></video>`:`<div class="v-empty"><div><i class="bi bi-camera-video fs-1 d-block mb-2"></i>Video coming soon</div></div>`;
-      modal.show();
+    /* Play inside the portrait card; stop the previous card before starting another. */
+    function stopVideo(){
+      if(!activeVideo)return;
+      const {player,thumb}=activeVideo;
+      if(player.tagName==="VIDEO"){player.pause();player.removeAttribute("src");player.load();}
+      else player.src="about:blank";
+      player.remove();thumb.classList.remove("is-playing");activeVideo=null;
     }
-    modalEl.addEventListener("hidden.bs.modal",()=>{box.innerHTML="";});
+    function openVideo(s,thumb){
+      if(!thumb||(!s.yt&&!s.video_url))return;
+      stopVideo();
+      const player=document.createElement(s.yt?"iframe":"video");player.className="v-inline-player";
+      if(s.yt){
+        player.title=s.title;player.allow="autoplay; encrypted-media; picture-in-picture";player.allowFullscreen=true;
+        player.src=`https://www.youtube-nocookie.com/embed/${encodeURIComponent(s.yt)}?autoplay=1&rel=0&playsinline=1`;
+      }else{
+        player.controls=true;player.playsInline=true;player.preload="metadata";player.setAttribute("aria-label",s.title);
+        if(s.thumbnail_url)player.poster=s.thumbnail_url;
+        player.src=s.video_url;
+      }
+      thumb.appendChild(player);thumb.classList.add("is-playing");activeVideo={player,thumb};
+      if(!s.yt)void player.play().catch(()=>{});
+      player.focus({preventScroll:true});
+    }
+    const previousCleanup=window.__arshPageScriptCleanup;
+    window.__arshPageScriptCleanup=()=>{stopVideo();io.disconnect();thumbObserver.disconnect();previousCleanup?.();};
     
     /* Mobile drawer */
     const menuBtn=document.getElementById("menuBtn");
@@ -117,12 +134,5 @@
     })();
     })();
   };
-  if (window.bootstrap) {
-    runPage();
-    return;
-  }
-  const bootstrapScript = document.createElement("script");
-  bootstrapScript.src = "https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js";
-  bootstrapScript.onload = runPage;
-  document.head.appendChild(bootstrapScript);
+  runPage();
 })();
