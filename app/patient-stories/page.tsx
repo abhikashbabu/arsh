@@ -25,5 +25,16 @@ export default async function PatientStoriesPage() {
   const stories = await loadStories();
 
   const body = patientStoriesPage.body.replace('<strong>8+</strong>', '<strong id="specialityCount">0</strong>');
-  return <SourcePage data={{ ...patientStoriesPage, body, initialApiData: { stories } }} />;
+  return <SourcePage data={{ ...patientStoriesPage, body, css: `${patientStoriesPage.css}\n${portraitStoryCss}`, initialApiData: { stories } }} />;
 }
+
+const portraitStoryCss = `
+.source-page-patient-stories .v-card{max-width:300px;margin-inline:auto}
+.source-page-patient-stories .v-thumb{aspect-ratio:9/16}
+.source-page-patient-stories .v-thumb img{object-fit:cover;object-position:center}
+#videoModal .modal-dialog{width:min(420px,calc(56.25dvh - 67.5px));max-width:calc(100vw - 24px);margin-inline:auto}
+#videoModal .modal-header{padding:12px 16px}
+#videoBox{--bs-aspect-ratio:177.7777778%;aspect-ratio:9/16}
+#videoBox video{object-fit:cover;object-position:center}
+#videoBox iframe{border:0}
+`;

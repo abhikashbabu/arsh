@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import home from "@/content/home.json";
 import { SourcePage } from "@/components/SourcePage";
-import { SpecialityStoryPlayer } from "@/components/SpecialityStoryPlayer";
+import { InlinePatientStories } from "@/components/InlinePatientStories";
 import { getCi4, renderHomeBody, renderHomeSlider, renderHomePatientStories, activeHomeSliders, HOME_SLIDER_WIDTH, HOME_SLIDER_HEIGHT, type Ci4Slider } from "@/lib/server-page-data";
 
 export const metadata: Metadata = { title: home.title };
@@ -24,7 +24,7 @@ export default async function HomePage() {
   }
   body = renderHomeSlider(body, sliders);
   body = renderHomePatientStories(body, stories);
-  return <>{sliders[0] && <link rel="preload" as="image" href={sliders[0].image_url} fetchPriority="high" />}<SourcePage data={{ ...home, body, css: `${home.css}\n${homeSliderCss}\n${homeBlogCss}`, initialApiData }} /><SpecialityStoryPlayer /></>;
+  return <>{sliders[0] && <link rel="preload" as="image" href={sliders[0].image_url} fetchPriority="high" />}<SourcePage data={{ ...home, body, css: `${home.css}\n${homeSliderCss}\n${homeBlogCss}`, initialApiData }} /><InlinePatientStories /></>;
 }
 
 const homeBlogCss = `

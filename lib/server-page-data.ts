@@ -223,7 +223,7 @@ export function renderHomeBody(body: string, data: { specialities?: Ci4Specialit
 export function renderHomePatientStories(body: string, stories: PatientStory[]) {
   const cards = stories
     .filter(story => story.is_published !== false && story.is_published !== 0 && story.is_published !== "0")
-    .map(story => patientStoryCard(story, story.department?.name || "ARSH Hospital", "col-12 col-md-6 col-lg-4"))
+    .map(story => patientStoryCard(story, story.department?.name || "ARSH Hospital", "col-12 col-sm-6 col-md-4 col-lg-3 col-xl-2"))
     .join("");
   const content = cards || '<div class="col-12"><div class="card-p p-4"><p class="mb-0 text-secondary">No patient stories are available right now.</p></div></div>';
   const result = replaceDivAfter(body, 'id="patients"', className => className === "row snap", `<div class="row snap" data-api-rendered="true">${content}</div>`);
