@@ -6,7 +6,9 @@ import { ApiIconTheme } from "@/components/ApiIconTheme";
 import { siteNavigationCss } from "@/lib/site-navigation";
 
 const pageHeroMarker = homePage.css.indexOf("/* Page hero */");
-const sharedHeaderCss = `${pageHeroMarker >= 0 ? homePage.css.slice(0, pageHeroMarker) : ""}\n${siteNavigationCss}`;
+const sharedHeaderCss = `${pageHeroMarker >= 0 ? homePage.css.slice(0, pageHeroMarker) : ""}\n${siteNavigationCss}
+body img.doctor-photo{object-fit:contain!important;object-position:center;transform:none!important}
+`;
 
 export const metadata: Metadata = {
   title: "ARSH Super Speciality Hospital",
