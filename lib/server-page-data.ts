@@ -1,9 +1,11 @@
 import { patientStoryCard } from "@/lib/patient-story-card";
 import type { PatientStory } from "@/lib/speciality-page";
+import { getHeaderMenuIcon, type HeaderIconFields } from "@/lib/header-menu-icon";
 
-export type Ci4Speciality = {
+export type Ci4Speciality = HeaderIconFields & {
   id: string | number;
   name: string;
+  title?: string;
   slug: string;
   description?: string;
   floor?: string;
@@ -198,22 +200,24 @@ export function renderHomeBody(body: string, data: { specialities?: Ci4Specialit
     '<a class="btn btn-arsh header-cta" href="/book-appointment">',
     '<a class="header-emergency" href="tel:+917321831111" aria-label="Call 24x7 emergency at +91 73218 31111"><i class="bi bi-telephone-fill"></i><span><small>24x7 Emergency</small>+91 73218 31111</span></a>\n    <a class="btn btn-arsh header-cta" href="/book-appointment">',
   );
-  const specs = featuredSpecialities(data.specialities || []).map((speciality) => {
-    const title = LABELS[String(speciality.id)] || speciality.name;
-    return `<div class="col"><div class="spec"><a class="spec-hitarea" href="/specialities/${encodeURIComponent(speciality.slug)}" aria-label="View ${escapeHtml(title)}"></a><div class="spec-icon"><i class="bi bi-heart-pulse"></i></div><div class="spec-name">${escapeHtml(title)}</div></div></div>`;
+  const specs = (data.specialities || []).slice(0, 8).map((speciality) => {
+    const title = speciality.title || speciality.name || speciality.slug;
+    const icon = getHeaderMenuIcon(speciality);
+    const marker = icon.url ? `<img class="api-icon-image" src="${escapeHtml(icon.url)}" alt="" width="32" height="32" loading="lazy">` : `<i class="${escapeHtml(icon.className)} api-icon-glyph" aria-hidden="true"></i>`;
+    return `<div class="col"><div class="spec"><a class="spec-hitarea" href="/specialities/${encodeURIComponent(speciality.slug)}" aria-label="View ${escapeHtml(title)}"></a><div class="spec-icon">${marker}</div><div class="spec-name">${escapeHtml(title)}</div></div></div>`;
   }).join("");
-  result = replaceDivAfter(result, 'id="specialities"', (className) => className.includes("snap") && className.includes("row"), `<div class="row row-cols-2 row-cols-md-3 row-cols-xl-4 snap" data-api-rendered="true">${specs}</div>`);
+  if (Array.isArray(data.specialities)) result = replaceDivAfter(result, 'id="specialities"', (className) => className.includes("snap") && className.includes("row"), `<div class="row row-cols-2 row-cols-md-3 row-cols-xl-4 snap" data-api-rendered="true">${specs}</div>`);
   const doctors = (data.doctors || []).slice(0, 8).map((doctor) => `<div class="col-6 col-lg-3"><article class="card-p"><div class="ph"><img src="${escapeHtml(doctor.photo_url || "/images/doctor-placeholder.svg")}" alt="${escapeHtml(doctor.name)}" loading="lazy"></div><div class="body"><h3>${escapeHtml(doctor.name)}</h3><div class="sub">${escapeHtml(doctor.speciality)}</div><div class="meta"><i class="bi bi-award me-1"></i>${doctor.experience ? `${escapeHtml(doctor.experience)}+ years experience` : escapeHtml(doctor.qualification || "Available for appointments")}</div><a class="link-sm" href="/doctors/${encodeURIComponent(doctor.slug)}">View profile <i class="bi bi-arrow-right"></i></a></div></article></div>`).join("");
-  result = replaceDivAfter(result, 'id="doctors"', (className) => className === "row snap", `<div class="row snap" data-api-rendered="true">${doctors}</div>`);
+  if (Array.isArray(data.doctors)) result = replaceDivAfter(result, 'id="doctors"', (className) => className === "row snap", `<div class="row snap" data-api-rendered="true">${doctors}</div>`);
   const blogCards = (data.blogs || []).slice(0, 9).map(homeBlogCard).join("");
   if (blogCards) {
     result = replaceDivAfter(result, 'id="life"', (className) => className === "row snap", `<div class="row snap" data-api-rendered="true">${blogCards}</div>`);
     result = result.replace('<a class="view d-none d-sm-inline" href="#">View all updates', '<a class="view d-none d-sm-inline" href="/blog">View all articles');
   }
   const select = /(<select\b[^>]*\bid="speciality"[^>]*>)[\s\S]*?(<\/select>)/.exec(result);
-  if (select) {
+  if (select && Array.isArray(data.specialities)) {
     const opening = select[1].replace(/\sdata-api-rendered="true"/g, "").replace(/>$/, ' data-api-rendered="true">');
-    const options = (data.specialities || []).map((speciality) => `<option value="${escapeHtml(speciality.id)}">${escapeHtml(LABELS[String(speciality.id)] || speciality.name)}</option>`).join("");
+    const options = data.specialities.map((speciality) => `<option value="${escapeHtml(speciality.id)}">${escapeHtml(speciality.title || speciality.name)}</option>`).join("");
     const replacement = `${opening}<option value="">Select speciality</option>${options}${select[2]}`;
     result = result.slice(0, select.index) + replacement + result.slice(select.index + select[0].length);
   }

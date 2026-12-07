@@ -9,22 +9,18 @@ export const revalidate = 60;
 
 export default async function HomePage() {
   let body = home.body;
-  let initialApiData: unknown;
-  const [homeResult, sliderResult, blogsResult, storiesResult] = await Promise.allSettled([getCi4("home"), getCi4("sliders"), getCi4("blogs?per_page=9"), getCi4("patient-stories")]);
+  const [homeResult, sliderResult, blogsResult, storiesResult, specialitiesResult] = await Promise.allSettled([getCi4("home"), getCi4("sliders"), getCi4("blogs?per_page=9"), getCi4("patient-stories"), getCi4("specialities")]);
   const data = homeResult.status === "fulfilled" ? homeResult.value : null;
   const sliders = activeHomeSliders(sliderResult.status === "fulfilled" && Array.isArray(sliderResult.value) ? sliderResult.value as Ci4Slider[] : []);
   const blogs = blogsResult.status === "fulfilled" && Array.isArray(blogsResult.value) ? blogsResult.value : [];
   const stories = storiesResult.status === "fulfilled" && Array.isArray(storiesResult.value) ? storiesResult.value : [];
-  if (data && Array.isArray(data.specialities) && Array.isArray(data.doctors)) {
-    body = renderHomeBody(body, { ...data, blogs });
-    initialApiData = { ...data, sliders, blogs };
-  } else if (blogs.length) {
-    body = renderHomeBody(body, { blogs });
-    initialApiData = { blogs, sliders };
-  }
+  const specialities = specialitiesResult.status === "fulfilled" && Array.isArray(specialitiesResult.value) ? specialitiesResult.value : data?.specialities;
+  const pageData = { ...data, ...(Array.isArray(specialities) ? { specialities } : {}), blogs };
+  body = renderHomeBody(body, pageData);
+  const initialApiData = { specialities: [], doctors: [], ...pageData, sliders };
   body = renderHomeSlider(body, sliders);
   body = renderHomePatientStories(body, stories);
-  return <>{sliders[0] && <link rel="preload" as="image" href={sliders[0].image_url} fetchPriority="high" />}<SourcePage data={{ ...home, body, css: `${home.css}\n${homeSliderCss}\n${homeBlogCss}`, initialApiData }} /><InlinePatientStories /></>;
+  return <>{sliders[0] && <link rel="preload" as="image" href={sliders[0].image_url} fetchPriority="high" />}<SourcePage data={{ ...home, body, css: `${home.css}\n${homeSliderCss}\n${homeBlogCss}\n#specialities .spec-icon img{display:block;width:32px;height:32px;object-fit:contain}`, initialApiData }} /><InlinePatientStories /></>;
 }
 
 const homeBlogCss = `
