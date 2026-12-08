@@ -1,0 +1,138 @@
+import template from "@/content/home-v2.json";
+import { escapeHtml as esc, HOME_SLIDER_HEIGHT, HOME_SLIDER_WIDTH, type Ci4Blog, type Ci4Slider, type Ci4Speciality } from "@/lib/server-page-data";
+import { getHeaderMenuIcon } from "@/lib/header-menu-icon";
+import { patientStoryCard } from "@/lib/patient-story-card";
+import type { PatientStory } from "@/lib/speciality-page";
+import type { DoctorProfileData } from "@/lib/doctor-profile";
+
+export type HomeFacility = { id: string | number; slug: string; title: string; bottom_subheading?: string; banner_url?: string; is_active?: boolean };
+type HomeData = { specialities: Ci4Speciality[]; doctors: DoctorProfileData[]; facilities: HomeFacility[]; blogs: Ci4Blog[]; stories: PatientStory[]; sliders: Ci4Slider[] };
+const title = (item: Ci4Speciality) => item.title || item.name || item.slug;
+const empty = (label: string, href: string) => `<p class="feed-empty">${esc(label)} <a href="${href}">Explore more →</a></p>`;
+const plain = (text = "", limit = 125) => {
+  const value = text.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+  return value.length > limit ? `${value.slice(0, limit).replace(/\s+\S*$/, "")}…` : value;
+};
+
+function specialityIcon(item: Ci4Speciality) {
+  const icon = getHeaderMenuIcon(item);
+  return icon.url ? `<img class="api-icon-image" src="${esc(icon.url)}" width="30" height="30" alt="" loading="lazy">` : `<span class="${esc(icon.className)} api-icon-glyph" aria-hidden="true"></span>`;
+}
+
+function hero(sliders: Ci4Slider[]) {
+  if (!sliders.length) return template.fallbackHero.replace('id="about"', 'id="heroSlider"').replace('id="prev"', 'data-slide-prev').replace('id="next"', 'data-slide-next');
+  const cards = sliders.map((slide, index) => {
+    const image = `<img class="home-slider-image" src="${esc(slide.image_url)}" alt="ARSH Hospital banner ${index + 1}" width="${HOME_SLIDER_WIDTH}" height="${HOME_SLIDER_HEIGHT}" loading="${index ? "lazy" : "eager"}" fetchpriority="${index ? "low" : "high"}" decoding="async">`;
+    const link = slide.click_url && /^(?:https?:\/\/|\/(?!\/))/i.test(slide.click_url) ? `<a href="${esc(slide.click_url)}" aria-label="Explore ARSH Hospital banner ${index + 1}">${image}</a>` : image;
+    return `<div class="slide${index ? "" : " on"}" role="group" aria-label="Slide ${index + 1} of ${sliders.length}" aria-hidden="${index !== 0}"${index ? " inert" : ""}>${link}</div>`;
+  }).join("");
+  const dots = sliders.map((_, index) => `<button type="button" class="dot${index ? "" : " on"}" data-go="${index}" aria-label="Go to slide ${index + 1}" aria-pressed="${index === 0}"><span></span></button>`).join("");
+  return `<section class="hero hero--api" id="heroSlider" aria-roledescription="carousel" aria-label="ARSH Hospital highlights"><div class="slides">${cards}</div>${sliders.length > 1 ? `<div class="hero-overlay-controls"><button type="button" class="slide-arrow" data-slide-prev aria-label="Previous slide">‹</button><div class="dots">${dots}</div><button type="button" class="slide-arrow" data-slide-next aria-label="Next slide">›</button></div>` : ""}</section>`;
+}
+
+function doctorCard(doctor: DoctorProfileData) {
+  return `<article class="doc doctor-card" data-doctor-department="${esc(doctor.speciality_id || "")}"><div class="ava"><img class="doctor-photo" src="${esc(doctor.photo_url || "/images/doctor-placeholder.svg")}" alt="${esc(doctor.name)}" loading="lazy" width="260" height="220"></div><div class="doc-b"><h3>${esc(doctor.name)}</h3><div class="sp">${esc(doctor.speciality || "ARSH Specialist")}</div><p>${esc(doctor.qualification || "Contact our team for consultation details.")}</p><div class="doc-actions"><a class="doctor-profile-link" href="/doctors/${encodeURIComponent(doctor.slug)}">View profile →</a><a class="doctor-book" href="/book-appointment?doctor=${encodeURIComponent(doctor.id)}${doctor.speciality_id != null ? `&amp;speciality_id=${encodeURIComponent(doctor.speciality_id)}` : ""}">Book appointment</a></div></div></article>`;
+}
+
+function article(post: Ci4Blog) {
+  const parsed = post.publish_date ? new Date(post.publish_date.replace(" ", "T")) : null;
+  const date = parsed && !Number.isNaN(parsed.getTime()) ? parsed.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "";
+  const excerpt = plain(post.excerpt || post.content_html, 150);
+  return `<a class="art" href="/blog/${encodeURIComponent(post.slug)}"><div class="art-img"><img src="${esc(post.main_image || "/images/blog-placeholder.svg")}" alt="${esc(post.main_image_alt || post.title)}" width="480" height="270" loading="lazy" decoding="async"><span>${esc(post.category || "Health")}</span></div><div class="art-b"><small>${esc(date)}</small><h3>${esc(post.title)}</h3>${excerpt ? `<p>${esc(excerpt)}</p>` : ""}<span>Read article →</span></div></a>`;
+}
+
+function connectTemplateLinks(body: string, specialities: Ci4Speciality[], facilities: HomeFacility[]) {
+  const aliases: Record<string, string> = { "orthopaedic-department": "orthopaedics", "international-patients": "international-patients", "news-media": "news-media" };
+  return body.replace(/href="(?:service-pages\/)?arsh-([a-z0-9-]+)\.html"/g, (_match, name: string) => {
+    if (name === "international-patients" || name === "news-media") return `href="/${name}"`;
+    const slug = aliases[name] || name;
+    const facility = facilities.find(item => item.slug === slug);
+    if (facility) return `href="/facilities/${encodeURIComponent(facility.slug)}"`;
+    const speciality = specialities.find(item => item.slug === slug);
+    return speciality ? `href="/specialities/${encodeURIComponent(speciality.slug)}"` : 'href="/facilities"';
+  });
+}
+
+export function renderHomeV2(data: HomeData) {
+  const { specialities, doctors, blogs, stories, sliders } = data;
+  const facilities = data.facilities.filter(item => item.is_active !== false);
+  const departments = specialities.slice(0, 8).map(item => `<a class="dept" href="/specialities/${encodeURIComponent(item.slug)}"><i aria-hidden="true">${specialityIcon(item)}</i><span>${esc(title(item))}</span>${item.description ? `<small>${esc(plain(item.description, 85))}</small>` : ""}<em>Explore <b>→</b></em></a>`).join("");
+  const groups = [...new Map(doctors.filter(doctor => doctor.speciality_id != null).map(doctor => [String(doctor.speciality_id), doctor.speciality || "Specialist"])).entries()];
+  const filters = `<div class="gtabs dfilter" aria-label="Filter doctors by speciality"><button class="gtab on" type="button" data-doctor-filter="all" aria-pressed="true">All</button>${groups.map(([id, name]) => `<button class="gtab" type="button" data-doctor-filter="${esc(id)}" aria-pressed="false">${esc(name)}</button>`).join("")}</div>`;
+  const videos = stories.filter(story => story.is_published !== false && story.is_published !== 0 && story.is_published !== "0").slice(0, 5).map(story => patientStoryCard(story, story.department?.name || "ARSH Hospital", "story-column")).join("");
+  const slots: Record<string, string> = {
+    HERO: hero(sliders),
+    DEPARTMENTS: `<div class="dept-grid">${departments || empty("Departments are temporarily unavailable.", "/specialities")}<a class="dept all" href="/specialities"><i aria-hidden="true">→</i><span>Explore all specialities</span><small>Find the right department and specialist for your care.</small></a></div>`,
+    DOCTOR_FILTERS: filters,
+    DOCTORS: `<div class="doc-grid">${doctors.slice(0, 8).map(doctorCard).join("") || empty("Doctor profiles are temporarily unavailable.", "/doctors")}</div>`,
+    FACILITIES: `<div class="fac-grid">${facilities.map(item => `<a class="fac" href="/facilities/${encodeURIComponent(item.slug)}"><div class="fac-img">${item.banner_url ? `<img src="${esc(item.banner_url)}" alt="${esc(item.title)}" width="480" height="320" loading="lazy">` : '<i class="bi bi-hospital" aria-hidden="true"></i>'}</div><div class="fac-b"><h3>${esc(item.title)}</h3>${item.bottom_subheading ? `<p>${esc(plain(item.bottom_subheading))}</p>` : ""}<span>Learn more →</span></div></a>`).join("") || empty("Facility details are temporarily unavailable.", "/facilities")}</div>`,
+    STORIES: `<div class="vid-row">${videos || empty("Patient stories are temporarily unavailable.", "/patient-stories")}</div><div class="panel-actions"><a class="more" href="/patient-stories">View all patient stories →</a></div>`,
+    ARTICLES: `<div class="art-grid">${blogs.map(article).join("") || empty("Articles are temporarily unavailable.", "/blog")}</div><div class="panel-actions"><a class="more" href="/blog">View all articles →</a></div>`,
+    OPTIONS: '<option value="">Select speciality</option>' + specialities.map(item => `<option value="${esc(item.id)}">${esc(title(item))}</option>`).join(""),
+    DEPARTMENT_COUNT: String(specialities.length),
+    DOCTOR_COUNT: String(Math.min(doctors.length, 8)),
+    FOOTER_DEPARTMENTS: `<div><strong>Departments</strong>${specialities.slice(0, 8).map(item => `<p><a href="/specialities/${encodeURIComponent(item.slug)}">${esc(title(item))}</a></p>`).join("")}<p><a href="/specialities">All specialities →</a></p></div>`,
+    FOOTER_FACILITIES: `<div><strong>Facilities &amp; services</strong>${facilities.map(item => `<p><a href="/facilities/${encodeURIComponent(item.slug)}">${esc(item.title)}</a></p>`).join("")}<p><a href="/facilities">All facilities →</a></p><p><a href="/doctors">Our doctors</a></p><p><a href="/blog">Health articles</a></p><p><a href="/contact">Contact our team</a></p></div>`,
+  };
+  let body = template.body.replace(/<!--ARSH:([A-Z_]+)-->/g, (_marker, name: string) => slots[name] || "").replace("Doctors in our team", "Featured doctors");
+  if (sliders.length) body = body.replace("<main>", '<main><h1 class="visually-hidden">ARSH Super Speciality Hospital, Gaya</h1>');
+  return connectTemplateLinks(body, specialities, facilities);
+}
+
+export const homeV2Css = `
+.source-page-home-v2{min-width:0;overflow-x:clip}
+.source-page-home-v2 [hidden]{display:none!important}
+.source-page-home-v2 :is(a,button,input,select,textarea):focus-visible{outline:3px solid #dd9b39;outline-offset:3px}
+.source-page-home-v2 section{scroll-margin-top:calc(var(--header-h,94px) + 12px)}
+.source-page-home-v2 .dept-grid .dept:nth-last-child(2){grid-column:auto}
+.source-page-home-v2 .dept.all{grid-column:1/-1}
+.source-page-home-v2 .dept i img{display:block;width:30px;height:30px;object-fit:contain}
+.source-page-home-v2 .dept i .bi{font-size:28px}
+.source-page-home-v2 .hero--api{padding:0;background:#eaf2fb;--dur:3000ms}
+.source-page-home-v2 .hero--api::after{z-index:4;height:3px;pointer-events:none}
+.source-page-home-v2 .hero--api .slides{display:block;position:relative;padding:0;width:100%;aspect-ratio:${HOME_SLIDER_WIDTH}/${HOME_SLIDER_HEIGHT};overflow:hidden}
+.source-page-home-v2 .hero--api .slide{position:absolute;inset:0;display:block;padding:0;min-height:0;width:100%;height:100%;transition:none}
+.source-page-home-v2 .hero--api .slide.on{z-index:2}
+.source-page-home-v2 .hero--api .slide.is-leaving{opacity:1;visibility:visible;z-index:1}
+.source-page-home-v2 .hero--api .slide a{display:block;width:100%;height:100%}
+.source-page-home-v2 .hero--api .home-slider-image{display:block;width:100%;height:100%;object-fit:contain}
+.source-page-home-v2 .hero-overlay-controls{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(10px,2vw,32px);pointer-events:none;z-index:4}
+.source-page-home-v2 .hero-overlay-controls .dots{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);padding:9px 12px;border-radius:30px;background:rgba(7,35,65,.48);pointer-events:auto}
+.source-page-home-v2 .slide-arrow{display:grid;place-items:center;width:44px;height:44px;border:1px solid #dce7ee;border-radius:50%;background:rgba(255,255,255,.92);color:#073d78;font-size:28px;line-height:1;cursor:pointer;pointer-events:auto;transition:background .2s,color .2s,transform .2s}
+.source-page-home-v2 .slide-arrow:hover{background:#de343a;color:#fff;border-color:#de343a;transform:scale(1.06)}
+.source-page-home-v2 .hero--api+.quick-sec{margin-top:0;padding-top:24px!important}
+.source-page-home-v2 .dfilter{justify-content:flex-start;max-width:100%;overflow:auto;flex-wrap:nowrap;padding:3px 3px 12px}
+.source-page-home-v2 .dfilter .gtab{flex:none;white-space:nowrap}
+.source-page-home-v2 .ava{height:220px}
+.source-page-home-v2 .ava img{position:relative;z-index:1;display:block;width:100%;height:100%;object-fit:contain}
+.source-page-home-v2 .doc-b{min-width:0}
+.source-page-home-v2 .doc h3{overflow-wrap:anywhere}
+.source-page-home-v2 .doc-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:auto}
+.source-page-home-v2 .doc-actions a{font-size:12px;padding:8px 11px;margin:0}
+.source-page-home-v2 .doc-actions .doctor-book{background:#eaf2fb;color:#073d78}
+.source-page-home-v2 .fac-img{padding:0;height:180px;display:grid;place-items:center}
+.source-page-home-v2 .fac-img img{display:block;width:100%;height:100%;object-fit:cover}
+.source-page-home-v2 .fac-img>.bi{font-size:64px;color:white}
+.source-page-home-v2 .fac-grid{align-items:start}
+.source-page-home-v2 .fac p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.source-page-home-v2 .story-column{min-width:0}
+.source-page-home-v2 .speciality-story-card{border-radius:18px;box-shadow:0 6px 20px rgba(48,82,147,.1)}
+.source-page-home-v2 .speciality-story-card .cap{position:absolute;inset:auto 0 0;padding:40px 16px 16px;color:white;z-index:2;font:700 14px/1.5 Manrope;background:linear-gradient(transparent,rgba(10,25,50,.85))}
+.source-page-home-v2 .speciality-story-card .play{font-size:24px}
+.source-page-home-v2 .art-img{height:auto;aspect-ratio:16/9;background:#f5f9fb;overflow:hidden}
+.source-page-home-v2 .art-img img{display:block;width:100%;height:100%;object-fit:contain}
+.source-page-home-v2 .art-img span{top:12px;left:12px}
+.source-page-home-v2 .art h3{color:#073d78;line-height:1.6;overflow-wrap:anywhere}
+.source-page-home-v2 .art p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.source-page-home-v2 .panel-actions{text-align:center;margin-top:28px}
+.source-page-home-v2 .panel-actions .more{display:inline-flex}
+.source-page-home-v2 .feed-empty{grid-column:1/-1;padding:20px;border:1px solid var(--line);border-radius:14px;color:var(--muted)}
+.source-page-home-v2 .feed-empty a{color:#073d78;font-weight:700}
+.source-page-home-v2 .success.is-error{background:#fff0f0;color:#ad2330}
+.source-page-home-v2 .submit:disabled{opacity:.65;cursor:wait}
+.source-page-home-v2 .appt,.source-page-home-v2 .form,.source-page-home-v2 .field{min-width:0}
+.source-page-home-v2 .site-footer{padding-bottom:28px}
+@media(max-width:1000px){.source-page-home-v2 .vid-row .story-column{flex:0 0 190px;scroll-snap-align:start}.source-page-home-v2 .doc-actions{align-items:flex-start}}
+@media(max-width:620px){.source-page-home-v2{padding-bottom:70px}.source-page-home-v2 .slide-arrow{width:32px;height:32px;font-size:23px}.source-page-home-v2 .hero-overlay-controls .dots{bottom:9px;gap:6px;padding:6px 8px}.source-page-home-v2 .hero-overlay-controls .dot{width:22px;height:4px}.source-page-home-v2 .quick-sec .quick-row{border-radius:20px}.source-page-home-v2 .ava{height:220px}.source-page-home-v2 .doc-grid,.source-page-home-v2 .fac-grid,.source-page-home-v2 .vid-row{overflow-y:hidden}.source-page-home-v2 .appt{gap:24px}.source-page-home-v2 .form{padding:20px}.source-page-home-v2 .mobile-bar{z-index:1020}.source-page-home-v2 .art-b{padding:16px 18px}}
+@media(prefers-reduced-motion:reduce){.source-page-home-v2 *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+`;

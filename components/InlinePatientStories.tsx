@@ -52,6 +52,7 @@ export function InlinePatientStories() {
       active.player.focus({ preventScroll: true });
     };
     document.addEventListener("click", play);
+    document.addEventListener("arsh:stop-inline-stories", stop);
 
     const cleanups: Array<() => void> = [];
     const loadPreview = (video: HTMLVideoElement) => {
@@ -88,6 +89,7 @@ export function InlinePatientStories() {
     document.querySelectorAll<HTMLVideoElement>(".speciality-story-card video[data-story-preview]").forEach(video => observer.observe(video));
     return () => {
       document.removeEventListener("click", play);
+      document.removeEventListener("arsh:stop-inline-stories", stop);
       observer.disconnect();
       stop();
       cleanups.forEach(cleanup => cleanup());

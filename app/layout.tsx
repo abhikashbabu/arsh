@@ -5,8 +5,9 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { ApiIconTheme } from "@/components/ApiIconTheme";
 import { siteNavigationCss } from "@/lib/site-navigation";
 
-const pageHeroMarker = homePage.css.indexOf("/* Page hero */");
-const sharedHeaderCss = `${pageHeroMarker >= 0 ? homePage.css.slice(0, pageHeroMarker) : ""}\n${siteNavigationCss}
+// The shared header must have its own base styles when a page scopes its CSS.
+const pageHeroMarker = homePage.css.indexOf("/* Hero slider */");
+const sharedHeaderCss = `${pageHeroMarker >= 0 ? homePage.css.slice(0, pageHeroMarker) : homePage.css}\n${siteNavigationCss}
 body img.doctor-photo{object-fit:contain!important;object-position:center;transform:none!important}
 body .doctor-card{position:relative;isolation:isolate}
 body .doctor-card .doctor-profile-link{position:static;transform:none}
