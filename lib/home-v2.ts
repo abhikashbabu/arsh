@@ -130,6 +130,7 @@ export const homeV2Css = `
 .source-page-home-v2 .panel-actions .more{display:inline-flex}
 .source-page-home-v2 .feed-empty{grid-column:1/-1;padding:20px;border:1px solid var(--line);border-radius:14px;color:var(--muted)}
 .source-page-home-v2 .feed-empty a{color:#073d78;font-weight:700}
+.source-page-home-v2 .emg-band h2{color:#fff}
 .source-page-home-v2 .success.is-error{background:#fff0f0;color:#ad2330}
 .source-page-home-v2 .submit:disabled{opacity:.65;cursor:wait}
 .source-page-home-v2 .appt,.source-page-home-v2 .form,.source-page-home-v2 .field{min-width:0}
