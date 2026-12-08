@@ -62,7 +62,9 @@ export function escapeHtml(value: unknown) {
 export async function getCi4(path: string) {
   const base = (process.env.CI4_API_BASE_URL || "https://arsh.appsredx.com/api/v1").replace(/\/+$/, "");
   const response = await fetch(`${base}/${path.replace(/^\/+/, "")}`, {
-    next: { revalidate: 60 },
+    // Fresh document requests must reach the API, including in production.
+    // Normal navigation is served from the browser's prefetched page cache.
+    cache: "no-store",
     signal: AbortSignal.timeout(8000),
     headers: { Accept: "application/json" },
   });

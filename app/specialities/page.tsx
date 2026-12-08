@@ -4,7 +4,7 @@ import { SourcePage } from "@/components/SourcePage";
 import { Ci4Speciality, getCi4, renderSpecialitiesBody } from "@/lib/server-page-data";
 
 export const metadata: Metadata = { title: specialitiesPage.title };
-export const revalidate = 60;
+export const revalidate = 0;
 
 export default async function SpecialitiesPage() {
   let body = specialitiesPage.body;

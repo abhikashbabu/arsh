@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { DoctorProfile } from "@/components/DoctorProfile";
 import { getDoctorProfile } from "@/lib/doctor-profile";
 
-export const revalidate = 60;
+export const revalidate = 0;
 
 type Props = { params: Promise<{ slug: string }> };
 

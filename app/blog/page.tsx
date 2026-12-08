@@ -6,7 +6,7 @@ import { renderBlogListBody } from "@/lib/blog-pages";
 import { blogStyles } from "@/lib/blog-styles";
 
 export const metadata: Metadata = { title: blogPage.title, description: "Health tips, treatment guides and hospital news from ARSH Super Speciality Hospital, Gaya." };
-export const revalidate = 60;
+export const revalidate = 0;
 
 export default async function BlogPage() {
   let body = blogPage.body;

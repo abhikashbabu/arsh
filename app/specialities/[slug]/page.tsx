@@ -5,7 +5,7 @@ import { InlinePatientStories } from "@/components/InlinePatientStories";
 import orthopaedicsPage from "@/content/orthopedic-doctor-in-gaya-bihar.json";
 import { getRelevantPatientStories, getSpeciality, getSpecialityDoctors, getSpecialityList, renderSpecialityBody, specialityMetadata, specialityHighlightsCss } from "@/lib/speciality-page";
 
-export const revalidate = 60;
+export const revalidate = 0;
 
 type Props = { params: Promise<{ slug: string }> };
 

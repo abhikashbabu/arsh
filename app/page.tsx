@@ -5,7 +5,7 @@ import { InlinePatientStories } from "@/components/InlinePatientStories";
 import { getCi4, renderHomeBody, renderHomeSlider, renderHomePatientStories, activeHomeSliders, HOME_SLIDER_WIDTH, HOME_SLIDER_HEIGHT, type Ci4Slider } from "@/lib/server-page-data";
 
 export const metadata: Metadata = { title: home.title };
-export const revalidate = 60;
+export const revalidate = 0;
 
 export default async function HomePage() {
   let body = home.body;

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { getHeaderMenuIcon, type HeaderIconFields } from "@/lib/header-menu-icon";
+import { getBrowserApi } from "@/lib/browser-api-cache";
 
 const logo = "https://arshhospitals.com/wp-content/uploads/2021/12/Arsh-Logo-png-2-e1639235875839.png";
 type MenuEntry = HeaderIconFields & { id: string | number; name?: string; title?: string; slug: string };
@@ -51,9 +52,8 @@ export function SiteHeader() {
     let active = true;
     const loadEntries = async (path: string): Promise<MenuEntry[]> => {
       try {
-        const response = await fetch(`/api/ci4/${path}`, { cache: "no-store" });
-        const payload = await response.json();
-        return response.ok && Array.isArray(payload?.data) ? payload.data : [];
+        const payload = await getBrowserApi(path);
+        return Array.isArray(payload?.data) ? payload.data : [];
       } catch {
         return [];
       }

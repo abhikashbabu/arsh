@@ -18,6 +18,7 @@ const ALLOWED_PATHS = [
   /^blogs\/[a-z0-9-]+$/i,
   /^home$/,
   /^sliders$/,
+  /^patient-stories$/,
 ];
 
 async function proxy(request: NextRequest, context: { params: Promise<{ path: string[] }> }) {
@@ -41,7 +42,7 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
       body: request.method === "GET" || request.method === "HEAD" ? undefined : await request.arrayBuffer(),
       cache: "no-store",
     });
-    const responseHeaders = new Headers();
+    const responseHeaders = new Headers({ "Cache-Control": "no-store" });
     const upstreamType = upstream.headers.get("content-type");
     if (upstreamType) responseHeaders.set("content-type", upstreamType);
     return new NextResponse(upstream.body, { status: upstream.status, headers: responseHeaders });
