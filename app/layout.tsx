@@ -8,6 +8,11 @@ import { siteNavigationCss } from "@/lib/site-navigation";
 const pageHeroMarker = homePage.css.indexOf("/* Page hero */");
 const sharedHeaderCss = `${pageHeroMarker >= 0 ? homePage.css.slice(0, pageHeroMarker) : ""}\n${siteNavigationCss}
 body img.doctor-photo{object-fit:contain!important;object-position:center;transform:none!important}
+body .doctor-card{position:relative;isolation:isolate}
+body .doctor-card .doctor-profile-link{position:static;transform:none}
+body .doctor-card .doctor-profile-link::after{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit}
+body .doctor-card a:not(.doctor-profile-link),body .doctor-card button{position:relative;z-index:2}
+body .doctor-card:has(.doctor-profile-link:focus-visible){outline:3px solid #073d78;outline-offset:3px}
 `;
 
 export const metadata: Metadata = {
