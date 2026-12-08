@@ -81,6 +81,8 @@ export function renderHomeV2(data: HomeData) {
 
 export const homeV2Css = `
 .source-page-home-v2{min-width:0;overflow-x:clip}
+.source-page-home-v2 .wrap{width:calc(100% - 40px);max-width:1500px;margin-inline:auto;padding-inline:0}
+.source-page-home-v2 .wrap.appt{padding-inline:clamp(20px,3vw,44px)}
 .source-page-home-v2 [hidden]{display:none!important}
 .source-page-home-v2 :is(a,button,input,select,textarea):focus-visible{outline:3px solid #dd9b39;outline-offset:3px}
 .source-page-home-v2 section{scroll-margin-top:calc(var(--header-h,94px) + 12px)}
@@ -103,8 +105,8 @@ export const homeV2Css = `
 .source-page-home-v2 .hero--api+.quick-sec{margin-top:0;padding-top:24px!important}
 .source-page-home-v2 .dfilter{justify-content:flex-start;max-width:100%;overflow:auto;flex-wrap:nowrap;padding:3px 3px 12px}
 .source-page-home-v2 .dfilter .gtab{flex:none;white-space:nowrap}
-.source-page-home-v2 .ava{height:220px}
-.source-page-home-v2 .ava img{position:relative;z-index:1;display:block;width:100%;height:100%;object-fit:contain}
+.source-page-home-v2 .ava{height:220px;display:flex;align-items:center;justify-content:center;padding:8px 12px}
+.source-page-home-v2 .ava img{position:relative;z-index:1;display:block;width:100%;height:100%;min-width:0;min-height:0;max-width:100%;max-height:100%;object-fit:contain!important;object-position:center;transform:none!important}
 .source-page-home-v2 .doc-b{min-width:0}
 .source-page-home-v2 .doc h3{overflow-wrap:anywhere}
 .source-page-home-v2 .doc-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:auto}
