@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { getBrowserApi } from "@/lib/browser-api-cache";
 
 type PageRuntimeWindow = Window & {
   __arshPageEventCleanup?: () => void;
@@ -38,7 +37,18 @@ export function PageBehavior({ slug }: { slug: string }) {
     };
 
     runtimeWindow.ArshApi = {
-      get: getBrowserApi,
+      async get(path, params = {}) {
+        const query = new URLSearchParams();
+        Object.entries(params).forEach(([key, value]) => {
+          if (value !== undefined && value !== "") query.set(key, String(value));
+        });
+        const queryString = query.toString();
+        const response = await fetch(`/api/ci4/${path.replace(/^\/+/, "")}${queryString ? `?${queryString}` : ""}`, {
+          headers: { Accept: "application/json" },
+          cache: "no-store",
+        });
+        return parseApiResponse(response);
+      },
       async post(path, body) {
         const response = await fetch(`/api/ci4/${path.replace(/^\/+/, "")}`, {
           method: "POST",
@@ -151,10 +161,24 @@ export function PageBehavior({ slug }: { slug: string }) {
       panel?.setAttribute("aria-hidden", "false");
     };
 
+    const prefetched = new Set<string>();
+    const handlePointerOver = (event: PointerEvent) => {
+      if (!(event.target instanceof Element)) return;
+      const anchor = event.target.closest<HTMLAnchorElement>("a[href]");
+      if (!anchor) return;
+      const url = toInternalUrl(anchor);
+      if (!url) return;
+      const destination = `${url.pathname}${url.search}`;
+      if (prefetched.has(destination) || cleanPath(url.pathname) === cleanPath(window.location.pathname)) return;
+      prefetched.add(destination);
+      router.prefetch(destination);
+    };
+
     document.addEventListener("click", handleClick);
     document.addEventListener("click", handleNavigationClick);
     document.addEventListener("keydown", handleNavigationKey);
     document.addEventListener("submit", handleSubmit);
+    document.addEventListener("pointerover", handlePointerOver, { passive: true });
     document.addEventListener("pointerover", handleHeaderHover, { passive: true });
     header?.addEventListener("pointerleave", handleHeaderLeave);
 
@@ -169,6 +193,7 @@ export function PageBehavior({ slug }: { slug: string }) {
       document.removeEventListener("click", handleNavigationClick);
       document.removeEventListener("keydown", handleNavigationKey);
       document.removeEventListener("submit", handleSubmit);
+      document.removeEventListener("pointerover", handlePointerOver);
       document.removeEventListener("pointerover", handleHeaderHover);
       header?.removeEventListener("pointerleave", handleHeaderLeave);
       runtimeWindow.__arshPageScriptCleanup?.();

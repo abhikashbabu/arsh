@@ -6,7 +6,7 @@ import { getCi4, type Ci4Blog } from "@/lib/server-page-data";
 import { renderBlogDetailBody } from "@/lib/blog-pages";
 import { blogStyles } from "@/lib/blog-styles";
 
-export const revalidate = 0;
+export const revalidate = 60;
 
 async function getPost(slug: string): Promise<Ci4Blog | null> {
   try {

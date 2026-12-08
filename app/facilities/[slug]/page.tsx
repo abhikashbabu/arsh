@@ -6,7 +6,7 @@ import type { Facility } from "@/lib/facilities-page";
 import { renderFacilityDetailBody } from "@/lib/facility-detail-page";
 import { getCi4 } from "@/lib/server-page-data";
 
-export const revalidate = 0;
+export const revalidate = 60;
 
 type Props = { params: Promise<{ slug: string }> };
 

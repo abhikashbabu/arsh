@@ -3,7 +3,7 @@ import { SourcePage } from "@/components/SourcePage";
 import patientStoriesPage from "@/content/patient-stories.json";
 import { getCi4 } from "@/lib/server-page-data";
 
-export const revalidate = 0;
+export const revalidate = 60;
 export const metadata: Metadata = { title: patientStoriesPage.title };
 
 async function loadStories() {

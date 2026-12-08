@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import homePage from "@/content/home.json";
-import { getBrowserApi } from "@/lib/browser-api-cache";
 
 type Doctor = {
   id: string | number;
@@ -42,14 +41,17 @@ export function ApiDetailPage({ kind, slug }: ApiDetailPageProps) {
     let active = true;
     async function load() {
       try {
-        const payload = await getBrowserApi(kind === "doctor" ? `doctors/${encodeURIComponent(slug)}` : "specialities");
+        const response = await fetch(`/api/ci4/${kind === "doctor" ? `doctors/${encodeURIComponent(slug)}` : "specialities"}`, { cache: "no-store" });
+        const payload = await response.json();
+        if (!response.ok || payload?.ok === false) throw new Error(payload?.errors?.join(" ") || "Could not load this page.");
         const found = kind === "doctor" ? payload.data : (payload.data || []).find((speciality: Doctor) => speciality.slug === slug);
         if (!found) throw new Error("This page could not be found.");
         if (!active) return;
         setItem(found);
         if (kind === "speciality") {
-          const doctorPayload = await getBrowserApi("doctors", { speciality_id: String(found.id), per_page: 100, page: 1 });
-          if (active) setDoctors(Array.isArray(doctorPayload.data) ? doctorPayload.data : []);
+          const doctorResponse = await fetch(`/api/ci4/doctors?speciality_id=${encodeURIComponent(String(found.id))}&per_page=100&page=1`, { cache: "no-store" });
+          const doctorPayload = await doctorResponse.json();
+          if (doctorResponse.ok && doctorPayload?.ok !== false && active) setDoctors(Array.isArray(doctorPayload.data) ? doctorPayload.data : []);
         }
       } catch (cause) {
         if (active) setError(cause instanceof Error ? cause.message : "Could not load this page.");

@@ -4,7 +4,7 @@ import facilitiesPage from "@/content/facilities.json";
 import { facilitiesPageCss, renderFacilitiesBody, type Facility } from "@/lib/facilities-page";
 import { getCi4 } from "@/lib/server-page-data";
 
-export const revalidate = 0;
+export const revalidate = 60;
 
 export const metadata: Metadata = { title: facilitiesPage.title };
 
