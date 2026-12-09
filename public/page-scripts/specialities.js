@@ -1,6 +1,13 @@
 ;(function () {
 const specGrid=document.querySelector(".sp-card")?.parentElement?.parentElement;
 const escapeText=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function specialityCardIcon(item){
+  const url=String(item.header_icon_url||"").trim();
+  if(url)return `<img class="api-icon-image" src="${escapeText(url)}" alt="" width="32" height="32" loading="lazy">`;
+  const selected=[item.header_icon_class,item.header_icon].find(value=>String(value||"").trim());
+  const name=String(selected||"bi-heart-pulse").trim().replace(/^bi\s+/,"");
+  return `<i class="bi ${escapeText(name.startsWith("bi-")?name:`bi-${name}`)} api-icon-glyph" aria-hidden="true"></i>`;
+}
 const FEATURED_IDS=["3","1","4","15","2","6","8","16"];
 const DEPARTMENT_COPY={
   "3":{title:"Orthopaedics & Spine",description:"Care for bone, joint, muscle and spine conditions, from injuries to planned treatment.",services:["Joint replacement","Trauma and fracture care","Spine and sports injury care"]},
@@ -17,7 +24,7 @@ if(specGrid&&specGrid.dataset.apiRendered!=="true"){
     const all=Array.isArray(response.data)?response.data:[];
     const items=FEATURED_IDS.map(id=>all.find(s=>String(s.id)===id)).filter(Boolean);
     if(!items.length)return;
-    specGrid.innerHTML=items.map(s=>{const copy=DEPARTMENT_COPY[String(s.id)]||{title:s.name,description:s.description||"",services:[]};return `<div class="col-md-6 col-xl-4"><article class="sp-card"><a class="sp-card-hitarea" href="/specialities/${encodeURIComponent(s.slug)}" aria-label="Open ${escapeText(copy.title)} details"></a><div class="sp-top"><span class="sp-icon"><i class="bi bi-heart-pulse"></i></span><h3>${escapeText(copy.title)}</h3></div><p>${escapeText(s.description||copy.description)}</p><ul class="sp-list">${copy.services.map(service=>`<li><i class="bi bi-check-circle-fill"></i>${escapeText(service)}</li>`).join("")}${s.floor?`<li><i class="bi bi-geo-alt-fill"></i>${escapeText(s.floor)} floor</li>`:""}</ul><div class="sp-foot"><a href="/doctors?speciality_id=${encodeURIComponent(s.id)}">View doctors <i class="bi bi-arrow-right"></i></a><a class="book" href="/book-appointment?speciality_id=${encodeURIComponent(s.id)}">Book visit</a></div></article></div>`;}).join("");
+    specGrid.innerHTML=items.map(s=>{const copy=DEPARTMENT_COPY[String(s.id)]||{title:s.name,description:s.description||"",services:[]};return `<div class="col-md-6 col-xl-4"><article class="sp-card"><a class="sp-card-hitarea" href="/specialities/${encodeURIComponent(s.slug)}" aria-label="Open ${escapeText(copy.title)} details"></a><div class="sp-top"><span class="sp-icon">${specialityCardIcon(s)}</span><h3>${escapeText(copy.title)}</h3></div><p>${escapeText(s.description||copy.description)}</p><ul class="sp-list">${copy.services.map(service=>`<li><i class="bi bi-check-circle-fill"></i>${escapeText(service)}</li>`).join("")}${s.floor?`<li><i class="bi bi-geo-alt-fill"></i>${escapeText(s.floor)} floor</li>`:""}</ul><div class="sp-foot"><a href="/doctors?speciality_id=${encodeURIComponent(s.id)}">View doctors <i class="bi bi-arrow-right"></i></a><a class="book" href="/book-appointment?speciality_id=${encodeURIComponent(s.id)}">Book visit</a></div></article></div>`;}).join("");
   }).catch(()=>{});
 }
 /* Mobile drawer */

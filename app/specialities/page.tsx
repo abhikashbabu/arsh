@@ -14,5 +14,5 @@ export default async function SpecialitiesPage() {
   } catch {
     // Keep the original source content available if CI4 is temporarily unreachable.
   }
-  return <SourcePage data={{ ...specialitiesPage, body }} />;
+  return <SourcePage data={{ ...specialitiesPage, body, css: `${specialitiesPage.css}\n.source-page-specialities .sp-icon img{display:block;width:32px;height:32px;object-fit:contain}` }} />;
 }

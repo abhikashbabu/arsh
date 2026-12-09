@@ -154,7 +154,9 @@ function specialityCard(speciality: Ci4Speciality) {
   const services = copy.services.map((service) => `<li><i class="bi bi-check-circle-fill"></i>${escapeHtml(service)}</li>`).join("");
   const floor = speciality.floor ? `<li><i class="bi bi-geo-alt-fill"></i>${escapeHtml(speciality.floor)} floor</li>` : "";
   const slug = encodeURIComponent(speciality.slug);
-  return `<div class="col-md-6 col-xl-4"><article class="sp-card"><a class="sp-card-hitarea" href="/specialities/${slug}" aria-label="Open ${escapeHtml(copy.title)} details"></a><div class="sp-top"><span class="sp-icon"><i class="bi bi-heart-pulse"></i></span><h3>${escapeHtml(copy.title)}</h3></div><p>${escapeHtml(description)}</p><ul class="sp-list">${services}${floor}</ul><div class="sp-foot"><a href="/doctors?speciality_id=${encodeURIComponent(id)}">View doctors <i class="bi bi-arrow-right"></i></a><a class="book" href="/book-appointment?speciality_id=${encodeURIComponent(id)}">Book visit</a></div></article></div>`;
+  const icon = getHeaderMenuIcon(speciality);
+  const marker = icon.url ? `<img class="api-icon-image" src="${escapeHtml(icon.url)}" alt="" width="32" height="32" loading="lazy">` : `<i class="${escapeHtml(icon.className)} api-icon-glyph" aria-hidden="true"></i>`;
+  return `<div class="col-md-6 col-xl-4"><article class="sp-card"><a class="sp-card-hitarea" href="/specialities/${slug}" aria-label="Open ${escapeHtml(copy.title)} details"></a><div class="sp-top"><span class="sp-icon">${marker}</span><h3>${escapeHtml(copy.title)}</h3></div><p>${escapeHtml(description)}</p><ul class="sp-list">${services}${floor}</ul><div class="sp-foot"><a href="/doctors?speciality_id=${encodeURIComponent(id)}">View doctors <i class="bi bi-arrow-right"></i></a><a class="book" href="/book-appointment?speciality_id=${encodeURIComponent(id)}">Book visit</a></div></article></div>`;
 }
 
 export function renderSpecialitiesBody(body: string, items: Ci4Speciality[]) {
