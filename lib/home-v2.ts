@@ -112,10 +112,14 @@ export const homeV2Css = `
 .source-page-home-v2 .doc-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:auto}
 .source-page-home-v2 .doc-actions a{font-size:12px;padding:8px 11px;margin:0}
 .source-page-home-v2 .doc-actions .doctor-book{background:#eaf2fb;color:#073d78}
-.source-page-home-v2 .fac-img{padding:0;height:180px;display:grid;place-items:center}
-.source-page-home-v2 .fac-img img{display:block;width:100%;height:100%;object-fit:cover}
-.source-page-home-v2 .fac-img>.bi{font-size:64px;color:white}
-.source-page-home-v2 .fac-grid{align-items:start}
+.source-page-home-v2 .fac{display:flex;flex-direction:column;height:100%}
+.source-page-home-v2 .fac-img{position:relative;flex:none;padding:0;height:180px;display:block;overflow:hidden}
+.source-page-home-v2 .fac-img img{position:absolute;inset:0;display:block;width:100%;height:100%;min-width:0;min-height:0;object-fit:cover}
+.source-page-home-v2 .fac-img>.bi{height:100%;display:grid;place-items:center;font-size:64px;color:white}
+.source-page-home-v2 .fac-b{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;padding:16px 18px 18px;background:#fff;color:#102d46}
+.source-page-home-v2 .fac-b h3{color:#073d78;line-height:1.4}
+.source-page-home-v2 .fac-b>span{margin-top:auto;padding-top:10px;color:#073d78}
+.source-page-home-v2 .fac-grid{align-items:stretch}
 .source-page-home-v2 .fac p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .source-page-home-v2 .story-column{min-width:0}
 .source-page-home-v2 .speciality-story-card{border-radius:18px;box-shadow:0 6px 20px rgba(48,82,147,.1)}
