@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import homePage from "@/content/home.json";
 import { SiteHeader } from "@/components/SiteHeader";
 import { ApiIconTheme } from "@/components/ApiIconTheme";
+import { MobileBottomBar, mobileBottomBarCss } from "@/components/MobileBottomBar";
 import { siteNavigationCss } from "@/lib/site-navigation";
 
 // The shared header must have its own base styles when a page scopes its CSS.
@@ -14,6 +15,7 @@ body .doctor-card .doctor-profile-link{position:static;transform:none}
 body .doctor-card .doctor-profile-link::after{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit}
 body .doctor-card a:not(.doctor-profile-link),body .doctor-card button{position:relative;z-index:2}
 body .doctor-card:has(.doctor-profile-link:focus-visible){outline:3px solid #073d78;outline-offset:3px}
+${mobileBottomBarCss}
 `;
 
 export const metadata: Metadata = {
@@ -37,6 +39,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <ApiIconTheme />
         <SiteHeader />
         {children}
+        <MobileBottomBar />
       </body>
     </html>
   );

@@ -35,13 +35,15 @@ function removeElementById(html: string, tagName: string, id: string) {
   return result;
 }
 
-/** Remove page-authored chrome; the root layout renders the single shared header. */
+/** The root layout owns the shared header and mobile action bar. */
 export function stripLegacySiteChrome(body: string) {
   let result = removeElementsByClass(body, "div", "topbar");
   result = removeElementsByClass(result, "header", "site-header");
   result = removeElementById(result, "div", "searchModal");
   result = removeElementById(result, "div", "scrim");
   result = removeElementById(result, "aside", "drawer");
+  result = removeElementsByClass(result, "div", "mobile-bar");
+  result = removeElementsByClass(result, "div", "mbar");
   return result;
 }
 
