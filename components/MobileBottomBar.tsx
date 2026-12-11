@@ -2,10 +2,10 @@ import Link from "next/link";
 
 export function MobileBottomBar() {
   return <nav className="site-mobile-bar" aria-label="Quick patient links">
-    <a className="site-mobile-action" href="tel:+919262260554"><span aria-hidden="true">☎</span>Call</a>
-    <Link className="site-mobile-action site-mobile-book" href="/book-appointment"><span aria-hidden="true">📅</span>Book</Link>
-    <Link className="site-mobile-action" href="/doctors"><span aria-hidden="true">🩺</span>Doctors</Link>
-    <a className="site-mobile-action" href="https://www.google.com/maps/search/?api=1&query=ARSH+Super+Speciality+Hospital+Gaya" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">📍</span>Directions</a>
+    <a className="site-mobile-action" href="tel:+919262260554"><span className="bi bi-telephone" aria-hidden="true" />Call</a>
+    <Link className="site-mobile-action site-mobile-book" href="/book-appointment"><span className="bi bi-calendar2-check" aria-hidden="true" />Book</Link>
+    <Link className="site-mobile-action" href="/doctors"><span className="bi bi-person-badge" aria-hidden="true" />Doctors</Link>
+    <a className="site-mobile-action" href="https://www.google.com/maps/search/?api=1&query=ARSH+Super+Speciality+Hospital+Gaya" target="_blank" rel="noopener noreferrer"><span className="bi bi-geo-alt" aria-hidden="true" />Directions</a>
   </nav>;
 }
 

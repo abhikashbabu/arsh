@@ -90,6 +90,10 @@ export const homeV2Css = `
 .source-page-home-v2 .dept.all{grid-column:1/-1}
 .source-page-home-v2 .dept i img{display:block;width:30px;height:30px;object-fit:contain}
 .source-page-home-v2 .dept i .bi{font-size:28px}
+.source-page-home-v2 .home-static-icon{display:inline-block;flex:none;vertical-align:-.125em;line-height:1;font-style:normal}
+.source-page-home-v2 :is(.qk,.cn) i .home-static-icon{font-size:26px}
+.source-page-home-v2 .si .home-static-icon{font-size:24px!important}
+.source-page-home-v2 .chip-f .home-static-icon{color:var(--blue)}
 .source-page-home-v2 .hero--api{padding:0;background:#eaf2fb;--dur:3000ms}
 .source-page-home-v2 .hero--api::after{z-index:4;height:3px;pointer-events:none}
 .source-page-home-v2 .hero--api .slides{display:block;position:relative;padding:0;width:100%;aspect-ratio:${HOME_SLIDER_WIDTH}/${HOME_SLIDER_HEIGHT};overflow:hidden}
