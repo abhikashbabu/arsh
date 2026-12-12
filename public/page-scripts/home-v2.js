@@ -6,6 +6,25 @@
   const listen = (target, event, handler, options = {}) => target?.addEventListener(event, handler, { ...options, signal: controller.signal });
   const reducedMotion = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
+  const finder = root.querySelector('#doctorForm');
+  if (finder) {
+    const speciality = finder.querySelector('#speciality'), doctor = finder.querySelector('#doctor');
+    const options = [...doctor.options].slice(1).map(option => option.cloneNode(true));
+    listen(speciality, 'change', () => {
+      const matching = options.filter(option => !speciality.value || option.dataset.specialityId === speciality.value);
+      doctor.replaceChildren(new Option(matching.length ? 'Select doctor' : 'No doctors listed', ''), ...matching.map(option => option.cloneNode(true)));
+    });
+    listen(finder, 'submit', event => {
+      event.preventDefault();
+      const slug = doctor.selectedOptions[0]?.dataset.slug;
+      if (slug) { location.assign(`/doctors/${encodeURIComponent(slug)}`); return; }
+      const params = new URLSearchParams(), query = finder.querySelector('#doctorSearch').value.trim();
+      if (speciality.value) params.set('speciality_id', speciality.value);
+      if (query) params.set('q', query);
+      location.assign(`/doctors${params.size ? `?${params}` : ''}`);
+    });
+  }
+
   // Each tab group controls only its own panels.
   function tabs(buttonSelector, panelSelector, buttonKey, panelKey) {
     const buttons = [...root.querySelectorAll(buttonSelector)], panels = [...root.querySelectorAll(panelSelector)];

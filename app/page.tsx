@@ -11,7 +11,7 @@ export const revalidate = 60;
 export default async function HomePage() {
   const results = await Promise.allSettled([
     getCi4("home"), getCi4("sliders"), getCi4("blogs?per_page=9"),
-    getCi4("patient-stories"), getCi4("specialities"), getCi4("facilities"),
+    getCi4("patient-stories"), getCi4("specialities"), getCi4("facilities"), getCi4("doctors?per_page=100"),
   ]);
   const value = (index: number) => {
     const result = results[index];
@@ -23,6 +23,7 @@ export default async function HomePage() {
   const body = renderHomeV2({
     specialities: Array.isArray(value(4)) ? value(4) : Array.isArray(feed?.specialities) ? feed.specialities : [],
     doctors: Array.isArray(feed?.doctors) ? feed.doctors : [],
+    finderDoctors: Array.isArray(value(6)) ? value(6) : Array.isArray(feed?.doctors) ? feed.doctors : [],
     facilities: array(5), blogs: array(2), stories: array(3), sliders,
   });
   return <>
