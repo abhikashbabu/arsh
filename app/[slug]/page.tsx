@@ -40,7 +40,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const page = pages[slug as PageSlug];
-  return page ? { title: page.title } : {};
+  return page ? { title: page.title, description: "description" in page && typeof page.description === "string" ? page.description : undefined } : {};
 }
 
 export default async function ContentPage({ params }: { params: Promise<{ slug: string }> }) {
