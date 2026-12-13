@@ -21,12 +21,17 @@ function scopedCss(css, slug) {
   });
   tree.walkRules(rule => {
     for (let parent = rule.parent; parent; parent = parent.parent) if (parent.type === 'atrule' && /keyframes$/i.test(parent.name)) return;
+    // Use the site's shared responsive container instead of the HTML mockup's 1180px width.
+    if (rule.selector.trim() === '.wrap') { rule.remove(); return; }
+    if (['.ab-visit', '.ip-contact'].includes(rule.selector.trim())) {
+      rule.walkDecls(/^(?:width|max-width)$/, declaration => declaration.remove());
+    }
     rule.selectors = rule.selectors.map(selector => {
       if (/^(?::root|html|body)(?=[\s.#:[>+~]|$)/.test(selector)) return selector.replace(/^(?::root|html|body)/, scope);
       return `${scope} ${selector}`;
     });
   });
-  return `${tree.toString()}\n${scope}{display:block;min-width:0;overflow-x:clip}\n${scope} section[id]{scroll-margin-top:calc(var(--header-h,94px) + 16px)}\n${scope} .success.is-error{background:#fff0f0;color:#a71e2d}\n${scope} button:disabled{opacity:.65;cursor:wait}\n${scope} :is(a,button,input,select,textarea,summary):focus-visible{outline:3px solid #dd9b39;outline-offset:3px}\n`;
+  return `${tree.toString()}\n${scope}{display:block;min-width:0;overflow-x:clip}\n${scope} .wrap:is(.ab-hero-in,.ip-hero-in){padding-inline:1.25rem}\n${scope} section[id]{scroll-margin-top:calc(var(--header-h,94px) + 16px)}\n${scope} .success.is-error{background:#fff0f0;color:#a71e2d}\n${scope} button:disabled{opacity:.65;cursor:wait}\n${scope} :is(a,button,input,select,textarea,summary):focus-visible{outline:3px solid #dd9b39;outline-offset:3px}\n`;
 }
 
 async function importPage(slug, source) {
