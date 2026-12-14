@@ -45,7 +45,7 @@ export default function SearchPage() {
 
   const count = (data.doctors?.length || 0) + (data.specialities?.length || 0) + (data.blogs?.length || 0);
   return (
-    <div style={{ minHeight: "100vh", background: "#f5f9fc", color: "#17324b", fontFamily: "'DM Sans', sans-serif" }}>
+    <div className="api-content-page" style={{ minHeight: "100vh", background: "#f5f9fc", color: "#17324b", fontFamily: "'DM Sans', sans-serif" }}>
       <style dangerouslySetInnerHTML={{ __html: homePage.css }} />
       <main className="container py-5">
         <p className="text-secondary small"><Link href="/">Home</Link> / Search</p><h1 className="fw-bold">Search ARSH Hospital</h1>

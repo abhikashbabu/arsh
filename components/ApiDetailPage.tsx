@@ -66,7 +66,7 @@ export function ApiDetailPage({ kind, slug }: ApiDetailPageProps) {
   const specialityCopy = item ? SPECIALITY_COPY[String(item.id)] : undefined;
   const title = (kind === "speciality" ? specialityCopy?.title : item?.name) || item?.name || item?.speciality || "ARSH Hospital";
   return (
-    <div style={{ minHeight: "100vh", color: "#17324b", background: "#f7fbfe", fontFamily: "'DM Sans', sans-serif" }}>
+    <div className="api-content-page" style={{ minHeight: "100vh", color: "#17324b", background: "#f7fbfe", fontFamily: "'DM Sans', sans-serif" }}>
       <style dangerouslySetInnerHTML={{ __html: homePage.css }} />
       <main className="container py-5">
         <div className="text-secondary small mb-3"><Link href="/">Home</Link> / {kind === "doctor" ? <Link href="/doctors">Doctors</Link> : <Link href="/specialities">Specialities</Link>} / {title}</div>
