@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { doctorLabel } from "@/public/page-scripts/doctor-label.js";
 import { useEffect, useState } from "react";
 import homePage from "@/content/home.json";
 
@@ -8,7 +9,8 @@ type Doctor = {
   id: string | number;
   slug: string;
   name: string;
-  speciality?: string;
+  speciality?: string | null;
+  designation?: string | null;
   speciality_id?: string | number;
   qualification?: string;
   experience?: number | string;
@@ -73,19 +75,19 @@ export function ApiDetailPage({ kind, slug }: ApiDetailPageProps) {
             <section className="rounded-4 p-4 p-lg-5 mb-4" style={{ color: "white", background: "linear-gradient(120deg,#075c91,#1187b5)" }}>
               <div className="row align-items-center g-4">
                 {kind === "doctor" && <div className="col-auto"><img className="doctor-photo" src={item.photo_url || "/images/doctor-placeholder.svg"} alt={title} width="150" height="150" style={{ objectFit: "contain", borderRadius: "50%", border: "4px solid #ffffff88", background: "white" }} /></div>}
-                <div className="col"><div className="text-uppercase small fw-bold mb-2">{kind === "doctor" ? item.speciality || "ARSH Specialist" : "ARSH Speciality"}</div><h1 className="display-5 fw-bold">{title}</h1>
-                  {kind === "doctor" ? <><p className="lead mb-2">{item.qualification || "Consultant"}</p><p className="mb-0">{item.experience ? `${item.experience} years of experience` : item.status || "Appointments available"}</p></> : <p className="lead mb-0">{item.description || specialityCopy?.description || `Meet the doctors available for ${title} at ARSH Hospital.`}{item.floor ? ` · ${item.floor} floor` : ""}</p>}
+                <div className="col">{(kind !== "doctor" || doctorLabel(item)) && <div className="text-uppercase small fw-bold mb-2">{kind === "doctor" ? doctorLabel(item) : "ARSH Speciality"}</div>}<h1 className="display-5 fw-bold">{title}</h1>
+                  {kind === "doctor" ? <>{item.qualification && <p className="lead mb-2">{item.qualification}</p>}<p className="mb-0">{item.experience ? `${item.experience} years of experience` : item.status || "Appointments available"}</p></> : <p className="lead mb-0">{item.description || specialityCopy?.description || `Meet the doctors available for ${title} at ARSH Hospital.`}{item.floor ? ` · ${item.floor} floor` : ""}</p>}
                 </div>
                 <div className="col-12 col-lg-auto"><Link className="btn btn-light btn-lg" href={`/book-appointment?${kind === "doctor" ? `doctor=${encodeURIComponent(String(item.id))}&speciality_id=${encodeURIComponent(String(item.speciality_id || ""))}` : `speciality_id=${encodeURIComponent(String(item.id))}`}`}>Book an appointment</Link></div>
               </div>
             </section>
             {kind === "doctor" ? (
               <div className="row g-4">
-                <section className="col-lg-7"><div className="bg-white rounded-4 p-4 h-100"><h2 className="h4">Doctor information</h2><dl className="row mb-0"><dt className="col-sm-4">Speciality</dt><dd className="col-sm-8">{item.speciality || "-"}</dd><dt className="col-sm-4">Qualification</dt><dd className="col-sm-8">{item.qualification || "-"}</dd><dt className="col-sm-4">Experience</dt><dd className="col-sm-8">{item.experience ? `${item.experience} years` : "-"}</dd><dt className="col-sm-4">Status</dt><dd className="col-sm-8">{item.status || "Contact hospital"}</dd></dl></div></section>
+                <section className="col-lg-7"><div className="bg-white rounded-4 p-4 h-100"><h2 className="h4">Doctor information</h2><dl className="row mb-0">{doctorLabel(item) && <><dt className="col-sm-4">{item.speciality?.trim() ? "Speciality" : "Designation"}</dt><dd className="col-sm-8">{doctorLabel(item)}</dd></>}<dt className="col-sm-4">Qualification</dt><dd className="col-sm-8">{item.qualification || "-"}</dd><dt className="col-sm-4">Experience</dt><dd className="col-sm-8">{item.experience ? `${item.experience} years` : "-"}</dd><dt className="col-sm-4">Status</dt><dd className="col-sm-8">{item.status || "Contact hospital"}</dd></dl></div></section>
                 <section className="col-lg-5"><div className="bg-white rounded-4 p-4 h-100"><h2 className="h4">Consultation fees</h2>{Object.entries(item.fees || {}).map(([name, fee]) => <div className="d-flex justify-content-between border-bottom py-2" key={name}><span className="text-capitalize">{name.replace(/_/g, " ")}</span><strong>₹{Number(fee).toLocaleString("en-IN")}</strong></div>)}{item.fees && Object.keys(item.fees).length === 0 && <p>Contact the hospital for fee information.</p>}</div></section>
               </div>
             ) : (
-              <section className="bg-white rounded-4 p-4"><h2 className="h3 mb-3">Care available in {title}</h2>{specialityCopy && <ul className="row list-unstyled g-2 mb-4">{specialityCopy.services.map(service => <li className="col-md-4" key={service}><span className="d-block border rounded-3 p-3"><i className="bi bi-check-circle-fill text-success me-2" />{service}</span></li>)}</ul>}<h2 className="h3 mb-4">Doctors in {title}</h2>{doctors.length ? <div className="row g-3">{doctors.map(doctor => <div className="col-md-6 col-xl-4" key={doctor.id}><article className="doctor-card border rounded-4 p-3 h-100 d-flex gap-3 align-items-center"><img className="doctor-photo" src={doctor.photo_url || "/images/doctor-placeholder.svg"} alt="" width="64" height="64" style={{ objectFit: "contain", borderRadius: "50%" }} /><div><h3 className="h6 mb-1">{doctor.name}</h3><p className="small text-secondary mb-2">{doctor.qualification || doctor.speciality}</p><Link className="doctor-profile-link" href={`/doctors/${encodeURIComponent(doctor.slug)}`}>View profile</Link></div></article></div>)}</div> : <p className="text-secondary">No doctors are listed for this speciality yet. Contact our team to find the right care.</p>}</section>
+              <section className="bg-white rounded-4 p-4"><h2 className="h3 mb-3">Care available in {title}</h2>{specialityCopy && <ul className="row list-unstyled g-2 mb-4">{specialityCopy.services.map(service => <li className="col-md-4" key={service}><span className="d-block border rounded-3 p-3"><i className="bi bi-check-circle-fill text-success me-2" />{service}</span></li>)}</ul>}<h2 className="h3 mb-4">Doctors in {title}</h2>{doctors.length ? <div className="row g-3">{doctors.map(doctor => <div className="col-md-6 col-xl-4" key={doctor.id}><article className="doctor-card border rounded-4 p-3 h-100 d-flex gap-3 align-items-center"><img className="doctor-photo" src={doctor.photo_url || "/images/doctor-placeholder.svg"} alt="" width="64" height="64" style={{ objectFit: "contain", borderRadius: "50%" }} /><div><h3 className="h6 mb-1">{doctor.name}</h3>{(doctor.qualification || doctorLabel(doctor)) && <p className="small text-secondary mb-2">{doctor.qualification || doctorLabel(doctor)}</p>}<Link className="doctor-profile-link" href={`/doctors/${encodeURIComponent(doctor.slug)}`}>View profile</Link></div></article></div>)}</div> : <p className="text-secondary">No doctors are listed for this speciality yet. Contact our team to find the right care.</p>}</section>
             )}
           </>
         )}

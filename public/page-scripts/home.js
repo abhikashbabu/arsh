@@ -1,4 +1,8 @@
-;(function () {
+;(async function () {
+const pageRoot=document.querySelector('.source-page-home');
+if(!pageRoot)return;
+const {doctorLabel}=await import('/page-scripts/doctor-label.js');
+if(!pageRoot.isConnected)return;
 /* Hospital home feed and doctor finder */
 const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const api=window.ArshApi,speciality=document.getElementById("speciality"),doctor=document.getElementById("doctor"),doctorSearch=document.getElementById("doctorSearch");
@@ -21,7 +25,7 @@ function renderHomeFeed(){
   const featuredSpecialities=homeData.specialities.slice(0,8);
   if(specSnap&&specSnap.dataset.apiRendered!=="true"&&featuredSpecialities.length)specSnap.innerHTML=featuredSpecialities.map(s=>{const name=specialityName(s);return `<div class="col"><div class="spec"><a class="spec-hitarea" href="/specialities/${encodeURIComponent(s.slug)}" aria-label="View ${esc(name)}"></a><div class="spec-icon">${specialityIcon(s)}</div><div class="spec-name">${esc(name)}</div></div></div>`;}).join("");
   const doctorSnap=document.querySelector("#doctors .snap");
-  if(doctorSnap&&doctorSnap.dataset.apiRendered!=="true"&&homeData.doctors.length)doctorSnap.innerHTML=homeData.doctors.slice(0,8).map(d=>`<div class="col-6 col-lg-3"><article class="card-p doctor-card"><div class="ph"><img class="doctor-photo" src="${esc(d.photo_url||"/images/doctor-placeholder.svg")}" alt="${esc(d.name)}" loading="lazy"></div><div class="body"><h3>${esc(d.name)}</h3><div class="sub">${esc(d.speciality)}</div><div class="meta"><i class="bi bi-award me-1"></i>${d.experience?`${esc(d.experience)}+ years experience`:esc(d.qualification||"Available for appointments")}</div><a class="link-sm doctor-profile-link" href="/doctors/${encodeURIComponent(d.slug)}">View profile <i class="bi bi-arrow-right"></i></a></div></article></div>`).join("");
+  if(doctorSnap&&doctorSnap.dataset.apiRendered!=="true"&&homeData.doctors.length)doctorSnap.innerHTML=homeData.doctors.slice(0,8).map(d=>`<div class="col-6 col-lg-3"><article class="card-p doctor-card"><div class="ph"><img class="doctor-photo" src="${esc(d.photo_url||"/images/doctor-placeholder.svg")}" alt="${esc(d.name)}" loading="lazy"></div><div class="body"><h3>${esc(d.name)}</h3>${doctorLabel(d)?`<div class="sub">${esc(doctorLabel(d))}</div>`:""}<div class="meta"><i class="bi bi-award me-1"></i>${d.experience?`${esc(d.experience)}+ years experience`:esc(d.qualification||"Available for appointments")}</div><a class="link-sm doctor-profile-link" href="/doctors/${encodeURIComponent(d.slug)}">View profile <i class="bi bi-arrow-right"></i></a></div></article></div>`).join("");
 }
 speciality.addEventListener("change",renderDoctorOptions);
 document.getElementById("doctorForm").addEventListener("submit",event=>{

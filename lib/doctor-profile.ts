@@ -6,7 +6,8 @@ export type DoctorProfileData = {
   slug: string;
   name: string;
   speciality_id?: string | number;
-  speciality?: string;
+  speciality?: string | null;
+  designation?: string | null;
   qualification?: string;
   experience?: number | string;
   status?: string;

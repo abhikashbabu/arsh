@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { doctorLabel } from "@/public/page-scripts/doctor-label.js";
 import homePage from "@/content/home.json";
 import { consultationDays, consultationFees, consultationTime, doctorBookingUrl, type DoctorProfileData } from "@/lib/doctor-profile";
 
@@ -10,6 +11,7 @@ function Icon({ name }: { name: string }) {
 }
 
 export function DoctorProfile({ doctor }: { doctor: DoctorProfileData }) {
+  const label = doctorLabel(doctor);
   const bookingUrl = doctorBookingUrl(doctor);
   const days = consultationDays(doctor.days);
   const fees = consultationFees(doctor.fees);
@@ -25,7 +27,7 @@ export function DoctorProfile({ doctor }: { doctor: DoctorProfileData }) {
         <div className="dp-portrait"><img className="doctor-photo" src={doctor.photo_url || "/images/doctor-placeholder.svg"} alt={doctor.name} width="280" height="330" fetchPriority="high" /><span className="dp-photo-label"><Icon name="hospital" /> ARSH Super Speciality Hospital</span></div>
         <div className="dp-intro">
           <div className="dp-eyebrow"><span /> Meet your specialist</div>
-          <div className="dp-speciality">{doctor.speciality || "ARSH medical team"}</div>
+          {label && <div className="dp-speciality">{label}</div>}
           <h1 id="doctor-name">{doctor.name}</h1>
           {doctor.qualification && <p className="dp-qualification">{doctor.qualification}</p>}
           <div className="dp-summary">
@@ -43,7 +45,7 @@ export function DoctorProfile({ doctor }: { doctor: DoctorProfileData }) {
           <section className="dp-panel" aria-labelledby="doctor-details"><div className="dp-panel-heading"><span className="dp-panel-icon"><Icon name="person-badge" /></span><div><div className="dp-eyebrow">Professional profile</div><h2 id="doctor-details">Know your doctor</h2></div></div>
             {doctor.description && <div className="dp-description">{doctor.description.split(/\n\s*\n/).map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div>}
             <dl className="dp-facts">
-              {doctor.speciality && <div><dt>Speciality</dt><dd>{doctor.speciality}</dd></div>}
+              {label && <div><dt>{doctor.speciality?.trim() ? "Speciality" : "Designation"}</dt><dd>{label}</dd></div>}
               {doctor.qualification && <div><dt>Qualification</dt><dd>{doctor.qualification}</dd></div>}
               {experience > 0 && <div><dt>Experience</dt><dd>{experience} years</dd></div>}
               <div><dt>Hospital</dt><dd>ARSH Super Speciality Hospital, Gaya</dd></div>

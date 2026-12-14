@@ -1,4 +1,8 @@
-;(function () {
+;(async function () {
+const pageRoot=document.querySelector('.source-page-doctors');
+if(!pageRoot)return;
+const {doctorLabel}=await import('/page-scripts/doctor-label.js');
+if(!pageRoot.isConnected)return;
 const api=window.ArshApi, PER_PAGE=12, $=id=>document.getElementById(id), runtime=window;
 if(runtime.__arshDoctorsPageInitialized)return;
 const modern=Boolean($("dept"));
@@ -43,13 +47,13 @@ async function loadFilters(){
   }catch(error){showError(error);}
 }
 const card=doctor=>modern?`<div class="col"><article class="dcard in doctor-card">
-  <div class="dph"><img class="doctor-photo" src="${esc(doctor.photo_url||"/images/doctor-placeholder.svg")}" alt="${esc(doctor.name)}" loading="lazy"><span class="bar">${esc(doctor.speciality||"ARSH Specialist")}</span></div>
-  <div class="dbody"><h3>${esc(doctor.name)}</h3><div class="dsub">${esc(doctor.speciality||"Consultant")}</div>
+  <div class="dph"><img class="doctor-photo" src="${esc(doctor.photo_url||"/images/doctor-placeholder.svg")}" alt="${esc(doctor.name)}" loading="lazy">${doctorLabel(doctor)?`<span class="bar">${esc(doctorLabel(doctor))}</span>`:""}</div>
+  <div class="dbody"><h3>${esc(doctor.name)}</h3>${doctorLabel(doctor)?`<div class="dsub">${esc(doctorLabel(doctor))}</div>`:""}
     <div class="dq"><b>Qualification:</b> ${esc(doctor.qualification||"Details available at appointment")}</div>
     <div class="dmeta"><span><i class="bi bi-award"></i>${doctor.experience?`${esc(doctor.experience)}+ years experience`:esc(doctor.status||"Appointments available")}</span><span><i class="bi bi-calendar-check"></i>${esc(doctor.status||"Appointments available")}</span></div>
     <div class="dact"><a class="btn btn-arsh" href="/book-appointment?doctor=${encodeURIComponent(doctor.id)}&speciality_id=${encodeURIComponent(doctor.speciality_id)}">Book Appointment</a><a class="btn btn-ghost doctor-profile-link" href="/doctors/${encodeURIComponent(doctor.slug)}">View Profile</a></div>
   </div></article></div>`:`<div class="col"><article class="card-p dr-in doctor-card"><div class="ph"><img class="doctor-photo" src="${esc(doctor.photo_url||"/images/doctor-placeholder.svg")}" alt="${esc(doctor.name)}" loading="lazy"></div>
-  <div class="body"><h3>${esc(doctor.name)}</h3><div class="sub">${esc(doctor.speciality||"Consultant")}</div><div class="des">${esc(doctor.qualification||"Details available at appointment")}</div>
+  <div class="body"><h3>${esc(doctor.name)}</h3>${doctorLabel(doctor)?`<div class="sub">${esc(doctorLabel(doctor))}</div>`:""}<div class="des">${esc(doctor.qualification||"Details available at appointment")}</div>
     <div class="meta"><i class="bi bi-award me-1"></i>${doctor.experience?`${esc(doctor.experience)}+ years experience`:esc(doctor.status||"Appointments available")}</div>
     <div class="dr-actions"><a class="btn btn-arsh" href="/book-appointment?doctor=${encodeURIComponent(doctor.id)}&speciality_id=${encodeURIComponent(doctor.speciality_id)}">Appointment</a><a class="btn btn-ghost doctor-profile-link" href="/doctors/${encodeURIComponent(doctor.slug)}">View Profile</a></div>
   </div></article></div>`;

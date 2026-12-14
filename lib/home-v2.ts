@@ -1,3 +1,4 @@
+import { doctorLabel } from "@/public/page-scripts/doctor-label.js";
 import template from "@/content/home-v2.json";
 import { escapeHtml as esc, HOME_SLIDER_HEIGHT, HOME_SLIDER_WIDTH, type Ci4Blog, type Ci4Slider, type Ci4Speciality } from "@/lib/server-page-data";
 import { getHeaderMenuIcon } from "@/lib/header-menu-icon";
@@ -31,7 +32,7 @@ function hero(sliders: Ci4Slider[]) {
 }
 
 function doctorCard(doctor: DoctorProfileData) {
-  return `<article class="doc doctor-card" data-doctor-department="${esc(doctor.speciality_id || "")}"><div class="ava"><img class="doctor-photo" src="${esc(doctor.photo_url || "/images/doctor-placeholder.svg")}" alt="${esc(doctor.name)}" loading="lazy" width="260" height="220"></div><div class="doc-b"><h3>${esc(doctor.name)}</h3><div class="sp">${esc(doctor.speciality || "ARSH Specialist")}</div><p>${esc(doctor.qualification || "Contact our team for consultation details.")}</p><div class="doc-actions"><a class="doctor-profile-link" href="/doctors/${encodeURIComponent(doctor.slug)}">View profile →</a><a class="doctor-book" href="/book-appointment?doctor=${encodeURIComponent(doctor.id)}${doctor.speciality_id != null ? `&amp;speciality_id=${encodeURIComponent(doctor.speciality_id)}` : ""}">Book appointment</a></div></div></article>`;
+  return `<article class="doc doctor-card" data-doctor-department="${esc(doctor.speciality_id || "")}"><div class="ava"><img class="doctor-photo" src="${esc(doctor.photo_url || "/images/doctor-placeholder.svg")}" alt="${esc(doctor.name)}" loading="lazy" width="260" height="220"></div><div class="doc-b"><h3>${esc(doctor.name)}</h3>${doctorLabel(doctor) ? `<div class="sp">${esc(doctorLabel(doctor))}</div>` : ""}<p>${esc(doctor.qualification || "Contact our team for consultation details.")}</p><div class="doc-actions"><a class="doctor-profile-link" href="/doctors/${encodeURIComponent(doctor.slug)}">View profile →</a><a class="doctor-book" href="/book-appointment?doctor=${encodeURIComponent(doctor.id)}${doctor.speciality_id != null ? `&amp;speciality_id=${encodeURIComponent(doctor.speciality_id)}` : ""}">Book appointment</a></div></div></article>`;
 }
 
 function doctorFinder(specialities: Ci4Speciality[], doctors: DoctorProfileData[]) {
@@ -61,7 +62,7 @@ export function renderHomeV2(data: HomeData) {
   const { specialities, doctors, blogs, stories, sliders } = data;
   const facilities = data.facilities.filter(item => item.is_active !== false);
   const departments = specialities.slice(0, 8).map(item => `<a class="dept" href="/specialities/${encodeURIComponent(item.slug)}"><i aria-hidden="true">${specialityIcon(item)}</i><span>${esc(title(item))}</span>${item.description ? `<small>${esc(plain(item.description, 85))}</small>` : ""}<em>Explore <b>→</b></em></a>`).join("");
-  const groups = [...new Map(doctors.filter(doctor => doctor.speciality_id != null).map(doctor => [String(doctor.speciality_id), doctor.speciality || "Specialist"])).entries()];
+  const groups = [...new Map(doctors.filter(doctor => doctor.speciality_id != null && doctor.speciality?.trim()).map(doctor => [String(doctor.speciality_id), doctor.speciality?.trim() || ""])).entries()];
   const filters = `<div class="gtabs dfilter" aria-label="Filter doctors by speciality"><button class="gtab on" type="button" data-doctor-filter="all" aria-pressed="true">All</button>${groups.map(([id, name]) => `<button class="gtab" type="button" data-doctor-filter="${esc(id)}" aria-pressed="false">${esc(name)}</button>`).join("")}</div>`;
   const videos = stories.filter(story => story.is_published !== false && story.is_published !== 0 && story.is_published !== "0").slice(0, 5).map(story => patientStoryCard(story, story.department?.name || "ARSH Hospital", "story-column")).join("");
   const slots: Record<string, string> = {
