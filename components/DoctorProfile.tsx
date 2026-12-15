@@ -3,7 +3,6 @@ import { doctorLabel } from "@/public/page-scripts/doctor-label.js";
 import homePage from "@/content/home.json";
 import { consultationDays, consultationFees, consultationTime, doctorBookingUrl, type DoctorProfileData } from "@/lib/doctor-profile";
 
-const footer = homePage.body.match(/<footer>[\s\S]*?<\/footer>/)?.[0] || "";
 const currency = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
 
 function Icon({ name }: { name: string }) {
@@ -71,7 +70,6 @@ export function DoctorProfile({ doctor }: { doctor: DoctorProfileData }) {
         </aside>
       </div>
     </main>
-    <div className="dp-footer" dangerouslySetInnerHTML={{ __html: footer }} />
   </div>;
 }
 
@@ -120,7 +118,6 @@ const profileCss = `
 .dp-fees{margin:20px 0}.dp-fees>div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:13px 0;border-bottom:1px solid #edf2f7}.dp-fees>div:first-child{padding-top:0}.dp-fees dt{font-size:15px;line-height:1.5;font-weight:400;text-transform:capitalize;color:#526e86}.dp-fees dd{margin:0;color:#073d78;font-size:19px;font-weight:700;white-space:nowrap}
 .dp-payment{display:flex;gap:8px;align-items:center;font-size:14px;color:#526e86;margin:0 0 18px}.dp-payment .bi{color:#073d78}.dp-fee-empty{font-size:16px;line-height:1.8;color:#526e86;margin:20px 0}
 .dp-help{display:flex;gap:12px;padding:20px;border-radius:14px;background:#fafcff;border:1px solid #e4edf6}.dp-help-icon{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:12px;background:#fff0f2;color:#d7192e}.dp-help h3{color:#073d78;font-size:16px;font-weight:700;margin:0 0 6px}.dp-help p{font-size:14px;line-height:1.7;color:#71869a;margin:0 0 8px}.dp-help a{display:inline-flex;align-items:center;gap:8px;color:#d7192e;font-size:16px;font-weight:700}
-.dp-footer{flex-shrink:0;margin-top:auto}.dp-footer footer{margin:0}
 @media(max-width:991.98px){.dp-main{padding:22px 20px 48px}.dp-hero{grid-template-columns:220px minmax(0,1fr);padding:24px;gap:28px}.dp-portrait .doctor-photo{height:280px}.dp-content{grid-template-columns:minmax(0,1fr) 310px;gap:20px}.dp-panel{padding:22px}.dp-facts>div{grid-template-columns:95px minmax(0,1fr);gap:12px}}
 @media(max-width:767.98px){.dp-main{padding:20px 16px 40px}.dp-breadcrumb{font-size:14px;margin-bottom:18px}.dp-hero{grid-template-columns:1fr;padding:22px 20px;gap:20px;border-radius:18px}.dp-portrait{width:100%;max-width:260px;justify-self:center}.dp-portrait .doctor-photo{height:290px}.dp-intro{padding:0}.dp-speciality{margin-top:16px}.dp-intro h1{font-size:32px}.dp-qualification{font-size:17px}.dp-summary{gap:12px 16px;margin-bottom:22px}.dp-hero-actions{display:grid;grid-template-columns:1fr;gap:10px}.dp-button{width:100%;min-height:48px}.dp-content{grid-template-columns:1fr;margin-top:20px}.dp-panel{padding:20px}.dp-panel h2{font-size:22px}.dp-facts>div{grid-template-columns:100px minmax(0,1fr)}.dp-booking{gap:16px}.dp-fees dd{font-size:20px}}
 @media(max-width:359.98px){.dp-intro h1{font-size:29px}.dp-facts>div{grid-template-columns:1fr;gap:3px}}

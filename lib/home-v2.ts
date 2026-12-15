@@ -77,8 +77,6 @@ export function renderHomeV2(data: HomeData) {
     OPTIONS: '<option value="">Select speciality</option>' + specialities.map(item => `<option value="${esc(item.id)}">${esc(title(item))}</option>`).join(""),
     DEPARTMENT_COUNT: String(specialities.length),
     DOCTOR_COUNT: String(Math.min(doctors.length, 8)),
-    FOOTER_DEPARTMENTS: `<div><strong>Departments</strong>${specialities.slice(0, 8).map(item => `<p><a href="/specialities/${encodeURIComponent(item.slug)}">${esc(title(item))}</a></p>`).join("")}<p><a href="/specialities">All specialities →</a></p></div>`,
-    FOOTER_FACILITIES: `<div><strong>Facilities &amp; services</strong>${facilities.map(item => `<p><a href="/facilities/${encodeURIComponent(item.slug)}">${esc(item.title)}</a></p>`).join("")}<p><a href="/facilities">All facilities →</a></p><p><a href="/doctors">Our doctors</a></p><p><a href="/blog">Health articles</a></p><p><a href="/contact">Contact our team</a></p></div>`,
   };
   let body = template.body.replace(/<!--ARSH:([A-Z_]+)-->/g, (_marker, name: string) => slots[name] || "").replace("Doctors in our team", "Featured doctors");
   if (sliders.length) body = body.replace("<main>", '<main><h1 class="visually-hidden">ARSH Super Speciality Hospital, Gaya</h1>');

@@ -35,7 +35,7 @@ function removeElementById(html: string, tagName: string, id: string) {
   return result;
 }
 
-/** The root layout owns the shared header and mobile action bar. */
+/** The root layout owns the shared header, footer and mobile action bar. */
 export function stripLegacySiteChrome(body: string) {
   let result = removeElementsByClass(body, "div", "topbar");
   result = removeElementsByClass(result, "header", "site-header");
@@ -44,6 +44,8 @@ export function stripLegacySiteChrome(body: string) {
   result = removeElementById(result, "aside", "drawer");
   result = removeElementsByClass(result, "div", "mobile-bar");
   result = removeElementsByClass(result, "div", "mbar");
+  result = result.replace(/<footer\b[^>]*>[\s\S]*?<\/footer\s*>/gi, "");
+  result = result.replace(/<section\b(?=[^>]*\bid=["']emergency["'])(?=[^>]*\bclass=["'][^"']*\bstrip\b[^"']*["'])[^>]*>[\s\S]*?<\/section\s*>/gi, "");
   return result;
 }
 

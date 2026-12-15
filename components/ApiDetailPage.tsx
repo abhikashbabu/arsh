@@ -92,7 +92,6 @@ export function ApiDetailPage({ kind, slug }: ApiDetailPageProps) {
           </>
         )}
       </main>
-      <footer><div className="wrap"><div className="row g-4"><div className="col-lg-5"><h6>ARSH Super Speciality Hospital</h6><p>165-bed tertiary care hospital serving Gaya, Bodhgaya and the Magadh region.</p></div><div className="col-6 col-lg-2 fl"><h6>Explore</h6><Link href="/about">About</Link><Link href="/specialities">Specialities</Link><Link href="/doctors">Doctors</Link><Link href="/news-media">News &amp; Media</Link><Link href="/blog">Health Blog</Link></div><div className="col-6 col-lg-2 fl"><h6>Patient care</h6><Link href="/book-appointment">Appointments</Link><Link href="/international-patients">International Patients</Link><Link href="/patient-stories">Patient videos</Link></div><div className="col-lg-3"><h6>Contact</h6><div className="fi"><i className="bi bi-geo-alt" />Gaya, Bihar</div><div className="fi"><i className="bi bi-telephone" />+91 73218 31111</div><div className="fi"><i className="bi bi-envelope" />info@arshhospitals.com</div><div className="fi"><i className="bi bi-clock" />OPD 9 AM - 6 PM</div></div></div><div className="copy"><span>© ARSH Super Speciality Hospital. All rights reserved.</span><span>Powered by <a href="https://thebsocial.in/" target="_blank" rel="noopener">TheBsocial</a></span></div></div></footer>
     </div>
   );
 }

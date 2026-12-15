@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import homePage from "@/content/home.json";
 import { SiteHeader } from "@/components/SiteHeader";
+import { SiteFooter } from "@/components/SiteFooter";
+import { siteFooterCss } from "@/lib/site-footer";
 import { ApiIconTheme } from "@/components/ApiIconTheme";
 import { MobileBottomBar, mobileBottomBarCss } from "@/components/MobileBottomBar";
 import { siteNavigationCss } from "@/lib/site-navigation";
@@ -18,6 +20,7 @@ body .doctor-card a:not(.doctor-profile-link),body .doctor-card button{position:
 body .doctor-card:has(.doctor-profile-link:focus-visible){outline:3px solid #073d78;outline-offset:3px}
 ${mobileBottomBarCss}
 ${responsivePageSpacingCss}
+${siteFooterCss}
 `;
 
 export const metadata: Metadata = {
@@ -41,6 +44,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <ApiIconTheme />
         <SiteHeader />
         {children}
+        <SiteFooter />
         <MobileBottomBar />
       </body>
     </html>
