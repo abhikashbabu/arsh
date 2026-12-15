@@ -17,6 +17,8 @@ export function renderSiteFooter(specialities: Ci4Speciality[], facilities: Home
 export const siteFooterCss = `
 body>.source-page{padding-bottom:0}
 body .shared-site-footer{--blue:#305293;flex-shrink:0;width:100%;margin:0;padding-top:40px;background:#fff;color:#dbe6f3;font-family:'DM Sans',sans-serif}
+body:has(>.source-page-home-v2) .shared-site-footer{background:#f5f9fb radial-gradient(circle,rgba(48,82,147,.1),transparent 68%) no-repeat -160px -260px/420px 420px}
+body:has(>.source-page-about) .shared-site-footer{background:#f5f6fa}
 body .shared-site-footer .wave{height:70px;margin:0;padding:0;line-height:0;overflow:hidden}
 body .shared-site-footer .wave svg{display:block;width:100%;height:70px}
 body .shared-site-footer footer{position:static;margin:0;padding:26px 0 28px;background:#305293;color:#dbe6f3;border:0;text-align:left;font-size:14.5px;line-height:1.6}
