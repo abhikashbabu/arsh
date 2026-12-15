@@ -4,9 +4,10 @@ import type { HomeFacility } from "@/lib/home-v2";
 
 export function renderSiteFooter(specialities: Ci4Speciality[], facilities: HomeFacility[]) {
   const template = home.body.match(/<footer\b[\s\S]*?<\/footer>/i)?.[0] || "";
+  const wave = home.body.match(/<div class="wave"[^>]*>[\s\S]*?<\/div>/i)?.[0] || "";
   const departments = `<div><strong>Departments</strong>${specialities.slice(0, 8).map(item => `<p><a href="/specialities/${encodeURIComponent(item.slug)}">${esc(item.title || item.name || item.slug)}</a></p>`).join("")}<p><a href="/specialities">All specialities →</a></p></div>`;
   const services = `<div><strong>Facilities &amp; services</strong>${facilities.filter(item => item.is_active !== false).map(item => `<p><a href="/facilities/${encodeURIComponent(item.slug)}">${esc(item.title)}</a></p>`).join("")}<p><a href="/facilities">All facilities →</a></p><p><a href="/doctors">Our doctors</a></p><p><a href="/blog">Health articles</a></p><p><a href="/contact">Contact our team</a></p></div>`;
-  return template.replace("<!--ARSH:FOOTER_DEPARTMENTS-->", departments)
+  return wave + template.replace("<!--ARSH:FOOTER_DEPARTMENTS-->", departments)
     .replace("<!--ARSH:FOOTER_FACILITIES-->", services)
     .replace('href="#stories"', 'href="/patient-stories"')
     .replace('href="#doctors"', 'href="/doctors"')
@@ -15,7 +16,9 @@ export function renderSiteFooter(specialities: Ci4Speciality[], facilities: Home
 
 export const siteFooterCss = `
 body>.source-page{padding-bottom:0}
-body .shared-site-footer{flex-shrink:0;width:100%;margin:0;background:#305293;color:#dbe6f3;font-family:'DM Sans',sans-serif}
+body .shared-site-footer{--blue:#305293;flex-shrink:0;width:100%;margin:0;padding-top:40px;background:#fff;color:#dbe6f3;font-family:'DM Sans',sans-serif}
+body .shared-site-footer .wave{height:70px;margin:0;padding:0;line-height:0;overflow:hidden}
+body .shared-site-footer .wave svg{display:block;width:100%;height:70px}
 body .shared-site-footer footer{position:static;margin:0;padding:26px 0 28px;background:#305293;color:#dbe6f3;border:0;text-align:left;font-size:14.5px;line-height:1.6}
 body .shared-site-footer .wrap{box-sizing:border-box;width:calc(100% - 40px);max-width:1500px;margin-inline:auto;padding-inline:0}
 body .shared-site-footer .foot-grid{display:grid;grid-template-columns:1.5fr 1.2fr 1.2fr 1fr;gap:30px;padding-bottom:24px}

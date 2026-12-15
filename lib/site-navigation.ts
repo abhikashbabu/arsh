@@ -44,6 +44,7 @@ export function stripLegacySiteChrome(body: string) {
   result = removeElementById(result, "aside", "drawer");
   result = removeElementsByClass(result, "div", "mobile-bar");
   result = removeElementsByClass(result, "div", "mbar");
+  result = removeElementsByClass(result, "div", "wave");
   result = result.replace(/<footer\b[^>]*>[\s\S]*?<\/footer\s*>/gi, "");
   result = result.replace(/<section\b(?=[^>]*\bid=["']emergency["'])(?=[^>]*\bclass=["'][^"']*\bstrip\b[^"']*["'])[^>]*>[\s\S]*?<\/section\s*>/gi, "");
   return result;
