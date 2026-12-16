@@ -10,6 +10,7 @@ export type Ci4Speciality = HeaderIconFields & {
   slug: string;
   description?: string;
   floor?: string;
+  content?: { services?: { items?: { title?: string }[] } };
 };
 
 export type Ci4Slider = {
@@ -43,8 +44,6 @@ export type Ci4Blog = {
   meta_description?: string;
 };
 
-const FEATURED_IDS = ["3", "1", "4", "15", "2", "6", "8", "16"];
-const LABELS: Record<string, string> = { "3": "Orthopaedics & Spine", "4": "Neurology & Neurosurgery" };
 const COPY: Record<string, { title: string; description: string; services: string[] }> = {
   "3": { title: "Orthopaedics & Spine", description: "Care for bone, joint, muscle and spine conditions, from injuries to planned treatment.", services: ["Joint replacement", "Trauma and fracture care", "Spine and sports injury care"] },
   "1": { title: "Cardiology", description: "Heart assessment, treatment and follow-up with support from the hospital's cardiac team.", services: ["ECG, Echo and TMT", "Angiography and angioplasty", "Heart emergency care"] },
@@ -144,26 +143,27 @@ function replaceDivByClass(html: string, className: string, replacement: string)
   return html;
 }
 
-export function featuredSpecialities(items: Ci4Speciality[]) {
-  return FEATURED_IDS.map((id) => items.find((item) => String(item.id) === id)).filter((item): item is Ci4Speciality => Boolean(item));
-}
-
 function specialityCard(speciality: Ci4Speciality) {
   const id = String(speciality.id);
   const copy = COPY[id] || { title: speciality.name, description: speciality.description || "", services: [] };
+  const title = speciality.title || speciality.name || speciality.slug;
   const description = speciality.description || copy.description;
-  const services = copy.services.map((service) => `<li><i class="bi bi-check-circle-fill"></i>${escapeHtml(service)}</li>`).join("");
+  const serviceTitles = speciality.content?.services?.items?.map(item => item.title?.trim()).filter((title): title is string => Boolean(title));
+  const services = (serviceTitles?.length ? serviceTitles.slice(0, 3) : copy.services).map((service) => `<li><i class="bi bi-check-circle-fill"></i>${escapeHtml(service)}</li>`).join("");
   const floor = speciality.floor ? `<li><i class="bi bi-geo-alt-fill"></i>${escapeHtml(speciality.floor)} floor</li>` : "";
   const slug = encodeURIComponent(speciality.slug);
   const icon = getHeaderMenuIcon(speciality);
   const marker = icon.url ? `<img class="api-icon-image" src="${escapeHtml(icon.url)}" alt="" width="32" height="32" loading="lazy">` : `<i class="${escapeHtml(icon.className)} api-icon-glyph" aria-hidden="true"></i>`;
-  return `<div class="col-md-6 col-xl-4"><article class="sp-card"><a class="sp-card-hitarea" href="/specialities/${slug}" aria-label="Open ${escapeHtml(copy.title)} details"></a><div class="sp-top"><span class="sp-icon">${marker}</span><h3>${escapeHtml(copy.title)}</h3></div><p>${escapeHtml(description)}</p><ul class="sp-list">${services}${floor}</ul><div class="sp-foot"><a href="/doctors?speciality_id=${encodeURIComponent(id)}">View doctors <i class="bi bi-arrow-right"></i></a><a class="book" href="/book-appointment?speciality_id=${encodeURIComponent(id)}">Book visit</a></div></article></div>`;
+  return `<div class="col-md-6 col-xl-4" id="department-${escapeHtml(id)}"><article class="sp-card"><a class="sp-card-hitarea" href="/specialities/${slug}" aria-label="Open ${escapeHtml(title)} details"></a><div class="sp-top"><span class="sp-icon">${marker}</span><h3>${escapeHtml(title)}</h3></div><p>${escapeHtml(description)}</p><ul class="sp-list">${services}${floor}</ul><div class="sp-foot"><a href="/doctors?speciality_id=${encodeURIComponent(id)}">View doctors <i class="bi bi-arrow-right"></i></a><a class="book" href="/book-appointment?speciality_id=${encodeURIComponent(id)}">Book visit</a></div></article></div>`;
 }
 
 export function renderSpecialitiesBody(body: string, items: Ci4Speciality[]) {
-  const cards = featuredSpecialities(items).map(specialityCard).join("");
+  const cards = items.map(specialityCard).join("");
   const row = `<div class="row g-3 g-lg-4" data-api-rendered="true">${cards}</div>`;
-  return replaceDivAfter(body, "Clinical Departments", (className) => className === "row g-3 g-lg-4", row);
+  const pills = items.map(item => `<a href="#department-${escapeHtml(item.id)}">${escapeHtml(item.title || item.name || item.slug)}</a>`).join("");
+  const updated = body.replace(/(<div class="hero-pills">)[\s\S]*?(<\/div>)/, `$1${pills}$2`)
+    .replace(/<strong>8\+<\/strong><span>Specialities<\/span>/, `<strong>${items.length}</strong><span>Specialities</span>`);
+  return replaceDivAfter(updated, "Clinical Departments", (className) => className === "row g-3 g-lg-4", row);
 }
 
 function blogSummary(post: Ci4Blog) {
