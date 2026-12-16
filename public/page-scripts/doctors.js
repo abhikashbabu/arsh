@@ -1,7 +1,7 @@
 ;(async function () {
 const pageRoot=document.querySelector('.source-page-doctors');
 if(!pageRoot)return;
-const {doctorLabel}=await import('/page-scripts/doctor-label.js');
+const [{doctorLabel},{orderDoctors,orderSpecialities}]=await Promise.all([import('/page-scripts/doctor-label.js'),import('/page-scripts/display-order.js')]);
 if(!pageRoot.isConnected)return;
 const api=window.ArshApi, PER_PAGE=12, $=id=>document.getElementById(id), runtime=window;
 if(runtime.__arshDoctorsPageInitialized)return;
@@ -11,7 +11,7 @@ const qEl=$("q"),deptEl=modern?$("dept"):$("spec"),docEl=modern?$("doc"):null,ty
 const filterForm=modern?$("fform"):$("finderForm"),filterColumn=modern?$("fcol"):null,toggle=modern?$("ftoggle"):null;
 if(!api||!grid||!loader||!empty||!countEl||!sentinel||!qEl||!deptEl||!filterForm)return;
 runtime.__arshDoctorsPageInitialized=true;
-let page=1,total=0,pageSize=PER_PAGE,loading=false,done=false,ticket=0,doctors=[],debounce;
+let page=1,total=0,pageSize=PER_PAGE,loading=false,done=false,ticket=0,doctors=[],matches=null,debounce;
 const registered=[];let observer,timer;
 const urlParams=new URLSearchParams(location.search);
 const initialSpeciality=urlParams.get("speciality_id")||urlParams.get("spec")||urlParams.get("dept")||"";
@@ -34,14 +34,14 @@ async function loadFilters(){
   try{
     deptEl.querySelectorAll("option:not(:first-child)").forEach(option=>option.remove());
     const response=await api.get("specialities");
-    const specialities=Array.isArray(response.data)?response.data:[];
+    const specialities=orderSpecialities(Array.isArray(response.data)?response.data:[]);
     specialities.forEach(s=>{const option=document.createElement("option");option.value=String(s.id);option.textContent=s.name;option.dataset.slug=s.slug||"";deptEl.appendChild(option);});
     if(initialSpeciality){const option=[...deptEl.options].find(o=>o.value===initialSpeciality||o.dataset.slug===initialSpeciality||o.textContent.toLowerCase()===initialSpeciality.toLowerCase());if(option)deptEl.value=option.value;}
   }catch(error){showError(error);}
   if(!docEl)return;
   try{
     const response=await api.get("doctors",{page:1,per_page:100});
-    doctors=Array.isArray(response.data)?response.data:[];updateDoctorOptions();
+    doctors=orderDoctors(Array.isArray(response.data)?response.data:[]);updateDoctorOptions();
     const wanted=urlParams.get("doctor");
     if(wanted){const doctor=doctors.find(item=>String(item.id)===wanted||item.slug===wanted||item.name.toLowerCase()===wanted.toLowerCase());if(doctor)docEl.value=doctor.name;}
   }catch(error){showError(error);}
@@ -62,18 +62,26 @@ async function loadMore(){
   if(loading||done)return;
   loading=true;loader.classList.add("on");const current=ticket;
   try{
-    const query=[qEl.value.trim(),docEl?.value].filter(Boolean).join(" ");
-    const response=await api.get("doctors",{q:query,speciality_id:deptEl.value||initialSpeciality,page,per_page:PER_PAGE});
-    if(current!==ticket)return;
-    const items=Array.isArray(response.data)?response.data:[];
-    total=Number(response.meta?.total??items.length);pageSize=Number(response.meta?.per_page)||PER_PAGE;
+    if(matches===null){
+      const query=[qEl.value.trim(),docEl?.value].filter(Boolean).join(" "),collection=[],seen=new Set();
+      // Sort the whole matching result before taking display pages, so the featured doctor can be on any API page.
+      for(let apiPage=1;;apiPage++){
+        const response=await api.get("doctors",{q:query,speciality_id:deptEl.value||initialSpeciality,page:apiPage,per_page:50});
+        if(current!==ticket)return;
+        const batch=Array.isArray(response.data)?response.data:[],before=collection.length;
+        batch.forEach(doctor=>{const id=String(doctor.id);if(!seen.has(id)){seen.add(id);collection.push(doctor);}});
+        if(collection.length>=Number(response.meta?.total??collection.length)||collection.length===before)break;
+      }
+      matches=orderDoctors(collection);total=matches.length;
+    }
+    const items=matches.slice((page-1)*pageSize,page*pageSize);
     grid.insertAdjacentHTML("beforeend",items.map(card).join(""));
     page++;done=items.length===0||((page-1)*pageSize>=total);
     empty.style.display=total===0?"block":"none";if(endNote)endNote.style.display=(done&&total>PER_PAGE)?"block":"none";updateCount();
   }catch(error){if(current===ticket)showError(error);}
   finally{if(current===ticket){loader.classList.remove("on");loading=false;if(!done&&sentinel.getBoundingClientRect().top<innerHeight+300)timer=setTimeout(loadMore,0);}}
 }
-function reload(){ticket++;page=1;total=0;done=false;loading=false;grid.innerHTML="";const p=empty.querySelector("p");if(p&&!p.textContent.includes("Could not load"))p.textContent=modern?"Try a different department, name or problem.":"Try a different name, speciality or symptom.";empty.style.display="none";if(endNote)endNote.style.display="none";countEl.textContent="";loadMore();}
+function reload(){ticket++;page=1;total=0;matches=null;done=false;loading=false;grid.innerHTML="";const p=empty.querySelector("p");if(p&&!p.textContent.includes("Could not load"))p.textContent=modern?"Try a different department, name or problem.":"Try a different name, speciality or symptom.";empty.style.display="none";if(endNote)endNote.style.display="none";countEl.textContent="";loadMore();}
 function resetAll(){qEl.value="";deptEl.value="";if(docEl)docEl.value="";if(typeEl)typeEl.value="";if(!modern){const qGroup=$("qGroup");qGroup?.classList.remove("has-text");}updateDoctorOptions();reload();closeFilters();}
 let searchDebounce;
 listen(qEl,"input",()=>{if(!modern)$("qGroup")?.classList.toggle("has-text",qEl.value.length>0);clearTimeout(searchDebounce);searchDebounce=setTimeout(reload,300);});

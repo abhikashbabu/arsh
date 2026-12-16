@@ -1,4 +1,5 @@
 import { doctorLabel } from "@/public/page-scripts/doctor-label.js";
+import { orderDoctors } from "@/public/page-scripts/display-order.js";
 import type { Metadata } from "next";
 import { getCi4 } from "@/lib/server-page-data";
 import { patientStoryCard } from "@/lib/patient-story-card";
@@ -71,7 +72,7 @@ export async function getSpecialityList(): Promise<SpecialityItem[]> {
 export async function getSpecialityDoctors(specialityId: string | number): Promise<SpecialityDoctor[]> {
   try {
     const data = await getCi4(`doctors?speciality_id=${encodeURIComponent(String(specialityId))}&per_page=100&page=1`);
-    return Array.isArray(data) ? data as SpecialityDoctor[] : [];
+    return Array.isArray(data) ? orderDoctors(data as SpecialityDoctor[]) : [];
   } catch {
     return [];
   }
@@ -271,6 +272,17 @@ function replaceHighlightsBand(html: string, replacement: string) {
 }
 
 export const specialityHighlightsCss = `
+@media(max-width:991.98px){
+  .source-page-orthopedic-doctor-in-gaya-bihar .page-hero{padding-bottom:0}
+  .source-page-orthopedic-doctor-in-gaya-bihar .page-hero>.wrap{width:100%;max-width:none;padding-inline:0}
+  .source-page-orthopedic-doctor-in-gaya-bihar .page-hero nav{padding-inline:20px}
+  .source-page-orthopedic-doctor-in-gaya-bihar .page-hero .row{margin-inline:0}
+  .source-page-orthopedic-doctor-in-gaya-bihar .page-hero .row>div{padding-inline:20px}
+  .source-page-orthopedic-doctor-in-gaya-bihar .page-hero .row>div:has(.hero-photo){padding-inline:0}
+  .source-page-orthopedic-doctor-in-gaya-bihar .page-hero .hero-photo{min-height:0;height:auto;aspect-ratio:4/3}
+  .source-page-orthopedic-doctor-in-gaya-bihar .page-hero .hero-photo img{border-radius:0}
+  .source-page-orthopedic-doctor-in-gaya-bihar .page-hero .hero-badge.a{left:20px;bottom:20px}
+}
 .speciality-highlights{background:#31528e}
 .speciality-highlights .col{border-right:1px solid rgba(255,255,255,.14)}
 .speciality-highlights .col:last-child{border-right:0}

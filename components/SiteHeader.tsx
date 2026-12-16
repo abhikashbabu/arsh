@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { getHeaderMenuIcon, type HeaderIconFields } from "@/lib/header-menu-icon";
+import { orderSpecialities } from "@/public/page-scripts/display-order.js";
 
 const logo = "https://arshhospitals.com/wp-content/uploads/2021/12/Arsh-Logo-png-2-e1639235875839.png";
 type MenuEntry = HeaderIconFields & { id: string | number; name?: string; title?: string; slug: string };
@@ -60,7 +61,7 @@ export function SiteHeader() {
     };
     Promise.all([loadEntries("specialities"), loadEntries("facilities")]).then(([specialityItems, facilityItems]) => {
       if (active) {
-        setSpecialities(specialityItems);
+        setSpecialities(orderSpecialities(specialityItems));
         setFacilities(facilityItems.filter(item => (item as MenuEntry & { is_active?: boolean }).is_active !== false));
       }
     });

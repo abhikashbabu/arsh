@@ -1,4 +1,5 @@
 import { doctorLabel } from "@/public/page-scripts/doctor-label.js";
+import { orderSpecialities } from "@/public/page-scripts/display-order.js";
 import { patientStoryCard } from "@/lib/patient-story-card";
 import type { PatientStory } from "@/lib/speciality-page";
 import { getHeaderMenuIcon, type HeaderIconFields } from "@/lib/header-menu-icon";
@@ -69,7 +70,7 @@ export async function getCi4(path: string) {
   if (!response.ok) throw new Error(`CI4 API returned ${response.status}`);
   const payload = await response.json();
   if (payload?.ok === false) throw new Error("CI4 API returned an error");
-  return payload.data;
+  return path.replace(/^\/+/, "").split("?")[0] === "specialities" && Array.isArray(payload.data) ? orderSpecialities(payload.data) : payload.data;
 }
 
 function replaceDivAfter(html: string, marker: string, classTest: (className: string) => boolean, replacement: string) {
@@ -158,6 +159,7 @@ function specialityCard(speciality: Ci4Speciality) {
 }
 
 export function renderSpecialitiesBody(body: string, items: Ci4Speciality[]) {
+  items = orderSpecialities(items);
   const cards = items.map(specialityCard).join("");
   const row = `<div class="row g-3 g-lg-4" data-api-rendered="true">${cards}</div>`;
   const pills = items.map(item => `<a href="#department-${escapeHtml(item.id)}">${escapeHtml(item.title || item.name || item.slug)}</a>`).join("");

@@ -1,4 +1,7 @@
-;(function () {
+;(async function () {
+const pageRoot=document.querySelector('.source-page-specialities');
+const {orderSpecialities}=await import('/page-scripts/display-order.js');
+if(!pageRoot?.isConnected)return;
 const specGrid=document.querySelector(".sp-card")?.parentElement?.parentElement;
 const escapeText=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function specialityCardIcon(item){
@@ -21,7 +24,7 @@ const DEPARTMENT_COPY={
 if(specGrid&&specGrid.dataset.apiRendered!=="true"){
   window.ArshApi.get("specialities").then(response=>{
     const all=Array.isArray(response.data)?response.data:[];
-    const items=all;
+    const items=orderSpecialities(all);
     if(!items.length)return;
     const pills=document.querySelector(".hero-pills");if(pills)pills.innerHTML=items.map(s=>`<a href="#department-${escapeText(s.id)}">${escapeText(s.title||s.name||s.slug)}</a>`).join("");
     const count=document.querySelector(".hero-stats strong");if(count)count.textContent=String(items.length);

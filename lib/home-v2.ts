@@ -1,4 +1,5 @@
 import { doctorLabel } from "@/public/page-scripts/doctor-label.js";
+import { orderDoctors, orderSpecialities } from "@/public/page-scripts/display-order.js";
 import template from "@/content/home-v2.json";
 import { escapeHtml as esc, HOME_SLIDER_HEIGHT, HOME_SLIDER_WIDTH, type Ci4Blog, type Ci4Slider, type Ci4Speciality } from "@/lib/server-page-data";
 import { getHeaderMenuIcon } from "@/lib/header-menu-icon";
@@ -59,7 +60,9 @@ function connectTemplateLinks(body: string, specialities: Ci4Speciality[], facil
 }
 
 export function renderHomeV2(data: HomeData) {
-  const { specialities, doctors, blogs, stories, sliders } = data;
+  const { blogs, stories, sliders } = data;
+  const specialities = orderSpecialities(data.specialities);
+  const doctors = orderDoctors(data.doctors);
   const facilities = data.facilities.filter(item => item.is_active !== false);
   const departments = specialities.slice(0, 8).map(item => `<a class="dept" href="/specialities/${encodeURIComponent(item.slug)}"><i aria-hidden="true">${specialityIcon(item)}</i><span>${esc(title(item))}</span>${item.description ? `<small>${esc(plain(item.description, 85))}</small>` : ""}<em>Explore <b>→</b></em></a>`).join("");
   const groups = [...new Map(doctors.filter(doctor => doctor.speciality_id != null && doctor.speciality?.trim()).map(doctor => [String(doctor.speciality_id), doctor.speciality?.trim() || ""])).entries()];
@@ -67,7 +70,7 @@ export function renderHomeV2(data: HomeData) {
   const videos = stories.filter(story => story.is_published !== false && story.is_published !== 0 && story.is_published !== "0").slice(0, 5).map(story => patientStoryCard(story, story.department?.name || "ARSH Hospital", "story-column")).join("");
   const slots: Record<string, string> = {
     HERO: hero(sliders),
-    DOCTOR_FINDER: doctorFinder(specialities, data.finderDoctors || doctors),
+    DOCTOR_FINDER: doctorFinder(specialities, orderDoctors(data.finderDoctors || doctors)),
     DEPARTMENTS: `<div class="dept-grid">${departments || empty("Departments are temporarily unavailable.", "/specialities")}<a class="dept all" href="/specialities"><i aria-hidden="true">→</i><span>Explore all specialities</span><small>Find the right department and specialist for your care.</small></a></div>`,
     DOCTOR_FILTERS: filters,
     DOCTORS: `<div class="doc-grid">${doctors.slice(0, 8).map(doctorCard).join("") || empty("Doctor profiles are temporarily unavailable.", "/doctors")}</div>`,
