@@ -243,7 +243,7 @@ function renderBanner(banner: any, item: SpecialityItem) {
   const image = field(banner, "image_url") || item.image_url || "";
   const alt = field(banner, "alt") || heading;
   const points = list(banner?.points).map(point => `<span><i class="bi bi-check-circle-fill"></i>${esc(field(point, "title", "name", "text") || point)}</span>`).join("");
-  return `<section class="page-hero"><div class="wrap"><nav aria-label="breadcrumb"><ol class="breadcrumb mb-0"><li class="breadcrumb-item"><a href="/">Home</a></li><li class="breadcrumb-item"><a href="/specialities">Specialities</a></li><li class="breadcrumb-item active" aria-current="page">${esc(name)}</li></ol></nav><div class="row g-4 g-xl-5 align-items-center"><div class="col-lg-${image ? "6" : "10"}"><span class="hero-tag"><i class="bi bi-heart-pulse-fill"></i> ARSH Hospital · Gaya</span><h1>${esc(heading)}</h1><p class="lead">${esc(subheading)}</p><div class="d-flex flex-wrap gap-2 gap-md-3"><a class="btn btn-arsh" href="/book-appointment?speciality_id=${encodeURIComponent(String(item.id))}"><i class="bi bi-calendar2-check me-2"></i>Book an appointment</a><a class="btn btn-ghost" href="tel:+917321831111"><i class="bi bi-telephone me-2"></i>Call the hospital</a></div>${points ? `<div class="hero-points">${points}</div>` : ""}</div>${image ? `<div class="col-lg-6"><div class="hero-photo"><img src="${esc(image)}" alt="${esc(alt)}"><div class="hero-badge a"><i class="bi bi-person-check-fill"></i><span>Patient-first<small>Care at every step</small></span></div></div></div>` : ""}</div></div></section>`;
+  return `<section class="page-hero speciality-banner${image ? " speciality-banner--image" : ""}">${image ? `<div class="speciality-banner-media" aria-hidden="true"><img src="${esc(image)}" alt="${esc(alt)}" loading="eager" fetchpriority="high" decoding="async"></div>` : ""}<div class="wrap"><div class="speciality-banner-content"><span class="hero-tag"><i class="bi bi-heart-pulse-fill"></i> ARSH Hospital · Gaya</span><h1>${esc(heading)}</h1><p class="lead">${esc(subheading)}</p><div class="d-flex flex-wrap gap-2 gap-md-3"><a class="btn btn-arsh" href="/book-appointment?speciality_id=${encodeURIComponent(String(item.id))}"><i class="bi bi-calendar2-check me-2"></i>Book an appointment</a><a class="btn btn-ghost" href="tel:+917321831111"><i class="bi bi-telephone me-2"></i>Call the hospital</a></div>${points ? `<div class="hero-points">${points}</div>` : ""}</div></div></section>`;
 }
 
 function renderHighlights(items: any[]) {
@@ -272,17 +272,21 @@ function replaceHighlightsBand(html: string, replacement: string) {
 }
 
 export const specialityHighlightsCss = `
-@media(max-width:991.98px){
-  .source-page-orthopedic-doctor-in-gaya-bihar .page-hero{padding-bottom:0}
-  .source-page-orthopedic-doctor-in-gaya-bihar .page-hero>.wrap{width:100%;max-width:none;padding-inline:0}
-  .source-page-orthopedic-doctor-in-gaya-bihar .page-hero nav{padding-inline:20px}
-  .source-page-orthopedic-doctor-in-gaya-bihar .page-hero .row{margin-inline:0}
-  .source-page-orthopedic-doctor-in-gaya-bihar .page-hero .row>div{padding-inline:20px}
-  .source-page-orthopedic-doctor-in-gaya-bihar .page-hero .row>div:has(.hero-photo){padding-inline:0}
-  .source-page-orthopedic-doctor-in-gaya-bihar .page-hero .hero-photo{min-height:0;height:auto;aspect-ratio:4/3}
-  .source-page-orthopedic-doctor-in-gaya-bihar .page-hero .hero-photo img{border-radius:0}
-  .source-page-orthopedic-doctor-in-gaya-bihar .page-hero .hero-badge.a{left:20px;bottom:20px}
-}
+.source-page-orthopedic-doctor-in-gaya-bihar .speciality-banner{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;min-height:500px;padding:clamp(48px,6vw,88px) 0;background:linear-gradient(120deg,#082b53,#124d82);color:#fff}
+.source-page-orthopedic-doctor-in-gaya-bihar .speciality-banner-media{position:absolute;inset:0;z-index:-2;pointer-events:none}
+.source-page-orthopedic-doctor-in-gaya-bihar .speciality-banner-media img{display:block;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center}
+.source-page-orthopedic-doctor-in-gaya-bihar .speciality-banner--image::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.82),rgba(0,0,0,.66) 52%,rgba(0,0,0,.3)),linear-gradient(0deg,rgba(0,0,0,.32),rgba(0,0,0,.08))}
+.source-page-orthopedic-doctor-in-gaya-bihar .speciality-banner>.wrap{position:relative;width:calc(100% - 40px);padding-inline:0}
+.source-page-orthopedic-doctor-in-gaya-bihar .speciality-banner-content{max-width:850px}
+.source-page-orthopedic-doctor-in-gaya-bihar .speciality-banner h1{color:#fff;font-size:clamp(32px,3.8vw,60px);line-height:1.12;text-wrap:balance;margin:0 0 20px;text-shadow:0 2px 14px rgba(0,0,0,.25)}
+.source-page-orthopedic-doctor-in-gaya-bihar .speciality-banner .lead{color:#f0f4f8;max-width:720px;font-size:clamp(16px,1.3vw,20px);line-height:1.65;margin-bottom:28px}
+.source-page-orthopedic-doctor-in-gaya-bihar .speciality-banner .hero-tag{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#fff;backdrop-filter:blur(4px)}
+.source-page-orthopedic-doctor-in-gaya-bihar .speciality-banner .btn-ghost{background:rgba(0,0,0,.24);border-color:rgba(255,255,255,.65);color:#fff}
+.source-page-orthopedic-doctor-in-gaya-bihar .speciality-banner .btn-ghost:hover{background:#fff;color:#073d78}
+.source-page-orthopedic-doctor-in-gaya-bihar .speciality-banner .hero-points{color:#fff;gap:16px 28px;margin-top:28px}
+.source-page-orthopedic-doctor-in-gaya-bihar .speciality-banner .hero-points i{color:#ff9aa7}
+@media(min-width:992px){.source-page-orthopedic-doctor-in-gaya-bihar .speciality-banner>.wrap{width:calc(100% - var(--site-content-inset,80px) - var(--site-content-inset,80px))}}
+@media(max-width:575.98px){.source-page-orthopedic-doctor-in-gaya-bihar .speciality-banner{min-height:460px;padding:44px 0}.source-page-orthopedic-doctor-in-gaya-bihar .speciality-banner--image::before{background:linear-gradient(90deg,rgba(0,0,0,.76),rgba(0,0,0,.6)),linear-gradient(0deg,rgba(0,0,0,.3),transparent)}.source-page-orthopedic-doctor-in-gaya-bihar .speciality-banner .hero-points{font-size:14px;gap:14px}}
 .speciality-highlights{background:#31528e}
 .speciality-highlights .col{border-right:1px solid rgba(255,255,255,.14)}
 .speciality-highlights .col:last-child{border-right:0}
@@ -320,7 +324,8 @@ export function renderSpecialityBody(body: string, item: SpecialityItem, doctors
   const apiContent = item.content || {};
   const hasContent = Object.values(apiContent).some(value => value && (Array.isArray(value) ? value.length > 0 : typeof value === "object" ? Object.keys(value).length > 0 : Boolean(value)));
   if (!hasContent && titleOf(item).toLowerCase().includes("orthop")) {
-    let template = sectionById(body, "doctors", renderDoctors(doctors, item));
+    let template = sectionByClass(body, "page-hero", renderBanner(apiContent.banner || {}, item));
+    template = sectionById(template, "doctors", renderDoctors(doctors, item));
     template = sectionById(template, "testimonials", renderPatientStories(stories, item));
     return template;
   }
