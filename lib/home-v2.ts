@@ -79,7 +79,7 @@ export function renderHomeV2(data: HomeData) {
     ARTICLES: `<div class="art-grid">${blogs.map(article).join("") || empty("Articles are temporarily unavailable.", "/blog")}</div><div class="panel-actions"><a class="more" href="/blog">View all articles →</a></div>`,
     OPTIONS: '<option value="">Select speciality</option>' + specialities.map(item => `<option value="${esc(item.id)}">${esc(title(item))}</option>`).join(""),
     DEPARTMENT_COUNT: String(specialities.length),
-    DOCTOR_COUNT: String(Math.min(doctors.length, 8)),
+    DOCTOR_COUNT: "23",
   };
   let body = template.body.replace(/<!--ARSH:([A-Z_]+)-->/g, (_marker, name: string) => slots[name] || "").replace("Doctors in our team", "Featured doctors");
   if (sliders.length) body = body.replace("<main>", '<main><h1 class="visually-hidden">ARSH Super Speciality Hospital, Gaya</h1>');
