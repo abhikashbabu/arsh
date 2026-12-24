@@ -11,6 +11,7 @@ export function renderSiteFooter(specialities: Ci4Speciality[], facilities: Home
     .replace("<!--ARSH:FOOTER_FACILITIES-->", services)
     .replace('href="#stories"', 'href="/patient-stories"')
     .replace('href="#doctors"', 'href="/doctors"')
+    .replace('<p><a href="/international-patients">International Patients</a></p>', '<p><a href="/international-patients">International Patients</a></p><p><a href="/careers">Careers</a></p>')
     .replace('href="arsh-news-media.html"', 'href="/news-media"');
 }
 
