@@ -9,6 +9,7 @@ export type NewsMediaItem = {
   description?: string;
   published_on?: string | null;
   date?: string | null;
+  created_at?: string | null;
   publication?: string;
   article_url?: string | null;
   image_url?: string | null;
@@ -43,7 +44,20 @@ function dateLabel(item: NewsMediaItem) {
   return date.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" });
 }
 
-function card(item: NewsMediaItem, tab: string) {
+export function isNewNewsItem(item: NewsMediaItem, now = Date.now()) {
+  const source = item.published_on?.trim() || item.date?.trim() || item.created_at?.trim() || "";
+  const day = /^(\d{4}-\d{2}-\d{2})(?:$|[T ])/.exec(source)?.[1];
+  if (!day) return false;
+  // The hospital publishes calendar dates in India; keep the seven-day window independent of the server timezone.
+  const timestamp = Date.parse(`${day}T00:00:00+05:30`);
+  if (!Number.isFinite(timestamp) || new Date(timestamp + 330 * 60_000).toISOString().slice(0, 10) !== day) return false;
+  const age = now - timestamp;
+  return age >= 0 && age < 7 * 24 * 60 * 60_000;
+}
+
+const newBadge = '<span class="news-new-badge" aria-label="New update">NEW</span>';
+
+function card(item: NewsMediaItem, tab: string, now: number) {
   const title = itemTitle(item), image = publicUrl(item.image_url), href = publicUrl(item.article_url), date = dateLabel(item);
   const heading = item.heading && item.heading !== title ? `<p class="media-subheading fw-semibold mb-2">${esc(item.heading)}</p>` : "";
   const subheading = item.subheading ? `<p class="media-subheading mb-2">${esc(item.subheading)}</p>` : "";
@@ -53,7 +67,7 @@ function card(item: NewsMediaItem, tab: string) {
     date ? `<span><b>Date:</b> <time datetime="${esc((item.published_on || item.date || "").slice(0, 10))}">${esc(date)}</time></span>` : "",
     item.publication ? `<span><b>Publication:</b> ${esc(item.publication)}</span>` : tab !== "coverage" ? '<span><b>ARSH Hospital:</b> Gaya, Bihar</span>' : "",
   ].filter(Boolean).join("");
-  return `<div class="col-12${tab === "press" ? "" : " d-none"}" data-tab="${tab}"><article class="media-card"><div class="row g-0 align-items-stretch"><div class="${image ? "col-md-8" : "col-12"} p-3 p-md-4"><h3>${esc(title)}</h3>${heading}${subheading}${description}${read}</div>${image ? `<div class="col-md-4"><img class="media-img" src="${esc(image)}" alt="${esc(title)}" loading="lazy" decoding="async"></div>` : ""}</div>${metadata ? `<div class="media-meta">${metadata}</div>` : ""}</article></div>`;
+  return `<div class="col-12${tab === "press" ? "" : " d-none"}" data-tab="${tab}"><article class="media-card"><div class="row g-0 align-items-stretch"><div class="${image ? "col-md-8" : "col-12"} p-3 p-md-4"><h3>${esc(title)}${isNewNewsItem(item, now) ? ` ${newBadge}` : ""}</h3>${heading}${subheading}${description}${read}</div>${image ? `<div class="col-md-4"><img class="media-img" src="${esc(image)}" alt="${esc(title)}" loading="lazy" decoding="async"></div>` : ""}</div>${metadata ? `<div class="media-meta">${metadata}</div>` : ""}</article></div>`;
 }
 
 function galleryCard(item: NewsMediaItem) {
@@ -79,14 +93,19 @@ function replaceDiv(body: string, opening: RegExp, replacement: string) {
   return body;
 }
 
-export function renderNewsMediaBody(body: string, data: NewsMediaData, unavailable = false) {
+export function renderNewsMediaBody(body: string, data: NewsMediaData, unavailable = false, now = Date.now()) {
   const groups = [
     { key: "press_releases", tab: "press", label: "press releases" },
     { key: "media_coverage", tab: "coverage", label: "media coverage updates" },
     { key: "events_csr", tab: "events", label: "events and CSR updates" },
   ] as const;
-  const cards = groups.map(({ key, tab, label }) => published(data[key]).map(item => card(item, tab)).join("") || emptyTab(tab, unavailable ? "Updates are temporarily unavailable. Please try again later." : `No ${label} have been published yet.`)).join("");
+  const cards = groups.map(({ key, tab, label }) => published(data[key]).map(item => card(item, tab, now)).join("") || emptyTab(tab, unavailable ? "Updates are temporarily unavailable. Please try again later." : `No ${label} have been published yet.`)).join("");
   let result = replaceDiv(body, /<div\b[^>]*\bid="mediaFeed"[^>]*>/, `<div class="row g-3 g-lg-4" id="mediaFeed" data-api-rendered="true">${cards}</div>`);
+  groups.forEach(({ key, tab }) => {
+    if (published(data[key]).some(item => isNewNewsItem(item, now))) {
+      result = result.replace(new RegExp(`(<button\\b[^>]*\\bdata-tab="${tab}"[^>]*>)([\\s\\S]*?)(</button>)`), `$1$2 ${newBadge}$3`);
+    }
+  });
   const photos = published(data.photo_gallery).map(galleryCard).join("");
   result = replaceDiv(result, /<div\b[^>]*\bclass="row row-cols-1 row-cols-md-2 row-cols-lg-4 snap"[^>]*>/, `<div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 snap" data-api-rendered="true">${photos || `<div class="col-12 w-100"><p class="mb-0" role="status">${unavailable ? "Photo gallery is temporarily unavailable. Please try again later." : "No gallery photos have been published yet."}</p></div>`}</div>`);
   return result.replace(/<p class="tpl-note">[\s\S]*?<\/p>/, "");
@@ -100,4 +119,9 @@ export const newsMediaCss = `
 .source-page-news-media .gallery-heading{font-size:.82rem;font-weight:600;color:#073d78;margin:.35rem 0 .2rem}
 .source-page-news-media .gallery-description{font-size:.8rem;color:#5f7387;margin:.4rem 0 0}
 .source-page-news-media .gcard .gallery-placeholder{display:grid;place-items:center;color:#5f7387;font-size:2.5rem}
+.source-page-news-media .news-new-badge{display:inline-flex;align-items:center;vertical-align:middle;margin-left:7px;padding:4px 7px;border-radius:6px;background:#d7192e;color:#fff;font:800 10px/1.2 Manrope,sans-serif;letter-spacing:.06em;white-space:nowrap;animation:arsh-news-new 1.8s ease-in-out infinite}
+.source-page-news-media .media-tabs .nav-link{display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px}
+.source-page-news-media .media-tabs .news-new-badge{margin-left:0}
+@keyframes arsh-news-new{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(215,25,46,.24)}50%{opacity:.65;box-shadow:0 0 0 4px rgba(215,25,46,0)}}
+@media(prefers-reduced-motion:reduce){.source-page-news-media .news-new-badge{animation:none}}
 `;
