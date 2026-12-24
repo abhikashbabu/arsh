@@ -26,8 +26,8 @@ export function DoctorProfile({ doctor }: { doctor: DoctorProfileData }) {
         <div className="dp-portrait"><img className="doctor-photo" src={doctor.photo_url || "/images/doctor-placeholder.svg"} alt={doctor.name} width="280" height="330" fetchPriority="high" /><span className="dp-photo-label"><Icon name="hospital" /> ARSH Super Speciality Hospital</span></div>
         <div className="dp-intro">
           <div className="dp-eyebrow"><span /> Meet your specialist</div>
-          {label && <div className="dp-speciality">{label}</div>}
           <h1 id="doctor-name">{doctor.name}</h1>
+          {label && <div className="dp-speciality">{label}</div>}
           {doctor.qualification && <p className="dp-qualification">{doctor.qualification}</p>}
           <div className="dp-summary">
             {experience > 0 && <span><Icon name="award" />{experience} years of experience</span>}
@@ -44,7 +44,7 @@ export function DoctorProfile({ doctor }: { doctor: DoctorProfileData }) {
           <section className="dp-panel" aria-labelledby="doctor-details"><div className="dp-panel-heading"><span className="dp-panel-icon"><Icon name="person-badge" /></span><div><div className="dp-eyebrow">Professional profile</div><h2 id="doctor-details">Know your doctor</h2></div></div>
             {doctor.description && <div className="dp-description">{doctor.description.split(/\n\s*\n/).map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div>}
             <dl className="dp-facts">
-              {label && <div><dt>{doctor.speciality?.trim() ? "Speciality" : "Designation"}</dt><dd>{label}</dd></div>}
+              {label && <div><dt>{doctor.designation?.trim() ? "Designation" : "Speciality"}</dt><dd>{label}</dd></div>}
               {doctor.qualification && <div><dt>Qualification</dt><dd>{doctor.qualification}</dd></div>}
               {experience > 0 && <div><dt>Experience</dt><dd>{experience} years</dd></div>}
               <div><dt>Hospital</dt><dd>ARSH Super Speciality Hospital, Gaya</dd></div>
@@ -87,7 +87,7 @@ const profileCss = `
 .dp-intro{min-width:0;padding-block:12px}
 .dp-eyebrow{display:flex;align-items:center;gap:8px;color:#d7192e;font-size:13px;letter-spacing:.09em;text-transform:uppercase;font-weight:700;margin-bottom:8px}
 .dp-eyebrow>span{width:22px;height:2px;background:#d7192e;flex:none}
-.dp-speciality{font-size:17px;font-weight:600;color:#073d78;margin-top:22px;margin-bottom:8px}
+.dp-speciality{font-size:17px;font-weight:600;color:#073d78;margin-top:0;margin-bottom:14px}
 .dp-intro h1{font-size:clamp(30px,3vw,46px);line-height:1.25;letter-spacing:-.035em;font-weight:800;color:#073d78;margin:0 0 14px;overflow-wrap:anywhere}
 .dp-qualification{font-size:19px;line-height:1.75;color:#49647d;margin:0 0 18px}
 .dp-summary{display:flex;align-items:center;flex-wrap:wrap;gap:12px 24px;margin-bottom:26px;color:#526e86;font-size:15px}

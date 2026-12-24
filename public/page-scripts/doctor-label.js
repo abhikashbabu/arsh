@@ -2,5 +2,5 @@
 export function doctorLabel(doctor) {
   const department = typeof doctor?.speciality === 'string' ? doctor.speciality.trim() : '';
   const designation = typeof doctor?.designation === 'string' ? doctor.designation.trim() : '';
-  return department || designation;
+  return designation || department;
 }
