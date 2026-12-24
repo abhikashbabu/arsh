@@ -13,6 +13,8 @@ import orthopaedics from "@/content/orthopedic-doctor-in-gaya-bihar.json";
 import about from "@/content/about.json";
 import contact from "@/content/contact.json";
 import { SourcePage } from "@/components/SourcePage";
+import { getCi4 } from "@/lib/server-page-data";
+import { updateAboutSpecialityLinks } from "@/lib/about-page-links";
 
 const pages = {
   blog,
@@ -47,5 +49,15 @@ export default async function ContentPage({ params }: { params: Promise<{ slug: 
   const { slug } = await params;
   const page = pages[slug as PageSlug];
   if (!page) notFound();
+  if (slug === "about") {
+    let specialities = [];
+    try {
+      const data = await getCi4("specialities");
+      if (Array.isArray(data)) specialities = data;
+    } catch {
+      // Keep navigation available through the listing if the API is unavailable.
+    }
+    return <SourcePage data={{ ...page, body: updateAboutSpecialityLinks(page.body, specialities) }} />;
+  }
   return <SourcePage data={page} />;
 }

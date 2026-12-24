@@ -5,7 +5,7 @@ const sharp = require('sharp');
 const aliases = { 'orthopaedic-department': 'orthopaedics' };
 function siteLinks(html) {
   return html.replace(/href="(?:service-pages\/)?arsh-([a-z0-9-]+)\.html(#[^"]*)?"/g, (_, name, hash = '') => {
-    if (name === 'homepage-v2') return `href="${hash === '#appointment' ? '/book-appointment' : hash === '#doctors' ? '/doctors' : `/${hash}`}"`;
+    if (name === 'homepage-v2') return `href="${hash === '#appointment' ? '/book-appointment' : hash === '#doctors' ? '/doctors' : hash === '#specialities' ? '/specialities' : `/${hash}`}"`;
     if (['about-us', 'international-patients', 'news-media'].includes(name)) return `href="/${name === 'about-us' ? 'about' : name}${hash}"`;
     const section = /^(?:cath-lab|angiography|angioplasty|valvuloplasty|pacemaker|echo-tmt|mri|ct-scan|ultrasound|digital-x-ray|endoscopy|colonoscopy|bronchoscopy|dialysis|arthroscopy|neurosurgery-microscope|orthopaedic-surgery)$/.test(name) ? 'facilities' : 'specialities';
     return `href="/${section}/${aliases[name] || name}${hash}"`;
@@ -47,9 +47,15 @@ async function importPage(slug, source) {
   fs.mkdirSync('public/images/information', { recursive: true });
   for (const match of images) {
     const buffer = Buffer.from(match[2], 'base64'), extension = match[1] === 'jpeg' ? 'jpg' : match[1];
-    const file = `${slug}-${++imageIndex}.${extension}`, metadata = await sharp(buffer).metadata();
-    fs.writeFileSync(`public/images/information/${file}`, buffer);
-    const image = match[0].replace(/src="[^"]+"/, `src="/images/information/${file}"`).replace(/>$/, ` width="${metadata.width}" height="${metadata.height}" loading="lazy" decoding="async">`);
+    // Leadership portraits are small enough to load ahead of scrolling to them.
+    // Encode them once at import time, avoiding full-size originals at runtime.
+    const optimized = slug === 'about';
+    const output = optimized
+      ? await sharp(buffer).rotate().resize({ width: 560, withoutEnlargement: true }).webp({ quality: 80, effort: 6 }).toBuffer()
+      : buffer;
+    const file = `${slug}-${++imageIndex}.${optimized ? 'webp' : extension}`, metadata = await sharp(output).metadata();
+    fs.writeFileSync(`public/images/information/${file}`, output);
+    const image = match[0].replace(/src="[^"]+"/, `src="/images/information/${file}"`).replace(/>$/, ` width="${metadata.width}" height="${metadata.height}" loading="${optimized ? 'eager' : 'lazy'}" decoding="async">`);
     body = body.replace(match[0], image);
   }
   body = siteLinks(body).replace('<strong>Patient care</strong>', '<strong>Patient care</strong><p><a href="/about">About ARSH</a></p>');
