@@ -3,6 +3,7 @@ import { orderDoctors } from "@/public/page-scripts/display-order.js";
 import type { Metadata } from "next";
 import { getCi4 } from "@/lib/server-page-data";
 import { patientStoryCard } from "@/lib/patient-story-card";
+import { doctorBookingUrl } from "@/lib/doctor-profile";
 
 export type SpecialityItem = {
   id: string | number;
@@ -296,6 +297,23 @@ export const specialityHighlightsCss = `
 .speciality-highlights .highlight-label{font-size:13px;line-height:1.5;font-weight:400;color:#c4d6e9}
 .speciality-highlights .it--icon .highlight-label{font-size:.86rem;font-weight:600}
 .speciality-highlights .it img{width:42px;height:42px;object-fit:contain;flex:none}
+.source-page-orthopedic-doctor-in-gaya-bihar .speciality-doctor-card{display:flex;flex-direction:column;border-radius:22px}
+.source-page-orthopedic-doctor-in-gaya-bihar .speciality-doctor-card .doc-ph{position:relative;flex:none;height:230px;aspect-ratio:auto;padding:0 12px;background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.25),transparent 65%),#305293;border-bottom:4px solid #dd9b39}
+.source-page-orthopedic-doctor-in-gaya-bihar .speciality-doctor-card .doc-ph img{display:block;object-fit:contain!important;object-position:center bottom;transform:none!important}
+.source-page-orthopedic-doctor-in-gaya-bihar .speciality-doctor-body{display:flex;flex:1;flex-direction:column;min-width:0;padding:18px}
+.source-page-orthopedic-doctor-in-gaya-bihar .speciality-doctor-body h3{font-size:16.5px;line-height:1.4;color:#073d78;margin:0 0 5px;overflow-wrap:anywhere}
+.source-page-orthopedic-doctor-in-gaya-bihar .speciality-doctor-body .doctor-role{color:#305293;font-size:13px;line-height:1.5;font-weight:600;margin:0 0 9px}
+.source-page-orthopedic-doctor-in-gaya-bihar .speciality-doctor-body .doctor-qualification{color:#5b7086;font-size:13px;line-height:1.6;margin:0 0 12px;overflow-wrap:anywhere}
+.source-page-orthopedic-doctor-in-gaya-bihar .speciality-doctor-body .doctor-experience{color:#5b7086;font-size:12px;line-height:1.5;margin:0 0 12px}
+.source-page-orthopedic-doctor-in-gaya-bihar .speciality-doctor-actions{display:flex;align-items:stretch;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:14px}
+.source-page-orthopedic-doctor-in-gaya-bihar .speciality-doctor-actions a{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:38px;padding:9px 10px;border-radius:999px;font-size:12px;line-height:1.4;font-weight:700;text-decoration:none;text-align:center;white-space:normal;overflow-wrap:anywhere}
+.source-page-orthopedic-doctor-in-gaya-bihar .speciality-doctor-actions .doctor-book{background:#eaf2fb;color:#073d78}
+.source-page-orthopedic-doctor-in-gaya-bihar .speciality-doctor-actions .doctor-profile-link{background:#fff3f4;color:#d7192e}
+.source-page-orthopedic-doctor-in-gaya-bihar .speciality-doctor-actions .doctor-book:hover{background:#073d78;color:#fff}
+.source-page-orthopedic-doctor-in-gaya-bihar .speciality-doctor-actions .doctor-profile-link:hover{background:#d7192e;color:#fff}
+.source-page-orthopedic-doctor-in-gaya-bihar .speciality-doctor-actions a:focus-visible{outline:3px solid #073d78;outline-offset:3px}
+@media(max-width:575.98px){.source-page-orthopedic-doctor-in-gaya-bihar .doc-row>.col{flex:0 0 88%;width:88%;max-width:360px}.source-page-orthopedic-doctor-in-gaya-bihar .speciality-doctor-card .doc-ph{height:240px}}
+@media(max-width:359.98px){.source-page-orthopedic-doctor-in-gaya-bihar .speciality-doctor-actions{display:grid;grid-template-columns:1fr}}
 @media(max-width:991.98px){.speciality-highlights .col:nth-child(2n){border-right:0}.speciality-highlights .col:nth-child(n+3){border-top:1px solid rgba(255,255,255,.14)}}
 @media(max-width:575.98px){.speciality-highlights .it{padding:20px 14px;min-height:108px}.speciality-highlights .highlight-number{font-size:28px}}
 `;
@@ -309,9 +327,13 @@ function renderFaqs(faqs: any[], item: SpecialityItem) {
 function renderDoctors(doctors: SpecialityDoctor[], item: SpecialityItem) {
   if (!doctors.length) return "";
   const title = titleOf(item);
-  const doctorCards = doctors.map(doctor => `<div class="col"><article class="card-p doctor-card"><div class="doc-ph"><img class="doctor-photo" src="${esc(doctor.photo_url || "/images/doctor-placeholder.svg")}" alt="${esc(doctor.name)}" loading="lazy"></div><div class="p-3 p-md-4"><h3>${esc(doctor.name)}</h3>${doctorLabel(doctor) ? `<p class="doctor-role fw-semibold">${esc(doctorLabel(doctor))}</p>` : ""}${doctor.qualification?.trim() || doctor.experience ? `<p>${[esc(doctor.qualification?.trim()), doctor.experience ? `${esc(doctor.experience)} years' experience` : ""].filter(Boolean).join(" · ")}</p>` : ""}<a class="link-sm doctor-profile-link" href="/doctors/${encodeURIComponent(doctor.slug)}">View profile <i class="bi bi-arrow-right"></i></a></div></article></div>`).join("");
+  const doctorCards = doctors.map(doctor => {
+    const label = doctorLabel(doctor), qualification = doctor.qualification?.trim(), experience = Number(doctor.experience);
+    const bookingUrl = doctorBookingUrl({ ...doctor, speciality_id: doctor.speciality_id ?? item.id });
+    return `<div class="col"><article class="card-p doctor-card speciality-doctor-card"><div class="doc-ph"><img class="doctor-photo" src="${esc(doctor.photo_url || "/images/doctor-placeholder.svg")}" alt="${esc(doctor.name)}" loading="lazy"></div><div class="speciality-doctor-body"><h3>${esc(doctor.name)}</h3>${label ? `<p class="doctor-role">${esc(label)}</p>` : ""}${qualification ? `<p class="doctor-qualification">${esc(qualification)}</p>` : ""}${Number.isFinite(experience) && experience > 0 ? `<p class="doctor-experience"><i class="bi bi-award me-1" aria-hidden="true"></i>${esc(experience)} years of experience</p>` : ""}<div class="speciality-doctor-actions"><a class="doctor-book" href="${esc(bookingUrl)}">Book Appointment</a><a class="doctor-profile-link" href="/doctors/${encodeURIComponent(doctor.slug)}">View Profile <i class="bi bi-arrow-right" aria-hidden="true"></i></a></div></div></article></div>`;
+  }).join("");
   const body = doctorCards;
-  return `<section class="section" id="doctors"><div class="wrap"><div class="d-flex justify-content-between align-items-end mb-4 gap-3"><div><div class="kicker">Meet the team</div><h2 class="title">Meet Our ${esc(title)} Doctors in Gaya</h2></div><a class="fw-semibold small d-none d-sm-inline text-nowrap" href="/doctors?speciality_id=${encodeURIComponent(String(item.id))}">All doctors <i class="bi bi-arrow-right"></i></a></div><div class="cx"><button class="cx-btn prev" aria-label="Previous"><i class="bi bi-chevron-left"></i></button><div class="row row-cols-2 row-cols-lg-4 snap doc-row">${body}</div><button class="cx-btn next" aria-label="Next"><i class="bi bi-chevron-right"></i></button></div></div></section>`;
+  return `<section class="section" id="doctors"><div class="wrap"><div class="d-flex justify-content-between align-items-end mb-4 gap-3"><div><div class="kicker">Meet the team</div><h2 class="title">Meet Our ${esc(title)} Doctors in Gaya</h2></div><a class="fw-semibold small d-none d-sm-inline text-nowrap" href="/doctors?speciality_id=${encodeURIComponent(String(item.id))}">All doctors <i class="bi bi-arrow-right"></i></a></div><div class="cx"><button class="cx-btn prev" aria-label="Previous"><i class="bi bi-chevron-left"></i></button><div class="row row-cols-2 row-cols-lg-3 snap doc-row">${body}</div><button class="cx-btn next" aria-label="Next"><i class="bi bi-chevron-right"></i></button></div></div></section>`;
 }
 
 function renderPatientStories(stories: PatientStory[], item: SpecialityItem) {
