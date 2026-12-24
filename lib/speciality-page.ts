@@ -296,7 +296,7 @@ export const specialityHighlightsCss = `
 .speciality-highlights .highlight-number{font-size:32px;line-height:1.1;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
 .speciality-highlights .highlight-label{font-size:13px;line-height:1.5;font-weight:400;color:#c4d6e9}
 .speciality-highlights .it--icon .highlight-label{font-size:.86rem;font-weight:600}
-.speciality-highlights .it img{width:42px;height:42px;object-fit:contain;flex:none}
+.speciality-highlights .it img{width:42px;height:42px;object-fit:contain;flex:none;filter:none}
 .source-page-orthopedic-doctor-in-gaya-bihar .speciality-doctor-card{display:flex;flex-direction:column;border-radius:22px}
 .source-page-orthopedic-doctor-in-gaya-bihar .speciality-doctor-card .doc-ph{position:relative;flex:none;height:230px;aspect-ratio:auto;padding:0 12px;background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.25),transparent 65%),#305293;border-bottom:4px solid #dd9b39}
 .source-page-orthopedic-doctor-in-gaya-bihar .speciality-doctor-card .doc-ph img{display:block;object-fit:contain!important;object-position:center bottom;transform:none!important}
