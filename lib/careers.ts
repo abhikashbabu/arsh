@@ -41,7 +41,7 @@ export function careersConfig(data: unknown): CareersConfig {
         id: typeof item.id === "string" || typeof item.id === "number" ? item.id : undefined,
         position: plainText(item.position), title: plainText(item.title, item.position),
         experience: plainText(item.experience), salary: plainText(item.salary),
-        location: plainText(item.location), description: plainText(item.description),
+        location: plainText(item.location), description: plainText(item.job_description, plainText(item.description)),
       })) : templateOpenings,
     fields: defaultFields.map(fallback => {
       const field = fields.find((item: any) => item?.name === fallback.name);

@@ -34,7 +34,7 @@ export default async function CareersPage() {
           <h3>{opening.title}</h3>
           <ul className={styles.meta}>
             {opening.experience && <li><JobIcon name="experience" /><span>Experience – {opening.experience}</span></li>}
-            {opening.salary && <li><JobIcon name="salary" /><span>₹ {opening.salary}</span></li>}
+            {opening.salary && <li><JobIcon name="salary" /><span>{opening.salary.startsWith("₹") ? opening.salary : `₹ ${opening.salary}`}</span></li>}
             {opening.location && <li><JobIcon name="location" /><span>{opening.location}</span></li>}
           </ul>
           <div className={styles.jobFooter}>
