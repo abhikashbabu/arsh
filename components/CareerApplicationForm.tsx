@@ -9,8 +9,23 @@ export function CareerApplicationForm({ config }: { config: CareersConfig }) {
   const [status, setStatus] = useState<{ kind: "success" | "error"; message: string } | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const inFlight = useRef(false), controller = useRef<AbortController | null>(null), statusRef = useRef<HTMLDivElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
   useEffect(() => () => controller.current?.abort(), []);
   useEffect(() => { if (status) statusRef.current?.focus(); }, [status]);
+  useEffect(() => {
+    const main = formRef.current?.closest("main");
+    const selectPosition = (event: Event) => {
+      if (!(event.target instanceof Element) || inFlight.current) return;
+      const link = event.target.closest<HTMLAnchorElement>("a[data-career-position]");
+      const select = formRef.current?.elements.namedItem("position");
+      if (link && select instanceof HTMLSelectElement && config.openings.some(item => item.position === link.dataset.careerPosition)) {
+        select.value = link.dataset.careerPosition || "";
+        setErrors(previous => ({ ...previous, position: undefined }));
+      }
+    };
+    main?.addEventListener("click", selectPosition);
+    return () => main?.removeEventListener("click", selectPosition);
+  }, [config.openings]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -39,20 +54,20 @@ export function CareerApplicationForm({ config }: { config: CareersConfig }) {
     }
   }
 
-  return <form action={CAREER_SUBMIT_URL} method="post" encType="multipart/form-data" onSubmit={submit} noValidate aria-busy={submitting}>
+  return <form ref={formRef} className={styles.form} action={CAREER_SUBMIT_URL} method="post" encType="multipart/form-data" onSubmit={submit} noValidate aria-busy={submitting} aria-labelledby="career-application-title">
     <fieldset disabled={submitting} className={styles.fieldset}>
       <div className={styles.fields}>
-        {config.fields.map(field => <div className={field.name === "email" || field.name === "resume" ? styles.fullField : styles.field} key={field.name}>
+        {config.fields.map(field => <div className={field.name === "message" ? styles.fullField : styles.field} key={field.name}>
           <label htmlFor={`career-${field.name}`}>{field.label}{field.required && <span className={styles.required} aria-hidden="true"> *</span>}</label>
-          {field.name === "resume" ? <>
-            <div className={styles.upload}><span className="bi bi-file-earmark-arrow-up" aria-hidden="true" /><input id="career-resume" name="resume" type="file" required={field.required} accept={config.resume.extensions.map(extension => `.${extension}`).join(",")} aria-invalid={Boolean(errors.resume)} aria-describedby={`career-resume-help${errors.resume ? " career-resume-error" : ""}`} /></div>
+          {field.name === "position" ? <select id="career-position" name="position" defaultValue="" required={field.required} aria-invalid={Boolean(errors.position)} aria-describedby={errors.position ? "career-position-error" : undefined}><option value="">Select a position</option>{config.openings.length ? config.openings.map(opening => <option key={opening.id ?? opening.position} value={opening.position}>{opening.position}</option>) : <option>General application</option>}</select> : field.name === "message" ? <textarea id="career-message" name="message" rows={4} required={field.required} maxLength={field.max_length} aria-invalid={Boolean(errors.message)} aria-describedby={errors.message ? "career-message-error" : undefined} /> : field.name === "resume" ? <>
+            <input id="career-resume" name="resume" type="file" required={field.required} accept={config.resume.extensions.map(extension => `.${extension}`).join(",")} aria-invalid={Boolean(errors.resume)} aria-describedby={`career-resume-help${errors.resume ? " career-resume-error" : ""}`} />
             <p id="career-resume-help" className={styles.help}>{config.resume.extensions.map(extension => extension.toUpperCase()).join(", ")} · Maximum {config.resume.max_bytes / (1024 * 1024)} MB</p>
-          </> : <input id={`career-${field.name}`} name={field.name} type={field.name === "mobile" ? "tel" : field.name === "email" ? "email" : "text"} inputMode={field.name === "mobile" ? "tel" : undefined} autoComplete={field.name === "name" ? "name" : field.name === "mobile" ? "tel" : "email"} maxLength={field.max_length} required={field.required} placeholder={field.name === "name" ? "Your full name" : field.name === "mobile" ? "Your mobile number" : "you@example.com"} aria-invalid={Boolean(errors[field.name])} aria-describedby={errors[field.name] ? `career-${field.name}-error` : undefined} />}
+          </> : <input id={`career-${field.name}`} name={field.name} type={field.name === "mobile" ? "tel" : field.name === "email" ? "email" : field.name === "experience" ? "number" : "text"} min={field.name === "experience" ? 0 : undefined} max={field.name === "experience" ? 50 : undefined} step={field.name === "experience" ? "any" : undefined} inputMode={field.name === "mobile" ? "tel" : field.name === "experience" ? "decimal" : undefined} autoComplete={field.name === "name" ? "name" : field.name === "mobile" ? "tel" : field.name === "email" ? "email" : undefined} maxLength={field.max_length} required={field.required} aria-invalid={Boolean(errors[field.name])} aria-describedby={errors[field.name] ? `career-${field.name}-error` : undefined} />}
           {errors[field.name] && <p id={`career-${field.name}-error`} className={styles.fieldError}>{errors[field.name]}</p>}
         </div>)}
       </div>
       <p className={styles.privacy}>Your details and resume will be shared with ARSH Hospital’s recruitment team.</p>
-      <button className={styles.submit} type="submit">{submitting ? <><span className={styles.spinner} aria-hidden="true" />Submitting application…</> : <>Submit application <span className="bi bi-arrow-up-right" aria-hidden="true" /></>}</button>
+      <button className={styles.submit} type="submit">{submitting ? <><span className={styles.spinner} aria-hidden="true" />Sending application…</> : "Send application"}</button>
     </fieldset>
     {status && <div ref={statusRef} tabIndex={-1} role={status.kind === "error" ? "alert" : "status"} className={`${styles.status} ${status.kind === "success" ? styles.success : styles.error}`}><span className={`bi bi-${status.kind === "success" ? "check-circle" : "exclamation-circle"}`} aria-hidden="true" />{status.message}</div>}
   </form>;
