@@ -6,12 +6,12 @@ export function renderSiteFooter(specialities: Ci4Speciality[], facilities: Home
   const template = home.body.match(/<footer\b[\s\S]*?<\/footer>/i)?.[0] || "";
   const wave = home.body.match(/<div class="wave"[^>]*>[\s\S]*?<\/div>/i)?.[0] || "";
   const departments = `<div><strong>Departments</strong>${specialities.slice(0, 8).map(item => `<p><a href="/specialities/${encodeURIComponent(item.slug)}">${esc(item.title || item.name || item.slug)}</a></p>`).join("")}<p><a href="/specialities">All specialities →</a></p></div>`;
-  const services = `<div><strong>Facilities &amp; services</strong>${facilities.filter(item => item.is_active !== false).map(item => `<p><a href="/facilities/${encodeURIComponent(item.slug)}">${esc(item.title)}</a></p>`).join("")}<p><a href="/facilities">All facilities →</a></p><p><a href="/doctors">Our doctors</a></p><p><a href="/blog">Health articles</a></p><p><a href="/contact">Contact our team</a></p></div>`;
+  const services = `<div><strong>Facilities &amp; services</strong>${facilities.filter(item => item.is_active !== false).map(item => `<p><a href="/facilities/${encodeURIComponent(item.slug)}">${esc(item.title)}</a></p>`).join("")}<p><a href="/facilities">All facilities →</a></p><p><a href="/doctors">Our doctors</a></p><p><a href="/contact">Contact our team</a></p></div>`;
   return wave + template.replace("<!--ARSH:FOOTER_DEPARTMENTS-->", departments)
     .replace("<!--ARSH:FOOTER_FACILITIES-->", services)
     .replace('href="#stories"', 'href="/patient-stories"')
     .replace('href="#doctors"', 'href="/doctors"')
-    .replace('<p><a href="/international-patients">International Patients</a></p>', '<p><a href="/international-patients">International Patients</a></p><p><a href="/careers">Careers</a></p>')
+    .replace('<p><a href="/international-patients">International Patients</a></p>', '<p><a href="/international-patients">International Patients</a></p><p><a href="/careers">Careers</a></p><p><a href="/blog">Blog</a></p>')
     .replace('href="arsh-news-media.html"', 'href="/news-media"');
 }
 
