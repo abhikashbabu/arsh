@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#073D78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Fracture Care">
+  <title>Fracture Care</title>
+  <!-- Forearm and hand -->
+  <path d="M4 30H12M4 50H12M46 30C50 30 52 26 55 28C57 30 55 32 54 34H60C63 34 63 39 60 39C63 40 62 45 59 45C60 48 58 50 55 50H46"/>
+  <!-- Plaster cast -->
+  <rect x="12" y="27" width="34" height="26" rx="5"/>
+  <path d="M19 27L25 53M29 27L35 53M39 27L43 45"/>
+  <!-- Care badge -->
+  <circle cx="21" cy="12" r="9"/>
+  <path d="M21 7V17M16 12H26"/>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#073D78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Inpatient Care">
+  <title>Inpatient Care</title>
+  <!-- Hospital bed -->
+  <path d="M5 24V56M5 48H59M59 36V56"/>
+  <!-- Patient and blanket -->
+  <circle cx="15" cy="36" r="6"/>
+  <path d="M24 48V36H51C56 36 59 39 59 43V48"/>
+  <!-- IV drip -->
+  <path d="M48 4H58V16C58 19 56 20 53 20S48 19 48 16ZM53 20V28C53 33 46 32 44 36M50 11H56"/>
+  <!-- Medical cross -->
+  <path d="M24 8H30V14H36V20H30V26H24V20H18V14H24Z"/>
+</svg>

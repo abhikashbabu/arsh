@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#073D78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Hip Replacement">
+  <title>Hip Replacement</title>
+  <!-- Pelvis -->
+  <path d="M4 6C18 1 36 6 41 15C40 18 38 19 36 19M4 6C4 18 9 28 18 31C18 34 17 36 15 37"/>
+  <!-- Socket cup -->
+  <path d="M16 29C15 18 27 11 36 19Z"/>
+  <!-- Ball head -->
+  <circle cx="28" cy="27" r="7"/>
+  <!-- Implant neck and stem -->
+  <path d="M33 32L40 37L46 36C49 41 46 46 45 50L43 61H39L37 45L29 36"/>
+  <!-- Thigh bone -->
+  <path d="M46 36C45 30 54 29 56 35C58 40 52 45 51 50L50 62M29 36C30 44 33 48 33 62"/>
+</svg>

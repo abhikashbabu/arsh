@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#073D78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Neurosurgery Operation Theatres">
+  <title>Neurosurgery Operation Theatres</title>
+  <!-- Overhead surgical light -->
+  <path d="M32 2V6M16 16C18 3 46 3 48 16ZM22 21L19 25M32 21V25M42 21L45 25"/>
+  <circle cx="26" cy="12" r="1.5"/>
+  <circle cx="38" cy="12" r="1.5"/>
+  <!-- Brain -->
+  <path d="M23 43C17 44 15 38 19 36C17 31 22 28 26 30C28 27 36 27 38 30C43 28 48 32 45 36C49 38 47 44 41 43C38 46 34 46 32 44C29 46 25 46 23 43Z"/>
+  <path d="M32 29V44"/>
+  <!-- Operating table -->
+  <rect x="5" y="49" width="54" height="6" rx="3"/>
+  <path d="M22 55L19 62M42 55L45 62"/>
+</svg>

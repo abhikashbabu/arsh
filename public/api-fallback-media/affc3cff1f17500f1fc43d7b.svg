@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#073D78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Urology OPD">
+  <title>Urology OPD</title>
+  <!-- Left kidney -->
+  <path d="M13 4C20 4 23 10 21 15C20 17 18 17 18 20C18 23 22 23 21 28C19 34 12 36 8 31C3 26 3 17 5 12C7 7 9 4 13 4Z"/>
+  <!-- Right kidney -->
+  <path d="M45 4C38 4 35 10 37 15C38 17 40 17 40 20C40 23 36 23 37 28C39 34 46 36 50 31C55 26 55 17 53 12C51 7 49 4 45 4Z"/>
+  <!-- Ureters and bladder -->
+  <path d="M18 20C24 24 23 33 23 40M40 20C34 24 35 33 35 40M23 40C15 39 15 54 25 55H33C43 54 43 39 35 40C31 41 27 41 23 40ZM29 55V62"/>
+  <!-- Doctor consultation -->
+  <circle cx="53" cy="43" r="5.5"/>
+  <path d="M43 62C43 48 63 48 63 62M53 53V58M50.5 55.5H55.5"/>
+</svg>

@@ -24,7 +24,7 @@ function specialityIcon(item: Ci4Speciality) {
 }
 
 function hero(sliders: Ci4Slider[]) {
-  if (!sliders.length) return template.fallbackHero.replace('id="about"', 'id="heroSlider"').replace('id="prev"', 'data-slide-prev').replace('id="next"', 'data-slide-next');
+  if (!sliders.length) return "";
   const cards = sliders.map((slide, index) => {
     const image = `<img class="home-slider-image" src="${esc(slide.image_url)}" alt="ARSH Hospital banner ${index + 1}" width="${HOME_SLIDER_WIDTH}" height="${HOME_SLIDER_HEIGHT}" loading="${index ? "lazy" : "eager"}" fetchpriority="${index ? "low" : "high"}" decoding="async">`;
     const link = slide.click_url && /^(?:https?:\/\/|\/(?!\/))/i.test(slide.click_url) ? `<a href="${esc(slide.click_url)}" aria-label="Explore ARSH Hospital banner ${index + 1}">${image}</a>` : image;
@@ -85,7 +85,7 @@ export function renderHomeV2(data: HomeData, now = Date.now()) {
   };
   let body = template.body.replace(/<!--ARSH:([A-Z_]+)-->/g, (_marker, name: string) => slots[name] || "").replace("Doctors in our team", "Featured doctors");
   body = body.replace(/<a class="cn( help)?"[^>]*>/g, (_opening, help: string | undefined) => `<a class="cn${help || ""}" href="${ARSH_AI_URL}" target="_blank" rel="noopener noreferrer">`);
-  if (sliders.length) body = body.replace("<main>", '<main><h1 class="visually-hidden">ARSH Super Speciality Hospital, Gaya</h1>');
+  body = body.replace("<main>", '<main><h1 class="visually-hidden">ARSH Super Speciality Hospital, Gaya</h1>');
   if (hasNewNewsMedia(data.newsMedia || {}, now)) {
     body = body.replace('<b>News &amp; Media</b>', `<b class="news-fresh-title">News &amp; Media ${newsNewBadge}</b>`)
       .replace('<button class="gtab" data-g="2">News &amp; Events</button>', `<button class="gtab" data-g="2">News &amp; Events ${newsNewBadge}</button>`);

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="#0d3b72" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Patient and Attendant Support">
+  <title>Patient and Attendant Support</title>
+  <circle cx="23" cy="21" r="7"/>
+  <path d="M9 52C9 42 15 37 23 37C31 37 37 42 37 52"/>
+  <circle cx="44" cy="25" r="6"/>
+  <path d="M43 38C50 38 55 42 55 52"/>
+</svg>

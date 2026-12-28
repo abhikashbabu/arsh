@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#073D78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Jaw Problems">
+  <title>Jaw Problems</title>
+  <path d="M10 8V26C10 34 16 36 20 44C24 53 31 58 41 58H52Q58 58 57 51L55 43C47 46 34 46 29 40C23 33 24 22 22 8"/><circle cx="16" cy="14" r="3"/><path d="M36 37V31M43 38V32M50 37V31M32 14L38 18M44 8V16M56 14L50 18"/>
+</svg>

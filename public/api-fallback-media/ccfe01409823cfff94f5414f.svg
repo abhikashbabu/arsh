@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#073D78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Slip Disc">
+  <title>Slip Disc</title>
+  <!-- Upper vertebra -->
+  <path d="M10 6H34C38 6 38 8 36 12C35 15 35 16 36 19C38 22 37 24 33 24H11C7 24 6 22 8 19C9 16 9 14 8 11C6 8 7 6 10 6ZM37 11L50 8L52 13L36 17"/>
+  <!-- Bulging disc -->
+  <path d="M11 28H33C41 25 49 28 48 32C49 36 41 39 33 36H11C7 36 7 28 11 28Z"/>
+  <!-- Lower vertebra -->
+  <path d="M11 40H33C37 40 38 42 36 45C35 48 35 49 36 52C38 56 38 58 34 58H10C7 58 6 56 8 53C9 50 9 48 8 45C6 42 7 40 11 40ZM37 47L50 45L52 50L36 52"/>
+  <!-- Pressed nerve and pain signals -->
+  <path d="M52 20C49 26 56 29 53 33S52 40 55 43M57 27L62 24M57 35L62 37"/>
+</svg>

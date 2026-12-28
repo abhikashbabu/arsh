@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#073D78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Hand and Wrist">
+  <title>Hand and Wrist</title>
+  <!-- Hand, fingers and forearm -->
+  <path d="M22 62V50L10 37C6 33 11 27 16 31L22 37V11C22 5 30 5 30 11V29V7C30 1 38 1 38 7V29V10C38 4 46 4 46 10V31V18C46 12 54 12 54 18V41C54 48 50 52 48 55V62"/>
+  <!-- Finger bones -->
+  <path d="M26 15V34M34 12V33M42 15V34M50 23V36"/>
+  <!-- Wrist joint -->
+  <circle cx="35" cy="48" r="7"/>
+  <circle cx="35" cy="48" r="2"/>
+</svg>

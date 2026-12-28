@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="24x7 Emergency Neuro Support">
+  <title>24x7 Emergency Neuro Support</title>
+  <!-- Round the clock ring -->
+  <path d="M54 19C49 10 41 5 32 5C17 5 5 17 5 32S17 59 32 59S59 47 59 32M55 8L54 19L43 18"/>
+  <!-- Brain -->
+  <path d="M22 37C16 38 15 31 19 29C17 24 22 20 26 21C28 17 36 17 38 21C43 20 47 25 45 29C49 32 47 39 42 37C39 41 35 40 32 37C29 41 24 40 22 37Z"/>
+  <path d="M32 19V37"/>
+  <!-- Emergency pulse -->
+  <path d="M15 48H26L29 43L34 53L37 48H49"/>
+</svg>

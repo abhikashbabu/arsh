@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#073D78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Advanced Neurosurgery">
+  <title>Advanced Neurosurgery</title>
+  <!-- Brain -->
+  <path d="M14 52C6 54 3 45 8 42C5 35 11 29 17 31C18 23 29 21 33 27C39 22 49 26 48 33C56 33 60 42 54 46C57 53 50 60 43 56C39 61 31 60 28 56C23 60 16 58 14 52Z"/>
+  <path d="M33 27C29 33 36 37 32 43C29 47 32 51 28 56M15 42C20 40 23 43 22 47M48 42C43 40 39 44 42 49"/>
+  <!-- Scalpel -->
+  <path d="M60 3L47 16M47 16L37 22C38 15 42 11 48 11Z"/>
+  <!-- Precision target -->
+  <circle cx="14" cy="14" r="8"/>
+  <path d="M14 2V8M14 20V26M2 14H8M20 14H26"/>
+</svg>

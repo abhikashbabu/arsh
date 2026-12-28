@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#073D78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Mobility Limitations">
+  <title>Mobility Limitations</title>
+  <!-- Person using a crutch -->
+  <circle cx="30" cy="9" r="5.5"/>
+  <path d="M29 19L27 37L36 47L37 60M27 37L22 48L20 60M30 22L38 29L46 30"/>
+  <!-- Arm resting on crutch -->
+  <path d="M29 21L20 27L15 33"/>
+  <!-- Crutch -->
+  <path d="M41 26H51M46 26V60M42 60H50"/>
+  <!-- Limitation mark -->
+  <circle cx="11" cy="50" r="8"/>
+  <path d="M5.5 44.5L16.5 55.5"/>
+</svg>

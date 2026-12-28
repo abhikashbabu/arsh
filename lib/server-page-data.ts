@@ -3,6 +3,7 @@ import { orderSpecialities } from "@/public/page-scripts/display-order.js";
 import { patientStoryCard } from "@/lib/patient-story-card";
 import type { PatientStory } from "@/lib/speciality-page";
 import { getHeaderMenuIcon, type HeaderIconFields } from "@/lib/header-menu-icon";
+import { readPublicApi } from "@/lib/public-api";
 
 export type Ci4Speciality = HeaderIconFields & {
   id: string | number;
@@ -45,31 +46,12 @@ export type Ci4Blog = {
   meta_description?: string;
 };
 
-const COPY: Record<string, { title: string; description: string; services: string[] }> = {
-  "3": { title: "Orthopaedics & Spine", description: "Care for bone, joint, muscle and spine conditions, from injuries to planned treatment.", services: ["Joint replacement", "Trauma and fracture care", "Spine and sports injury care"] },
-  "1": { title: "Cardiology", description: "Heart assessment, treatment and follow-up with support from the hospital's cardiac team.", services: ["ECG, Echo and TMT", "Angiography and angioplasty", "Heart emergency care"] },
-  "4": { title: "Neurology & Neurosurgery", description: "Diagnosis and treatment for conditions affecting the brain, spine and nerves.", services: ["Stroke and paralysis care", "Seizure and headache care", "Brain and spine surgery"] },
-  "15": { title: "Gastroenterology", description: "Care for digestive, liver and pancreatic conditions with endoscopy services.", services: ["Endoscopy and colonoscopy", "Liver and gallbladder care", "Digestive disorders"] },
-  "2": { title: "Gynaecology", description: "Women's health services, including pregnancy care and gynaecological treatment.", services: ["Pregnancy consultations", "Menstrual and hormonal care", "Gynaecological procedures"] },
-  "6": { title: "Paediatrics", description: "Medical care for newborns, children and adolescents, with family-focused support.", services: ["Newborn and child care", "Vaccination", "Growth and nutrition"] },
-  "8": { title: "General Medicine", description: "First point of care for common illnesses, long-term conditions and preventive check-ups.", services: ["Fever and infection care", "Diabetes and thyroid care", "Preventive health checks"] },
-  "16": { title: "Critical Care", description: "Round-the-clock hospital care for patients who need urgent treatment and close monitoring.", services: ["ICU and HDU support", "Emergency stabilisation", "Continuous patient monitoring"] },
-};
-
 export function escapeHtml(value: unknown) {
   return String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]!);
 }
 
 export async function getCi4(path: string) {
-  const base = (process.env.CI4_API_BASE_URL || "https://arsh.appsredx.com/api/v1").replace(/\/+$/, "");
-  const response = await fetch(`${base}/${path.replace(/^\/+/, "")}`, {
-    next: { revalidate: 60 },
-    signal: AbortSignal.timeout(8000),
-    headers: { Accept: "application/json" },
-  });
-  if (!response.ok) throw new Error(`CI4 API returned ${response.status}`);
-  const payload = await response.json();
-  if (payload?.ok === false) throw new Error("CI4 API returned an error");
+  const payload = await readPublicApi(path);
   return path.replace(/^\/+/, "").split("?")[0] === "specialities" && Array.isArray(payload.data) ? orderSpecialities(payload.data) : payload.data;
 }
 
@@ -146,11 +128,10 @@ function replaceDivByClass(html: string, className: string, replacement: string)
 
 function specialityCard(speciality: Ci4Speciality) {
   const id = String(speciality.id);
-  const copy = COPY[id] || { title: speciality.name, description: speciality.description || "", services: [] };
   const title = speciality.title || speciality.name || speciality.slug;
-  const description = speciality.description || copy.description;
+  const description = speciality.description || "";
   const serviceTitles = speciality.content?.services?.items?.map(item => item.title?.trim()).filter((title): title is string => Boolean(title));
-  const services = (serviceTitles?.length ? serviceTitles.slice(0, 3) : copy.services).map((service) => `<li><i class="bi bi-check-circle-fill"></i>${escapeHtml(service)}</li>`).join("");
+  const services = (serviceTitles || []).slice(0, 3).map((service) => `<li><i class="bi bi-check-circle-fill"></i>${escapeHtml(service)}</li>`).join("");
   const floor = speciality.floor ? `<li><i class="bi bi-geo-alt-fill"></i>${escapeHtml(speciality.floor)} floor</li>` : "";
   const slug = encodeURIComponent(speciality.slug);
   const icon = getHeaderMenuIcon(speciality);
@@ -271,15 +252,7 @@ export function renderHomeSlider(body: string, sliders: Ci4Slider[]) {
     slideOpening.lastIndex = block.end;
   }
   if (!slides.length) return body;
-  if (!active.length) {
-    active = slides.map((slide, index) => ({
-      id: `fallback-${index}`,
-      image_url: slide.match(/<img\b[^>]*\bsrc="([^"]+)"/i)?.[1] || "",
-      sort_order: index,
-      is_active: true,
-    })).filter(slider => slider.image_url);
-  }
-  if (!active.length) return body;
+  if (!active.length) return body.replace(/<section\b(?=[^>]*\bid="heroSlider")[^>]*>[\s\S]*?<\/section>/i, "");
 
   const rendered = active.map((slider, index) => `<div class="slide${index === 0 ? " active" : ""}" aria-hidden="${index !== 0}"><img class="home-slider-image" src="${escapeHtml(slider.image_url)}" width="${HOME_SLIDER_WIDTH}" height="${HOME_SLIDER_HEIGHT}" alt="ARSH Hospital banner ${index + 1}"${index === 0 ? ' loading="eager" fetchpriority="high"' : ' loading="lazy" fetchpriority="low"'} decoding="async"></div>`).join("\n");
 

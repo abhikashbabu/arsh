@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="#0d3b72" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Plastic and Cosmetic Surgery">
+  <title>Plastic and Cosmetic Surgery</title>
+  <path d="M14 30C12 14 21 5 32 5C43 5 52 14 50 30"/>
+  <path d="M16 25C23 15 32 11 40 9"/>
+  <path d="M17 27C21 19 27 15 32 14C38 16 44 21 47 27"/>
+  <path d="M17 27C17 42 24 53 32 54C40 53 47 42 47 27"/>
+  <path d="M17 29C13.5 29 13.5 36 17.5 37"/>
+  <path d="M47 29C50.5 29 50.5 36 46.5 37"/>
+  <path d="M21 29.5Q25.5 27 30 28.5"/>
+  <path d="M34 28.5Q38.5 27 43 29.5"/>
+  <path d="M21.5 33.5Q25.5 36.5 29.5 33.5"/>
+  <path d="M34.5 33.5Q38.5 36.5 42.5 33.5"/>
+  <path d="M29.5 40.5Q32 42.5 34.5 40.5"/>
+  <path d="M26.5 46Q29.5 44.5 32 45.5Q34.5 44.5 37.5 46"/>
+  <path d="M27.5 46.5Q32 51 36.5 46.5"/>
+  <path d="M26 52.5V58Q19 59.5 11 61"/>
+  <path d="M38 52.5V58Q45 59.5 53 61"/>
+  <g stroke-width="1.3" stroke-dasharray="0.1 3">
+    <path d="M20 25C22 20.5 27 18.5 32 18.5C37 18.5 42 20.5 44 25"/>
+    <path d="M32 19V33C33 38 37 41 44 40.5"/>
+    <path d="M32 56V62"/>
+  </g>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#073D78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Back and Neck Pain">
+  <title>Back and Neck Pain</title>
+  <!-- Upper body from behind -->
+  <circle cx="32" cy="12" r="9"/>
+  <path d="M27 20V25C27 28 12 28 9 34C6 40 5 50 5 58M37 20V25C37 28 52 28 55 34C58 40 59 50 59 58M16 44C18 50 18 54 17 60M48 44C46 50 46 54 47 60"/>
+  <!-- Spine -->
+  <path d="M29 26H35M29 33H35M29 40H35M29 47H35M29 54H35"/>
+  <!-- Neck pain signals -->
+  <path d="M21 21L16 18M43 21L48 18M20 26H15M44 26H49"/>
+  <!-- Lower back pain signals -->
+  <path d="M25 46L22 43M39 46L42 43M24 50H21M40 50H43"/>
+</svg>

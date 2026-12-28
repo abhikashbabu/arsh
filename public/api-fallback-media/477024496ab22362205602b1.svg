@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="#0d3b72" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Pharmacy Support">
+  <title>Pharmacy Support</title>
+  <rect x="20" y="8" width="24" height="8" rx="2"/>
+  <path d="M22 16V51C22 53.8 24.2 56 27 56H37C39.8 56 42 53.8 42 51V16"/>
+  <path d="M32 28V42"/>
+  <path d="M25 35H39"/>
+  <path d="M22 22H42"/>
+</svg>

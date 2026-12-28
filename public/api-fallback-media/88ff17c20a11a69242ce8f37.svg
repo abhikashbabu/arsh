@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="#0d3b72" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Cataract Care">
+  <title>Cataract Care</title>
+  <path d="M5 38C12 28 21 24 32 24C43 24 52 28 59 38C52 48 43 52 32 52C21 52 12 48 5 38Z"/>
+  <circle cx="32" cy="38" r="10"/>
+  <circle cx="32" cy="38" r="5" stroke-dasharray="2 2.2"/>
+  <path d="M14 6V16"/>
+  <path d="M9 11H19"/>
+</svg>

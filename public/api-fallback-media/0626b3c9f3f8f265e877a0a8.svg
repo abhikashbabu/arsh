@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#073D78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Joint Pain and Arthritis">
+  <title>Joint Pain and Arthritis</title>
+  <!-- Hand with fingers -->
+  <path d="M20 61V51L8 39C4 35 9 29 14 33L20 39V13C20 7 28 7 28 13V30V8C28 2 36 2 36 8V30V11C36 5 44 5 44 11V32V19C44 13 52 13 52 19V43C52 50 48 53 47 61"/>
+  <!-- Inflamed joint points -->
+  <circle cx="24" cy="22" r="1.5"/>
+  <circle cx="32" cy="19" r="1.5"/>
+  <circle cx="40" cy="22" r="1.5"/>
+  <circle cx="34" cy="45" r="5"/>
+  <!-- Pain signals -->
+  <path d="M55 8L60 4M56 14H62M9 17L14 21M7 25H13"/>
+</svg>

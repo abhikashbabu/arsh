@@ -5,6 +5,7 @@ import { SharedSiteHeader } from "@/components/SharedSiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { siteFooterCss } from "@/lib/site-footer";
 import { ApiIconTheme } from "@/components/ApiIconTheme";
+import { ApiMediaFallback } from "@/components/ApiMediaFallback";
 import { MobileBottomBar, mobileBottomBarCss } from "@/components/MobileBottomBar";
 import { siteNavigationCss } from "@/lib/site-navigation";
 import { backToTopCss, responsivePageSpacingCss } from "@/lib/site-layout";
@@ -56,6 +57,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body>
         <ApiIconTheme />
+        <ApiMediaFallback />
         <SharedSiteHeader />
         {children}
         <SiteFooter />

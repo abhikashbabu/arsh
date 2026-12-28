@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#073D78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Every Life Stage">
+  <title>Every Life Stage</title>
+  <circle cx="10" cy="34" r="5"/><path d="M10 41V50M5 61L10 50L15 61M4 46H16"/><circle cx="30" cy="20" r="6"/><path d="M30 28L22 47H38L30 28M27 47V61M33 47V61"/><circle cx="50" cy="24" r="5.5"/><path d="M49 32C45 37 44 42 44 46M49 32C55 35 54 43 52 47L53 61M48 47L43 61M48 39L60 42V61"/><path d="M8 18C14 3 38 0 52 10M52 3V11L44 12"/>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Integrated Neuro Care">
+  <title>Integrated Neuro Care</title>
+  <!-- Brain -->
+  <path d="M22 42C14 44 11 37 15 33C10 29 13 21 19 22C18 15 27 12 32 17C37 12 46 15 45 22C51 21 54 29 49 33C53 37 50 44 42 42C39 46 34 45 32 42C30 45 25 46 22 42Z"/>
+  <path d="M32 17V42M24 27C28 27 29 30 28 33M40 27C36 27 35 30 36 33"/>
+  <!-- Connected care network -->
+  <circle cx="32" cy="6" r="3.5"/>
+  <circle cx="7" cy="13" r="3.5"/>
+  <circle cx="57" cy="13" r="3.5"/>
+  <circle cx="7" cy="52" r="3.5"/>
+  <circle cx="57" cy="52" r="3.5"/>
+  <circle cx="32" cy="58" r="3.5"/>
+  <path d="M32 10V13M10 15L17 20M54 15L47 20M10 50L18 43M54 50L46 43M32 54V46"/>
+</svg>

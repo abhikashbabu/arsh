@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#073D78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Arthroscopy">
+  <title>Arthroscopy</title>
+  <!-- Upper bone of the knee joint -->
+  <path d="M10 4V17C4 19 3 24 6 28C9 32 16 30 20 27C24 30 31 32 34 28C36 24 34 19 30 17V4"/>
+  <!-- Lower bone of the knee joint -->
+  <path d="M10 60V46C4 44 3 40 7 38C13 35 27 35 33 38C37 40 36 44 30 46V60"/>
+  <!-- Arthroscope entering the joint -->
+  <path d="M30 33L47 24M44 20L51 32L60 27L53 15Z"/>
+  <!-- Cable -->
+  <path d="M56 21C62 17 62 9 56 4"/>
+  <!-- Camera light inside the joint -->
+  <path d="M25 33H27M22 31L20 30M22 35L20 36"/>
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="#0d3b72" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="General Medicine">
+  <title>General Medicine</title>
+  <path d="M18 8V24C18 32 24 38 32 38C40 38 46 32 46 24V8"/>
+  <path d="M14 8H22"/>
+  <path d="M42 8H50"/>
+  <path d="M32 38V45C32 48 36 50 42 50"/>
+  <circle cx="47" cy="50" r="5"/>
+  <circle cx="47" cy="50" r="1.5"/>
+</svg>

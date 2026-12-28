@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#073D78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Digital X-ray">
+  <title>Digital X-ray</title>
+  <!-- Digital screen and stand -->
+  <rect x="5" y="5" width="54" height="44" rx="5"/>
+  <path d="M32 49V59M20 59H44"/>
+  <!-- Spine and collar bones -->
+  <path d="M32 10V44M32 17C28 13 22 13 17 15M32 17C36 13 42 13 47 15"/>
+  <!-- Ribs -->
+  <path d="M32 23C22 20 15 24 14 30M32 23C42 20 49 24 50 30M32 31C24 29 18 32 16 39M32 31C40 29 46 32 48 39M32 39C27 38 23 39 21 43M32 39C37 38 41 39 43 43"/>
+</svg>

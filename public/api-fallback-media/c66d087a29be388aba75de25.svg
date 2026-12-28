@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#073D78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Paralysis">
+  <title>Paralysis</title>
+  <!-- Person seated in a wheelchair -->
+  <circle cx="25" cy="10" r="6"/>
+  <path d="M23 20L22 37H39L47 52L54 50M23 26L33 30H40"/>
+  <!-- Wheelchair back and wheel -->
+  <path d="M12 18L14 37"/>
+  <circle cx="24" cy="47" r="14"/>
+  <circle cx="24" cy="47" r="2"/>
+  <!-- Nerve signal interruption -->
+  <path d="M51 6L43 19H51L45 31M55 36L61 42M61 36L55 42"/>
+</svg>

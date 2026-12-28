@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="#0d3b72" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="ENT Diagnostic Support">
+  <title>ENT Diagnostic Support</title>
+  <path d="M8 20V10C8 9 9 8 10 8H20"/>
+  <path d="M44 8H54C55 8 56 9 56 10V20"/>
+  <path d="M8 44V54C8 55 9 56 10 56H20"/>
+  <path d="M56 44V54C56 55 55 56 54 56H44"/>
+  <path d="M25 27C25 20 28 16 33 16C38 16 41 20 41 27C41 33 36 35 36 40C36 45 34 48 31 48C28 48 25 46 25 43"/>
+  <path d="M31 27C31 24 37 24 37 28C37 31 32 32 32 36"/>
+</svg>

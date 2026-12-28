@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#073D78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Insurance Assistance">
+  <title>Insurance Assistance</title>
+  <!-- Protection shield -->
+  <path d="M32 4L52 11V24C52 35 43 42 32 46C21 42 12 35 12 24V11Z"/>
+  <!-- Medical cross -->
+  <path d="M28 14H36V20H42V28H36V34H28V28H22V20H28Z"/>
+  <!-- Helping hand -->
+  <path d="M4 48H12V61H4ZM12 51C18 47 23 48 28 52H36C40 52 40 58 36 58H25M38 56L52 49C57 47 61 52 56 55L41 62C37 63 33 61 28 61L12 58"/>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Advanced Neuro-Diagnostics">
+  <title>Advanced Neuro-Diagnostics</title>
+  <!-- Diagnostic monitor -->
+  <rect x="4" y="5" width="56" height="46" rx="5"/>
+  <path d="M32 51V60M20 60H44"/>
+  <!-- Brain scan -->
+  <path d="M15 30C9 31 8 24 12 22C10 17 15 13 19 14C21 10 28 11 29 15C34 15 36 21 32 24C35 29 30 33 26 31C23 34 17 34 15 30Z"/>
+  <path d="M21 15C19 19 24 21 22 25C21 28 23 30 22 32"/>
+  <!-- Analysis bars -->
+  <path d="M42 29V22M48 29V14M54 29V19"/>
+  <!-- EEG wave -->
+  <path d="M9 42H19L22 37L27 47L31 39L34 42H40L44 36L48 46L51 42H55"/>
+</svg>

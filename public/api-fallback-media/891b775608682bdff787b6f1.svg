@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="#0d3b72" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Patient and Attendant Support">
+  <title>Patient and Attendant Support</title>
+  <circle cx="24" cy="21" r="7"/>
+  <path d="M10 52C10 42 16 36 24 36C32 36 38 42 38 52"/>
+  <circle cx="45" cy="26" r="5.5"/>
+  <path d="M42 37C50 36.5 55 42 55 52"/>
+</svg>

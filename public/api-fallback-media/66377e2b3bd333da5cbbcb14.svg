@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#073D78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Everyday OPD">
+  <title>Everyday OPD</title>
+  <!-- Calendar -->
+  <path d="M30 56H10C7 56 5 54 5 51V14C5 11 7 9 10 9H49C52 9 54 11 54 14V31M5 21H54M17 4V14M42 4V14"/>
+  <!-- All seven days -->
+  <path d="M12 30H14M21 30H23M30 30H32M39 30H41M12 40H14M21 40H23M30 40H32"/>
+  <!-- Open every day check -->
+  <circle cx="46" cy="47" r="14"/>
+  <path d="M39 47L44 52L53 42"/>
+</svg>

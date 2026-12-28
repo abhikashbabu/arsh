@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="#0d3b72" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Eye Care">
+  <title>Eye Care</title>
+  <path d="M5 34C12 22 21 16 32 16C43 16 52 22 59 34C52 46 43 52 32 52C21 52 12 46 5 34Z"/>
+  <circle cx="32" cy="34" r="9"/>
+  <circle cx="32" cy="34" r="3.5"/>
+  <path d="M14 8V18"/>
+  <path d="M9 13H19"/>
+</svg>

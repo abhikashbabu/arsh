@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#073D78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Fever and Infections">
+  <title>Fever and Infections</title>
+  <path d="M10 38V11Q10 5 16 5T22 11V38C30 44 28 59 16 59S2 44 10 38ZM16 22V47"/><circle cx="46" cy="28" r="10"/><path d="M46 18V11M46 38V45M36 28H30M56 28H62M53 21L58 16M39 35L34 40M39 21L34 16M53 35L58 40"/>
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#073D78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Diagnostic Support">
+  <title>Diagnostic Support</title>
+  <!-- Test tube with sample -->
+  <path d="M6 6H22M9 6V46C9 49 11 52 14 52S19 49 19 46V6M9 30H19"/>
+  <!-- Monitor with ECG trace -->
+  <rect x="26" y="8" width="34" height="26" rx="4"/>
+  <path d="M30 22H36L39 15L45 28L48 22H56M43 34V40M36 40H50"/>
+  <!-- Magnifier -->
+  <circle cx="40" cy="50" r="8"/>
+  <path d="M46 56L54 62"/>
+</svg>

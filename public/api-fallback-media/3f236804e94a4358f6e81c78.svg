@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#073D78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Gynecological Problems">
+  <title>Gynecological Problems</title>
+  <path d="M22 18C28 14 36 14 42 18C42 28 38 34 36 38V52H28V38C26 34 22 28 22 18ZM22 20C16 10 8 12 9 20M42 20C48 10 56 12 55 20"/><ellipse cx="11" cy="28" rx="5" ry="7"/><ellipse cx="53" cy="28" rx="5" ry="7"/><path d="M28 52L26 61M36 52L38 61"/>
+</svg>

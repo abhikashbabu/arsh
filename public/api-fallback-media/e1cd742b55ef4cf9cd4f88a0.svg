@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="#0d3b72" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Specialist standby">
+  <title>Specialist standby</title>
+  <path d="M10 8H19"/>
+  <path d="M41 8H50"/>
+  <path d="M14.500 8V26"/>
+  <path d="M45.500 8V26"/>
+  <path d="M14.500 26C14.500 38 23 42 30 42C37 42 45.500 38 45.500 26"/>
+  <path d="M30 42V50C30 56 35 58 41 57"/>
+  <circle cx="47" cy="55" r="6"/>
+</svg>

@@ -14,14 +14,14 @@ export default async function FacilitiesPage() {
     const data = await getCi4("facilities");
     if (Array.isArray(data)) facilities = data as Facility[];
   } catch {
-    // Keep the existing facilities content available while the API is unreachable.
+    // Public API reads already use the last successful response or published snapshot.
   }
 
   return (
     <SourcePage
       data={{
         ...facilitiesPage,
-        body: facilities.length ? renderFacilitiesBody(facilitiesPage.body, facilities) : facilitiesPage.body,
+        body: renderFacilitiesBody(facilitiesPage.body, facilities),
         css: `${facilitiesPage.css}\n${facilitiesPageCss}`,
       }}
     />

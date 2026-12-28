@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#073D78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Bronchoscopy">
+  <title>Bronchoscopy</title>
+  <!-- Trachea and bronchi -->
+  <path d="M28 4V24L20 34M36 4V24L44 34"/>
+  <!-- Left lung -->
+  <path d="M22 17C13 17 5 31 4 45C3 55 5 60 11 58C17 56 26 55 26 49V35"/>
+  <!-- Right lung -->
+  <path d="M42 17C51 17 59 31 60 45C61 55 59 60 53 58C47 56 38 55 38 49V35"/>
+  <!-- Bronchoscope with camera tip -->
+  <path d="M32 2V24C32 31 37 34 42 39"/>
+  <circle cx="45" cy="43" r="3.5"/>
+  <path d="M20 34L19 43M20 34L12 40"/>
+</svg>

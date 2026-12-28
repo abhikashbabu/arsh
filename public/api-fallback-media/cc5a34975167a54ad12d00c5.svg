@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#073D78" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Maxillofacial Surgeon">
+  <title>Maxillofacial Surgeon</title>
+  <!-- Skull -->
+  <path d="M14 34C9 29 8 19 14 12C23 2 41 2 50 12C56 19 55 29 50 34L47 37V42H17V37L14 34Z"/>
+  <!-- Eye sockets -->
+  <circle cx="23" cy="24" r="5.5"/>
+  <circle cx="41" cy="24" r="5.5"/>
+  <!-- Nose -->
+  <path d="M32 29L29 35H35L32 29Z"/>
+  <!-- Upper teeth -->
+  <path d="M25 42V37M32 42V39M39 42V37"/>
+  <!-- Lower jaw (mandible) -->
+  <path d="M11 37L15 50C17 53 24 60 32 60C40 60 47 53 49 50L53 37"/>
+  <!-- Lower teeth -->
+  <path d="M17 49H47M25 49V53M32 49V54M39 49V53"/>
+</svg>

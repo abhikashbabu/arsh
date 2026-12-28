@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#073D78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Spinal Cord Injury">
+  <title>Spinal Cord Injury</title>
+  <!-- Vertebrae above the injury -->
+  <rect x="17" y="3" width="24" height="9" rx="4"/>
+  <rect x="19" y="16" width="24" height="9" rx="4"/>
+  <!-- Vertebrae below the injury -->
+  <rect x="19" y="39" width="24" height="9" rx="4"/>
+  <rect x="17" y="52" width="24" height="9" rx="4"/>
+  <!-- Damaged cord -->
+  <path d="M29 12V16M31 25L28 30M34 34L31 39M29 48V52"/>
+  <!-- Injury burst -->
+  <path d="M48 24L47 30L55 28L51 33L58 37L50 37L51 44L45 37L40 40L43 33L39 30H45Z"/>
+  <!-- Nerve branches -->
+  <path d="M17 8L8 12M19 21L9 25M19 43L9 47M17 57L8 61"/>
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="#0d3b72" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Pediatric Eye Care">
+  <title>Pediatric Eye Care</title>
+  <path d="M5 38C12 28 21 23 32 23C43 23 52 28 59 38C52 48 43 53 32 53C21 53 12 48 5 38Z"/>
+  <circle cx="32" cy="38" r="8"/>
+  <circle cx="32" cy="38" r="3"/>
+  <path d="M32 15C31 8 37 5 40 8C42 10 40 13 38 12"/>
+  <path d="M14 7V17"/>
+  <path d="M9 12H19"/>
+</svg>

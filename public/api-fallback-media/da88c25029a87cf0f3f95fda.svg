@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#073D78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Sports Injury Care">
+  <title>Sports Injury Care</title>
+  <!-- Leg and foot -->
+  <path d="M10 4C12 18 16 28 14 40C13 46 10 50 10 55C10 59 13 60 18 60H50C57 60 57 51 49 50C42 49 37 46 34 40C32 30 34 18 34 4"/>
+  <!-- Ankle bandage wraps -->
+  <path d="M14 36L34 34M14 43L35 41M12 49L38 47M16 36L36 49M34 34L13 49"/>
+  <!-- Care shield -->
+  <path d="M50 6L60 10V18C60 25 55 29 50 31C45 29 40 25 40 18V10Z"/>
+  <path d="M50 13V23M45 18H55"/>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#073D78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Knee Replacement">
+  <title>Knee Replacement</title>
+  <!-- Thigh bone -->
+  <path d="M22 3V17L16 23M42 3V17L48 23"/>
+  <!-- Femoral implant -->
+  <path d="M16 23H48C50 29 47 34 41 34C37 34 35 31 32 31S27 34 23 34C17 34 14 29 16 23Z"/>
+  <!-- Plastic spacer -->
+  <rect x="16" y="37" width="32" height="6" rx="3"/>
+  <!-- Tibial implant with stem -->
+  <path d="M15 46H49L45 50H36L34 58H30L28 50H19Z"/>
+  <!-- Shin bone -->
+  <path d="M19 50L23 55V62M45 50L41 55V62"/>
+</svg>

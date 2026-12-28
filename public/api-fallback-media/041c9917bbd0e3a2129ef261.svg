@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#073D78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Patient and Attendant Support">
+  <title>Patient and Attendant Support</title>
+  <!-- Attendant -->
+  <circle cx="17" cy="16" r="7"/>
+  <path d="M5 60V40C5 32 10 28 17 28S29 32 29 40L40 46M13 60V46"/>
+  <!-- Patient in wheelchair -->
+  <circle cx="42" cy="24" r="6"/>
+  <path d="M40 34L39 48H52L56 58H61M39 40H50"/>
+  <circle cx="39" cy="52" r="9"/>
+  <!-- Care heart -->
+  <path d="M49 15C45 13 43 10 43 8C43 4 48 3 49 7C50 3 55 4 55 8C55 10 53 13 49 15Z" transform="translate(6 -1)"/>
+</svg>

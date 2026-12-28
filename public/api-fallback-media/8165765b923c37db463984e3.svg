@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#073D78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Physician Consultation">
+  <title>Physician Consultation</title>
+  <circle cx="20" cy="20" r="9"/><path d="M5 58V46Q5 34 20 34T35 46V58M13 36V42Q13 48 20 48T27 42V36M38 6H56Q60 6 60 10V22Q60 26 56 26H50L42 33V26H38Q34 26 34 22V10Q34 6 38 6ZM47 11V21M42 16H52"/>
+</svg>

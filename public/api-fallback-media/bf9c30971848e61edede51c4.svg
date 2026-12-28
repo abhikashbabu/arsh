@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#073D78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Neuro-Rehabilitation Guidance">
+  <title>Neuro-Rehabilitation Guidance</title>
+  <!-- Brain -->
+  <path d="M10 25C4 27 2 20 6 18C3 13 8 8 12 9C13 4 22 3 24 8C29 6 34 12 30 16C35 19 32 26 26 25C23 28 19 28 17 26C15 28 12 28 10 25Z"/>
+  <path d="M18 8V26"/>
+  <!-- Person walking with a guide rail -->
+  <circle cx="46" cy="24" r="5"/>
+  <path d="M45 33L42 45L50 51L51 62M42 45L36 54L33 62M45 35L52 41H61M57 41V62"/>
+  <!-- Guidance path -->
+  <path d="M10 33C9 44 15 50 28 49M24 44L29 49L23 53"/>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#073D78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Orthopaedic Surgery">
+  <title>Orthopaedic Surgery</title>
+  <!-- Upper bone of the knee joint -->
+  <path d="M24 4V19C18 21 16 25 18 29C21 33 28 32 32 29C36 32 43 33 46 29C48 25 46 21 40 19V4"/>
+  <!-- Lower bone of the knee joint -->
+  <path d="M24 60V45C18 43 16 39 19 37C24 35 40 35 45 37C48 39 46 43 40 45V60"/>
+  <!-- Fixation plate and screws -->
+  <rect x="28" y="44" width="8" height="15" rx="4"/>
+  <path d="M32 48V48.1M32 55V55.1"/>
+  <!-- Medical cross -->
+  <path d="M53 6V18M47 12H59"/>
+</svg>

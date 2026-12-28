@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="#0d3b72" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Rapid response">
+  <title>Rapid response</title>
+  <circle cx="32" cy="36" r="20"/>
+  <rect x="27" y="4" width="10" height="5" rx="1.5"/>
+  <path d="M32 9V16"/>
+  <path d="M47 20L51 16"/>
+  <path d="M32 36V25"/>
+  <path d="M32 36L40 41"/>
+</svg>

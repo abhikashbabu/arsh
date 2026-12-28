@@ -9,8 +9,8 @@ export const metadata: Metadata = { title: blogPage.title, description: "Health 
 export const revalidate = 60;
 
 export default async function BlogPage() {
-  let body = blogPage.body;
-  let initialApiData: unknown;
+  let body = renderBlogListBody(blogPage.body, []);
+  let initialApiData: unknown = { blogs: [] };
   try {
     const posts = await getCi4("blogs?per_page=100");
     if (Array.isArray(posts)) {
@@ -18,7 +18,7 @@ export default async function BlogPage() {
       initialApiData = { blogs: posts };
     }
   } catch {
-    // Keep the page shell available while the blog API is temporarily unreachable.
+    // The shell stays available without restoring demo articles.
   }
   return <SourcePage data={{ ...blogPage, body, css: `${blogPage.css}\n${blogStyles}`, initialApiData }} />;
 }

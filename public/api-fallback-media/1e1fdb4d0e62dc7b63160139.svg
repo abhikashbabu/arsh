@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#073D78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Pharmacy Support">
+  <title>Pharmacy Support</title>
+  <!-- Medicine bottle cap -->
+  <rect x="9" y="4" width="28" height="10" rx="3"/>
+  <!-- Medicine bottle -->
+  <path d="M12 14V18C8 20 6 23 6 27V54C6 58 8 60 12 60H32M34 14V18C38 20 40 23 40 27V32"/>
+  <!-- Medical cross on label -->
+  <path d="M19 30H27V36H33V44H27V50H19V44H13V36H19Z"/>
+  <!-- Capsule -->
+  <rect x="35" y="41" width="27" height="14" rx="7" transform="rotate(-35 48.5 48)"/>
+  <path d="M44.5 42.3L52.5 53.7"/>
+</svg>

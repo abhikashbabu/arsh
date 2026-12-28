@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#073D78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Rapid Evaluation">
+  <title>Rapid Evaluation</title>
+  <!-- Stopwatch -->
+  <circle cx="37" cy="36" r="23"/>
+  <path d="M31 4H43M37 4V13M53 20L58 15"/>
+  <!-- Pulse trace and check mark -->
+  <path d="M21 33H28L32 24L38 42L42 33H53M30 48L35 52L45 45"/>
+  <!-- Speed lines -->
+  <path d="M3 25H11M2 36H9M3 47H11"/>
+</svg>

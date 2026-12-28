@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#073D78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="CT Scan">
+  <title>CT Scan</title>
+  <!-- Ring shaped gantry -->
+  <circle cx="32" cy="27" r="23"/>
+  <circle cx="32" cy="27" r="14"/>
+  <!-- Base -->
+  <path d="M18 46L14 59H50L46 46"/>
+  <!-- Patient lying on the table -->
+  <circle cx="24" cy="30" r="4"/>
+  <path d="M30 31C35 26 42 27 46 31M4 37H60"/>
+  <!-- Scan indicator -->
+  <path d="M32 8V9"/>
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="#0d3b72" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Critical Care and ICU Access">
+  <title>Critical Care and ICU Access</title>
+  <path d="M8 14V50"/>
+  <path d="M8 46H56"/>
+  <path d="M56 46V50"/>
+  <path d="M8 38H50C53.5 38 56 40.5 56 44V46"/>
+  <circle cx="19" cy="29" r="5"/>
+  <path d="M27 38V32H40C44 32 46 35 46 38"/>
+  <path d="M44 14V22"/>
+  <path d="M40 18H48"/>
+</svg>

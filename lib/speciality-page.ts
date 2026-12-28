@@ -144,39 +144,6 @@ const field = (item: any, ...keys: string[]) => {
 const titleOf = (item: SpecialityItem) => item.title || item.name || "Speciality";
 const paragraphs = (value: string) => value.split(/\n\s*\n/).map(line => `<p>${esc(line)}</p>`).join("");
 
-function specialityFallback(item: SpecialityItem) {
-  const name = titleOf(item);
-  const intro = item.description || `Specialist consultations and care planning for ${name.toLowerCase()} at ARSH Super Speciality Hospital, Gaya.`;
-  return {
-    banner: { heading: name, subheading: intro, points: ["Specialist consultation", "Individual care planning"] },
-    highlights: ["Specialist consultation", "Assessment and diagnosis", "Individual care planning", "Follow-up support"],
-    arsh: { title: `${name} care at ARSH Hospital`, description: intro, items: [{ title: "Consultation", subtitle: "Discuss your symptoms, medical history and concerns with the care team." }, { title: "Assessment", subtitle: "The clinician reviews findings and recommends next steps for your needs." }, { title: "Care planning", subtitle: "Understand suitable treatment options and follow-up." }] },
-    hospital_facilities: { title: `Hospital support for ${name}`, description: "Hospital teams can help coordinate appointments, assessment and care when needed.", items: [{ title: "Emergency support", subtitle: "Urgent medical concerns can be assessed by the hospital team." }, { title: "Diagnostic coordination", subtitle: "Investigations are advised by the treating clinician." }, { title: "Inpatient care", subtitle: "Hospital care and monitoring when admission is recommended." }, { title: "Patient assistance", subtitle: "Help with appointments and care coordination." }] },
-    what_we_treat: { title: `${name} concerns we assess`, description: `A specialist can assess symptoms and concerns related to ${name.toLowerCase()} and recommend appropriate next steps.`, items: [{ title: "New or persistent symptoms", subtitle: "Assessment of symptoms that are affecting daily life." }, { title: "Ongoing health concerns", subtitle: "Review of existing conditions and previous treatment." }, { title: "Diagnostic questions", subtitle: "Guidance on investigations when clinically appropriate." }] },
-    why_choose: { title: `Care for ${name} at ARSH`, description: "Patients receive an individual assessment, an explanation of findings and guidance on appropriate care and follow-up." },
-    services: { title: `${name} services`, description: "Care is planned according to each patient's symptoms, medical history and clinical findings.", items: [{ title: "Specialist consultation", subtitle: `Discuss your ${name.toLowerCase()} concerns with the care team.` }, { title: "Assessment and guidance", subtitle: "Understand recommended evaluations and next steps." }, { title: "Follow-up planning", subtitle: "Review progress and care needs over time." }] },
-    approach: { title: "A clear path to care", description: "The care team explains each step and supports informed decisions.", items: [{ title: "Listen and assess", subtitle: "Review symptoms, history and health concerns." }, { title: "Evaluate", subtitle: "Review findings and arrange tests when needed." }, { title: "Discuss options", subtitle: "Explain suitable treatment choices and next steps." }, { title: "Follow up", subtitle: "Review progress and adjust the care plan as needed." }] },
-    faqs: [{ q: `When should I consult a ${name.toLowerCase()} specialist?`, a: "Consult a clinician for persistent, worsening or concerning symptoms, or if a health issue is affecting daily activities." }, { q: "What should I bring to my appointment?", a: "Bring previous prescriptions, investigation reports, a list of medicines and a brief history of your symptoms." }, { q: "Will I need tests?", a: "Your clinician will decide whether tests are needed based on your symptoms and examination." }],
-  };
-}
-
-function mergeApiContent(fallback: any, fromApi: any): any {
-  if (Array.isArray(fallback)) return Array.isArray(fromApi) && fromApi.length ? fromApi : fallback;
-  if (fallback && typeof fallback === "object") {
-    const source = fromApi && typeof fromApi === "object" && !Array.isArray(fromApi) ? fromApi : {};
-    const merged: Record<string, any> = { ...fallback };
-    for (const [key, fallbackValue] of Object.entries(fallback)) {
-      merged[key] = mergeApiContent(fallbackValue, source[key]);
-    }
-    for (const [key, apiValue] of Object.entries(source)) {
-      if (!(key in merged) && apiValue != null && apiValue !== "") merged[key] = apiValue;
-    }
-    return merged;
-  }
-  if (fromApi != null && fromApi !== "") return fromApi;
-  return fallback;
-}
-
 function sectionById(html: string, id: string, replacement: string) {
   const opening = new RegExp(`<section\\b(?=[^>]*\\bid=["']${id}["'])[^>]*>`, "i").exec(html);
   if (!opening) return html;
@@ -371,14 +338,7 @@ function updateConsultationSection(body: string, item: SpecialityItem, concerns:
 
 export function renderSpecialityBody(body: string, item: SpecialityItem, doctors: SpecialityDoctor[] = [], stories: PatientStory[] = [], concerns: SpecialityConcerns = { items: [], unavailable: false }) {
   const apiContent = item.content || {};
-  const hasContent = Object.values(apiContent).some(value => value && (Array.isArray(value) ? value.length > 0 : typeof value === "object" ? Object.keys(value).length > 0 : Boolean(value)));
-  if (!hasContent && titleOf(item).toLowerCase().includes("orthop")) {
-    let template = sectionByClass(body, "page-hero", renderBanner(apiContent.banner || {}, item));
-    template = sectionById(template, "doctors", renderDoctors(doctors, item));
-    template = sectionById(template, "testimonials", renderPatientStories(stories, item));
-    return updateConsultationSection(template, item, concerns);
-  }
-  const content = mergeApiContent(specialityFallback(item), apiContent);
+  const content = apiContent;
   let result = sectionByClass(body, "page-hero", renderBanner(content.banner || {}, item));
   result = replaceHighlightsBand(result, renderHighlights(list(content.highlights)));
   result = sectionById(result, "overview", renderOverview(content.arsh, item));

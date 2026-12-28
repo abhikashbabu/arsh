@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#073D78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Neuro-ICU and Inpatient Care">
+  <title>Neuro-ICU and Inpatient Care</title>
+  <!-- Patient monitor -->
+  <rect x="30" y="3" width="31" height="22" rx="4"/>
+  <path d="M34 15H40L43 9L48 20L51 15H57M45 25V31"/>
+  <!-- Brain -->
+  <path d="M9 22C3 23 2 16 6 15C4 9 10 5 13 8C16 3 25 5 24 11C28 14 25 21 20 20C18 24 11 25 9 22Z"/>
+  <path d="M14 8V23"/>
+  <!-- Hospital bed with patient -->
+  <path d="M5 34V61M5 54H59M59 43V61M24 54V43H51C56 43 59 46 59 50V54"/>
+  <circle cx="15" cy="43" r="6"/>
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#073D78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Angioplasty">
+  <title>Angioplasty</title>
+  <!-- Artery walls -->
+  <path d="M4 12C16 12 18 7 32 7S48 12 60 12M4 52C16 52 18 57 32 57S48 52 60 52"/>
+  <!-- Stent mesh -->
+  <path d="M14 22L20 16L26 22L32 16L38 22L44 16L50 22M14 42L20 48L26 42L32 48L38 42L44 48L50 42M14 22V42M50 22V42"/>
+  <!-- Balloon -->
+  <rect x="19" y="26" width="26" height="12" rx="6"/>
+  <!-- Catheter wire -->
+  <path d="M4 32H19M45 32H60"/>
+</svg>

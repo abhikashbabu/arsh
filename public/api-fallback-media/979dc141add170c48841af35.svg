@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="#0d3b72" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Trauma Surgery">
+  <title>Trauma Surgery</title>
+  <g transform="rotate(-45 32 32)">
+    <path d="M30 28H19C14 23 7 28 11 32C7 36 14 41 19 36H29L33 32Z"/>
+    <path d="M34 28H45C50 23 57 28 53 32C57 36 50 41 45 36H33L37 32Z"/>
+  </g>
+  <path d="M50 43V55"/>
+  <path d="M44 49H56"/>
+</svg>

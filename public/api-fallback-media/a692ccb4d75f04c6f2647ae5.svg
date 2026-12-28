@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Specialist-led Evaluation">
+  <title>Specialist-led Evaluation</title>
+  <!-- Doctor head -->
+  <circle cx="23" cy="14" r="10"/>
+  <!-- Doctor body and coat -->
+  <path d="M4 60V46C4 36 12 30 23 30S40 34 41 39M16 31L23 42L30 31"/>
+  <!-- Stethoscope -->
+  <path d="M13 34V44C13 52 25 52 25 44V41"/>
+  <circle cx="25" cy="38" r="3"/>
+  <!-- Evaluation checklist -->
+  <rect x="34" y="39" width="26" height="23" rx="4"/>
+  <path d="M39 46L41 48L45 44M49 47H55M39 55L41 57L45 53M49 56H55"/>
+</svg>

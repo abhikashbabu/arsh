@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#073D78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Advanced Neuro-Imaging">
+  <title>Advanced Neuro-Imaging</title>
+  <!-- Scan frame corners -->
+  <path d="M4 16V8C4 6 6 4 8 4H16M48 4H56C58 4 60 6 60 8V16M60 48V56C60 58 58 60 56 60H48M16 60H8C6 60 4 58 4 56V48"/>
+  <!-- Skull cross-section -->
+  <ellipse cx="32" cy="32" rx="21" ry="24"/>
+  <!-- Brain slice -->
+  <path d="M32 16C27 11 19 15 20 21C15 23 15 31 19 33C15 37 17 45 22 45C23 51 30 52 32 47C34 52 41 51 42 45C47 45 49 37 45 33C49 31 49 23 44 21C45 15 37 11 32 16ZM32 16V47"/>
+  <path d="M29 26C25 25 24 30 28 32C24 34 25 39 29 39M35 26C39 25 40 30 36 32C40 34 39 39 35 39"/>
+  <!-- Scan line -->
+  <path d="M2 32H10M54 32H62"/>
+</svg>

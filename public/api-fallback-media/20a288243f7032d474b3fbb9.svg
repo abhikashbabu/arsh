@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#073D78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="24x7 Emergency Care">
+  <title>24x7 Emergency Care</title>
+  <!-- Ambulance body -->
+  <path d="M10 52H4V26H38V52H23M38 34H50L60 44V52H55M38 52H42M45 34V43H59"/>
+  <circle cx="16.5" cy="52" r="6"/>
+  <circle cx="48.5" cy="52" r="6"/>
+  <!-- Medical cross -->
+  <path d="M18 31H24V36H29V42H24V47H18V42H13V36H18Z"/>
+  <!-- Siren -->
+  <path d="M15 26V23C15 19 27 19 27 23V26M21 16V12M12 19L9 16M30 19L33 16"/>
+  <!-- Clock for round the clock service -->
+  <circle cx="50" cy="15" r="11"/>
+  <path d="M50 9V15L55 18"/>
+</svg>

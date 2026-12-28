@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="#0d3b72" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Pediatric Eye Problems">
+  <title>Pediatric Eye Problems</title>
+  <path d="M4 38C8 32 12 30 17 30C22 30 26 32 30 38C26 44 22 46 17 46C12 46 8 44 4 38Z"/>
+  <path d="M60 38C56 32 52 30 47 30C42 30 38 32 34 38C38 44 42 46 47 46C52 46 56 44 60 38Z"/>
+  <circle cx="23" cy="38" r="4"/>
+  <circle cx="41" cy="38" r="4"/>
+  <path d="M32 21C31 14 37 11 40 14C42 16 40 19 38 18"/>
+</svg>

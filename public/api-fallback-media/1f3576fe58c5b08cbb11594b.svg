@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#073D78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Ultrasound">
+  <title>Ultrasound</title>
+  <!-- Cable -->
+  <path d="M32 11C32 2 50 2 54 10C57 17 51 22 58 28"/>
+  <!-- Probe -->
+  <path d="M26 11H38L41 27L44 36C36 40 28 40 20 36L23 27Z"/>
+  <path d="M27 20H37"/>
+  <!-- Sound waves -->
+  <path d="M25 45C29 48 35 48 39 45M20 52C27 57 37 57 44 52M15 59C25 66 39 66 49 59" transform="translate(0 -2)"/>
+</svg>

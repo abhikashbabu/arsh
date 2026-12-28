@@ -1,16 +1,11 @@
 import { getCi4, escapeHtml as escape } from "@/lib/server-page-data";
+import { readPublicApi } from "@/lib/public-api";
 import { normalizeDoctorDirectory, doctorDirectoryCard, DIRECTORY_PAGE_SIZE, type DoctorDirectory } from "@/public/page-scripts/doctor-directory.js";
-
-const base = (process.env.CI4_API_BASE_URL || "https://arsh.appsredx.com/api/v1").replace(/\/+$/, "");
 
 async function fetchDoctors() {
   const doctors: unknown[] = [], seen = new Set<string>();
   for (let page = 1; ; page++) {
-    const response = await fetch(`${base}/doctors?page=${page}&per_page=50`, {
-      next: { revalidate: 300 }, signal: AbortSignal.timeout(8000), headers: { Accept: "application/json" },
-    });
-    if (!response.ok) throw new Error("Doctors API unavailable");
-    const payload = await response.json();
+    const payload = await readPublicApi(`doctors?page=${page}&per_page=50`, 300);
     if (payload?.ok === false || !Array.isArray(payload.data)) throw new Error("Invalid doctors response");
     const before = doctors.length;
     for (const doctor of payload.data) {

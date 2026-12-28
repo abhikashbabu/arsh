@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#073D78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Surgical Expertise">
+  <title>Surgical Expertise</title>
+  <!-- Surgeon cap -->
+  <path d="M20 18C16 6 24 3 32 3S48 6 44 18C36 14 28 14 20 18Z"/>
+  <!-- Face and mask -->
+  <path d="M21 18V27C21 34 26 39 32 39S43 34 43 27V18M22 27C28 24 36 24 42 27M27 32H37"/>
+  <!-- Body -->
+  <path d="M8 60C9 48 15 43 25 41L32 50L39 41C49 43 55 48 56 60"/>
+  <!-- Expertise star badge -->
+  <path d="M52 8L54.4 13.2L60 14L56 18L57 23.6L52 20.8L47 23.6L48 18L44 14L49.6 13.2Z"/>
+  <!-- Scalpel -->
+  <path d="M4 36L13 24C16 27 15 32 11 33M8 31L4 36"/>
+</svg>

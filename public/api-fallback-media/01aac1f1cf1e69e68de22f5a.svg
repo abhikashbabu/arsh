@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="#0d3b72" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Cataracts and Dry Eye">
+  <title>Cataracts and Dry Eye</title>
+  <path d="M5 39C12 29 21 25 32 25C43 25 52 29 59 39C52 49 43 53 32 53C21 53 12 49 5 39Z"/>
+  <circle cx="32" cy="39" r="9"/>
+  <circle cx="32" cy="39" r="3.5" stroke-dasharray="2 2"/>
+  <path d="M50 7C50 7 44.5 14 44.5 17.5C44.5 20.5 47 22.5 50 22.5C53 22.5 55.5 20.5 55.5 17.5C55.5 14 50 7 50 7Z"/>
+</svg>

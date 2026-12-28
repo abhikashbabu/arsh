@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#073D78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Non-surgical Care">
+  <title>Non-surgical Care</title>
+  <!-- Capsule -->
+  <rect x="3" y="12" width="32" height="15" rx="7.5" transform="rotate(-40 19 19.5)"/>
+  <path d="M14.2 13.8L23.8 25.2"/>
+  <!-- Crossed out scalpel -->
+  <circle cx="48" cy="17" r="13"/>
+  <path d="M42 24L49 16C53 12 56 9 55 14C54 18 51 20 48 19M39 8L57 26"/>
+  <!-- Caring hand holding a heart -->
+  <path d="M32 46C28 43 24 40 24 36C24 31 30 30 32 34C34 30 40 31 40 36C40 40 36 43 32 46Z"/>
+  <path d="M4 48H12V62H4ZM12 51C18 47 23 48 28 52H36C40 52 40 58 36 58H25M38 56L52 49C57 47 61 52 56 55L41 62C37 63 33 61 28 61L12 59"/>
+</svg>

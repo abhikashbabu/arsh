@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#073D78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Brain Haemorrhage">
+  <title>Brain Haemorrhage</title>
+  <!-- Brain -->
+  <path d="M15 46C5 47 2 36 9 32C4 24 11 15 20 17C21 7 34 5 40 12C47 7 58 14 56 23C64 27 63 40 54 42C55 50 45 55 39 50C35 56 25 55 23 49C20 50 17 49 15 46Z"/>
+  <path d="M32 11C28 18 35 22 31 28M15 30C20 28 24 31 23 36M24 49C23 44 27 41 31 42"/>
+  <!-- Bleeding spot -->
+  <path d="M41 25L44 20L45 27L52 26L47 31L52 36L45 35L43 41L40 35L34 36L39 31L35 26Z"/>
+  <!-- Blood drop -->
+  <path d="M47 50C47 50 41 55 41 58C41 60 44 62 47 62S53 60 53 58C53 55 47 50 47 50Z"/>
+</svg>

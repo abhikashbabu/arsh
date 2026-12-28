@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { readPublicApi, PublicApiError } from "@/lib/public-api";
+import { isPublicApiResource } from "@/lib/public-api-snapshot";
 
 export const dynamic = "force-dynamic";
 
@@ -6,6 +8,7 @@ const API_BASE = (process.env.CI4_API_BASE_URL || "https://arsh.appsredx.com/api
 const ALLOWED_PATHS = [
   /^specialities$/,
   /^specialities\/[a-z0-9-]+$/i,
+  /^specialities\/\d+\/concerns$/,
   /^facilities$/,
   /^facilities\/[a-z0-9-]+$/i,
   /^doctors$/,
@@ -19,6 +22,8 @@ const ALLOWED_PATHS = [
   /^home$/,
   /^sliders$/,
   /^news-media$/,
+  /^news-media\/(?:photo-gallery|press-releases|media-coverage|events-csr)$/,
+  /^patient-stories$/,
 ];
 
 async function proxy(request: NextRequest, context: { params: Promise<{ path: string[] }> }) {
@@ -36,6 +41,9 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
   if (contentType) headers.set("content-type", contentType);
 
   try {
+    if (request.method === "GET" && isPublicApiResource(resource)) {
+      return NextResponse.json(await readPublicApi(`${resource}${request.nextUrl.search}`));
+    }
     const upstream = await fetch(target, {
       method: request.method,
       headers,
@@ -46,7 +54,8 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
     const upstreamType = upstream.headers.get("content-type");
     if (upstreamType) responseHeaders.set("content-type", upstreamType);
     return new NextResponse(upstream.body, { status: upstream.status, headers: responseHeaders });
-  } catch {
+  } catch (error) {
+    if (error instanceof PublicApiError) return NextResponse.json({ ok: false, errors: [error.message] }, { status: error.status });
     return NextResponse.json({ ok: false, errors: ["Hospital API is temporarily unavailable"] }, { status: 502 });
   }
 }

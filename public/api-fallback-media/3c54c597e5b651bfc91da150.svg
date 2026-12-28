@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="#0d3b72" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Serious Injuries">
+  <title>Serious Injuries</title>
+  <g transform="rotate(-45 32 32)">
+    <rect x="5" y="23" width="54" height="18" rx="9"/>
+    <rect x="24" y="23" width="16" height="18"/>
+    <path d="M29 28V28.100"/>
+    <path d="M35 28V28.100"/>
+    <path d="M29 36V36.100"/>
+    <path d="M35 36V36.100"/>
+  </g>
+</svg>

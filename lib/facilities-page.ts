@@ -27,13 +27,6 @@ export type Facility = {
   is_active?: boolean;
 };
 
-const fallbackImages = [
-  "https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&w=1200&q=85",
-  "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=1200&q=85",
-  "https://images.unsplash.com/photo-1586773860418-d37222d8fce3?auto=format&fit=crop&w=1200&q=85",
-  "https://images.unsplash.com/photo-1559757175-0eb30cd8c063?auto=format&fit=crop&w=1200&q=85",
-];
-
 function slugOf(facility: Facility) {
   const slug = facility.slug || String(facility.id);
   return slug.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "") || `facility-${facility.id}`;
@@ -42,7 +35,7 @@ function slugOf(facility: Facility) {
 function facilityRow(facility: Facility, index: number) {
   const title = facility.title || "Hospital facility";
   const slug = slugOf(facility);
-  const image = facility.banner_url || fallbackImages[index % fallbackImages.length];
+  const image = facility.banner_url;
   const imageAlt = facility.banner_alt || title;
   const points = (facility.banner_points || []).map(point => `<span class="fx-badge">${point.image_url ? `<img class="api-icon-image" src="${escapeHtml(point.image_url)}" alt="" loading="lazy">` : `<i class="bi bi-stars api-icon-glyph"></i>`}<span>${escapeHtml(point.text || "")}</span></span>`).join("");
   const recommended = (facility.recommended_points || []).map(point => `<li><i class="bi bi-check-circle-fill"></i>${escapeHtml(point)}</li>`).join("");
@@ -52,7 +45,7 @@ function facilityRow(facility: Facility, index: number) {
   const buttonUrl = facility.banner_button_url || `/facilities/${slug}`;
 
   return `<div class="row g-4 g-xl-5 align-items-center fx" id="${escapeHtml(slug)}">
-    <div class="col-lg-6${imageOrder}"><div class="fx-img"><img src="${escapeHtml(image)}" alt="${escapeHtml(imageAlt)}" loading="lazy" decoding="async">${points ? `<div class="fx-badges">${points}</div>` : ""}</div></div>
+    <div class="col-lg-6${imageOrder}"><div class="fx-img">${image ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(imageAlt)}" loading="lazy" decoding="async">` : '<div class="fx-image-empty" aria-hidden="true"><i class="bi bi-hospital"></i></div>'}${points ? `<div class="fx-badges">${points}</div>` : ""}</div></div>
     <div class="col-lg-6${textOrder}">
       ${facility.top_subheading ? `<div class="kicker">${escapeHtml(facility.top_subheading)}</div>` : ""}
       <h2>${escapeHtml(title)}</h2>

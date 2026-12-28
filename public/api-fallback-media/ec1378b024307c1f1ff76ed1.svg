@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#073D78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Flap Reconstruction">
+  <title>Flap Reconstruction</title>
+  <rect x="4" y="12" width="56" height="48" rx="8"/><path d="M18 50V34C18 20 44 20 44 34V44" stroke-dasharray="4 4"/><path d="M24 50C26 38 36 34 46 40C44 50 34 54 24 50ZM22 8C32 1 46 4 50 16M43 14L50 16L53 9"/>
+</svg>

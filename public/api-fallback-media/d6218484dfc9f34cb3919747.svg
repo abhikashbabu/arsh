@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="#0d3b72" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Vital Sign Monitoring">
+  <title>Vital Sign Monitoring</title>
+  <rect x="6" y="10" width="52" height="42" rx="6"/>
+  <path d="M14 40H23L27 31L33 47L38 37H50"/>
+  <path d="M18 26C13 22.5 12 19 14 17C15.8 15.6 17.6 16.8 18 18.4C18.4 16.8 20.2 15.6 22 17C24 19 23 22.5 18 26Z"/>
+  <path d="M32 20H50"/>
+  <path d="M32 26H44"/>
+</svg>

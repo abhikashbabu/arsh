@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#073D78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Accurate Evaluation">
+  <title>Accurate Evaluation</title>
+  <!-- Clipboard -->
+  <path d="M18 10H11C8 10 6 12 6 15V55C6 58 8 60 11 60H36M38 10H45C48 10 50 12 50 15V28"/>
+  <rect x="18" y="5" width="20" height="11" rx="3"/>
+  <!-- Report lines -->
+  <path d="M15 26H40M15 35H29M15 44H27M15 52H31"/>
+  <!-- Magnifier with check mark -->
+  <circle cx="43" cy="42" r="13"/>
+  <path d="M37 42L41 46L49 38M53 52L60 59"/>
+</svg>

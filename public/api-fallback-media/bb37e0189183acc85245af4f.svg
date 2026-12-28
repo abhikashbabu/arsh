@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#073D78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Recovery Planning">
+  <title>Recovery Planning</title>
+  <!-- Calendar -->
+  <path d="M26 56H10C7 56 5 54 5 51V15C5 12 7 10 10 10H48C51 10 53 12 53 15V28M5 22H53M17 5V15M41 5V15"/>
+  <!-- Plan steps -->
+  <path d="M12 31H14M20 31H22M28 31H30M12 40H14M20 40H22M12 49H14M20 49H22"/>
+  <!-- Recovery cycle with heart -->
+  <path d="M55 40C51 33 40 32 34 39C28 47 33 59 44 60C52 61 59 55 59 48M56 32V41H47"/>
+  <path d="M44 52C40 50 38 47 38 45C38 41 43 40 44 44C45 40 50 41 50 45C50 47 48 50 44 52Z"/>
+</svg>

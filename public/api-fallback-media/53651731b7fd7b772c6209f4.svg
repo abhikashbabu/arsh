@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="#0d3b72" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Door-to-Triage Under 5 Minutes">
+  <title>Door-to-Triage Under 5 Minutes</title>
+  <circle cx="32" cy="37" r="18"/>
+  <path d="M26 8H38"/>
+  <path d="M32 8V19"/>
+  <path d="M32 37V27"/>
+  <path d="M32 37L39 42"/>
+  <path d="M48 17L52 13"/>
+</svg>

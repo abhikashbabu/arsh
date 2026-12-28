@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="#0d3b72" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Kidney Failure">
+  <title>Kidney Failure</title>
+  <g transform="translate(-13 7)">
+    <path d="M40 8C52 8 59 20 57 34C55 48 45 56 35 53C28 51 30 43 34 41C39 38.500 38 31 33 27C27 22 24 14 31 10C34 8.500 37 8 40 8Z"/>
+  </g>
+  <circle cx="53" cy="13" r="8"/>
+  <path d="M53 9V14"/>
+  <path d="M53 17.200V17.300"/>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#073D78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Sports Injuries">
+  <title>Sports Injuries</title>
+  <!-- Running athlete -->
+  <circle cx="40" cy="9" r="5.5"/>
+  <path d="M36 18L27 34L39 42L36 56H41M27 34L19 47L6 49M35 21L24 19L17 27M35 22L43 30L52 27"/>
+  <!-- Injury point at the knee -->
+  <circle cx="40" cy="42" r="6"/>
+  <path d="M49 40L56 37M50 46H58M47 51L52 56"/>
+  <!-- Sports ball -->
+  <circle cx="11" cy="10" r="7"/>
+  <path d="M4.5 8C10 10 12 14 11 17M11 3C12 7 15 9 17.5 9"/>
+</svg>

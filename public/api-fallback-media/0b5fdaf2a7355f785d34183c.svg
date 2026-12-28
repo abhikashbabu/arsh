@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#073D78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Migraine">
+  <title>Migraine</title>
+  <!-- Head and shoulders -->
+  <path d="M16 24C16 12 23 6 32 6S48 12 48 24V30C48 40 40 47 32 47S16 40 16 30ZM24 45V51C13 53 8 56 6 62M40 45V51C51 53 56 56 58 62"/>
+  <!-- Closed eyes and mouth -->
+  <path d="M22 29C24 31 26 31 28 29M36 29C38 31 40 31 42 29M28 39C30 37 34 37 36 39"/>
+  <!-- Hand pressing the temple -->
+  <path d="M10 62L5 42C4 36 8 28 14 24L21 21M5 42L16 32L22 29"/>
+  <!-- Headache bolt and pain signals -->
+  <path d="M38 9L33 17H39L35 23M53 15L60 11M54 25H62M53 34L60 38"/>
+</svg>

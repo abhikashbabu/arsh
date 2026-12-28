@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#073D78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="RGU and MCU">
+  <title>RGU + MCU</title>
+  <!-- X-ray frame corners -->
+  <path d="M4 16V8C4 6 6 4 8 4H16M48 4H56C58 4 60 6 60 8V16M60 48V56C60 58 58 60 56 60H48M16 60H8C6 60 4 58 4 56V48"/>
+  <!-- Ureters -->
+  <path d="M19 6C19 13 24 14 24 21M45 6C45 13 40 14 40 21"/>
+  <!-- Bladder -->
+  <path d="M32 17C21 17 15 23 15 30C15 38 23 43 29 44H35C41 43 49 38 49 30C49 23 43 17 32 17Z"/>
+  <!-- Contrast level -->
+  <path d="M17 31C22 27 27 34 32 31S42 27 47 31"/>
+  <!-- Urethra -->
+  <path d="M29 44V53C29 58 35 58 35 53V44"/>
+  <!-- Contrast flow arrows: retrograde up and micturating down -->
+  <path d="M19 56V47M15 51L19 47L23 51M45 47V56M41 52L45 56L49 52"/>
+</svg>

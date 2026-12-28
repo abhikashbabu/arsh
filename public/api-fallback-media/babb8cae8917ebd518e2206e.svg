@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="#0d3b72" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Operation Theatres">
+  <title>Operation Theatres</title>
+  <path d="M26 6H38"/>
+  <path d="M32 6V16"/>
+  <path d="M13 32C13 22 21 16 32 16C43 16 51 22 51 32Z"/>
+  <circle cx="32" cy="25" r="3"/>
+  <path d="M22 39L18 52"/>
+  <path d="M32 39V54"/>
+  <path d="M42 39L46 52"/>
+</svg>

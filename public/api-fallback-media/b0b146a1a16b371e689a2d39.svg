@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#073D78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Pediatrics">
+  <title>Pediatrics</title>
+  <circle cx="32" cy="23" r="16"/><path d="M32 7C25 6 28 0 33 2Q37 4 35 7M26 21V22M38 21V22M26 29Q32 35 38 29M16 19Q10 23 16 28M48 19Q54 23 48 28"/>
+  <path d="M10 60C11 47 20 43 32 43S53 47 54 60M24 44V48Q24 55 32 55H36"/><circle cx="41" cy="55" r="5"/>
+</svg>

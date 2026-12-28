@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest" width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="#0d3b72" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="24x7 ICU Care">
+  <title>24x7 ICU Care</title>
+  <path d="M8 14V50"/>
+  <path d="M8 42H56V50"/>
+  <path d="M56 42V37A5 5 0 0 0 51 32H30V42"/>
+  <circle cx="19" cy="32" r="5"/>
+  <path d="M46 8V20"/>
+  <path d="M40 14H52"/>
+</svg>
