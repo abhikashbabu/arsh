@@ -31,6 +31,7 @@ renderSlots();
 
 function selectedDoctor(){return doctors.find(doctor=>String(doctor.id)===docSel.value);}
 function selectedConsultationType(){return $("consultationChoices")?.querySelector('input:checked')?.value||"normal";}
+function appointmentApiType(){const key=selectedConsultationType().trim().toLowerCase();return {normal:"Normal",premium:"Premium",vip:"VIP",emergency:"Emergency"}[key]||key;}
 function consultationFee(doctor,type){const fee=doctor?.fees?.[type];return fee!=null&&String(fee).trim()!==""&&Number.isFinite(Number(fee))&&Number(fee)>=0?Number(fee):null;}
 function selectedFee(){return consultationFee(selectedDoctor(),selectedConsultationType());}
 function renderConsultationOptions(reset=false){
@@ -110,7 +111,7 @@ form.addEventListener("submit",async event=>{
   if(!form.checkValidity()||!selectedSlot){const invalid=form.querySelector(":invalid")||$("slotBox");invalid.scrollIntoView({behavior:"smooth",block:"center"});invalid.focus?.({preventScroll:true});return;}
   const doctor=selectedDoctor();if(!doctor){messageBox("Choose a doctor before requesting an appointment. / कृपया पहले डॉक्टर चुनें।",true);return;}
   const email=$("pEmail").value.trim();
-  const request={doctor_id:Number(doctor.id),date:dateInput.value,start:selectedSlot,name:$("pName").value.trim(),...(email?{email}:{}),phone:$("pMobile").value.trim(),age:Number($("pAge").value),gender:$("pGender").value,type:selectedConsultationType(),consent:$("consent").checked,payment_method:hospitalConfig.payment_method||"pay_at_hospital"};
+  const request={doctor_id:Number(doctor.id),date:dateInput.value,start:selectedSlot,name:$("pName").value.trim(),...(email?{email}:{}),phone:$("pMobile").value.trim(),age:Number($("pAge").value),gender:$("pGender").value,type:appointmentApiType(),consent:$("consent").checked?1:0,payment_method:hospitalConfig.payment_method||"pay_at_hospital"};
   const button=$("payBtn"),old=button.innerHTML;button.disabled=true;button.innerHTML='<span class="spinner-border spinner-border-sm me-2"></span>Sending appointment… / अनुरोध भेजा जा रहा है…';$("bookingMessage")?.remove();
   try{const response=await api.post("appointments",request);showThanks(response,request);}
   catch(error){messageBox(error.message||"Appointment could not be saved. Please try again or call the hospital. / अनुरोध नहीं भेजा जा सका। दोबारा कोशिश करें या अस्पताल से संपर्क करें।",true);}

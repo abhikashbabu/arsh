@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { readPublicApi, PublicApiError } from "@/lib/public-api";
 import { isPublicApiResource } from "@/lib/public-api-snapshot";
+import { normalizeAppointmentRequest, AppointmentRequestError } from "@/lib/appointment-request";
 
 export const dynamic = "force-dynamic";
 
@@ -44,10 +45,18 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
     if (request.method === "GET" && isPublicApiResource(resource)) {
       return NextResponse.json(await readPublicApi(`${resource}${request.nextUrl.search}`));
     }
+    let body: string | ArrayBuffer | undefined;
+    if (request.method === "POST" && resource === "appointments" && contentType?.includes("application/json")) {
+      let value: unknown;
+      try { value = await request.json(); } catch { return NextResponse.json({ ok: false, errors: ["Invalid appointment request JSON."] }, { status: 400 }); }
+      body = JSON.stringify(normalizeAppointmentRequest(value));
+    } else if (request.method !== "GET" && request.method !== "HEAD") {
+      body = await request.arrayBuffer();
+    }
     const upstream = await fetch(target, {
       method: request.method,
       headers,
-      body: request.method === "GET" || request.method === "HEAD" ? undefined : await request.arrayBuffer(),
+      body,
       cache: "no-store",
     });
     const responseHeaders = new Headers();
@@ -55,6 +64,7 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
     if (upstreamType) responseHeaders.set("content-type", upstreamType);
     return new NextResponse(upstream.body, { status: upstream.status, headers: responseHeaders });
   } catch (error) {
+    if (error instanceof AppointmentRequestError) return NextResponse.json({ ok: false, errors: [error.message] }, { status: 400 });
     if (error instanceof PublicApiError) return NextResponse.json({ ok: false, errors: [error.message] }, { status: error.status });
     return NextResponse.json({ ok: false, errors: ["Hospital API is temporarily unavailable"] }, { status: 502 });
   }
