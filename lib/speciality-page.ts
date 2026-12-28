@@ -325,7 +325,8 @@ export const specialityHighlightsCss = `
 .source-page-orthopedic-doctor-in-gaya-bihar .speciality-doctor-actions .doctor-book:hover{background:#073d78;color:#fff}
 .source-page-orthopedic-doctor-in-gaya-bihar .speciality-doctor-actions .doctor-profile-link:hover{background:#d7192e;color:#fff}
 .source-page-orthopedic-doctor-in-gaya-bihar .speciality-doctor-actions a:focus-visible{outline:3px solid #073d78;outline-offset:3px}
-@media(max-width:575.98px){.source-page-orthopedic-doctor-in-gaya-bihar .doc-row>.col{flex:0 0 88%;width:88%;max-width:360px}.source-page-orthopedic-doctor-in-gaya-bihar .speciality-doctor-card .doc-ph{height:240px}}
+@media(max-width:767.98px){.source-page-orthopedic-doctor-in-gaya-bihar .doc-row{--bs-gutter-x:0;column-gap:16px;margin-inline:0}.source-page-orthopedic-doctor-in-gaya-bihar .doc-row>.col{flex:0 0 100%;width:100%;max-width:none}}
+@media(max-width:575.98px){.source-page-orthopedic-doctor-in-gaya-bihar .speciality-doctor-card .doc-ph{height:240px}}
 @media(max-width:359.98px){.source-page-orthopedic-doctor-in-gaya-bihar .speciality-doctor-actions{display:grid;grid-template-columns:1fr}}
 @media(max-width:991.98px){.speciality-highlights .col:nth-child(2n){border-right:0}.speciality-highlights .col:nth-child(n+3){border-top:1px solid rgba(255,255,255,.14)}}
 @media(max-width:575.98px){.speciality-highlights .it{padding:20px 14px;min-height:108px}.speciality-highlights .highlight-number{font-size:28px}}
