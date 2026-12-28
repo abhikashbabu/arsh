@@ -8,13 +8,16 @@ export const revalidate = 60;
 export const metadata: Metadata = { title: newsMedia.title };
 
 export default async function NewsMediaPage() {
-  let data: NewsMediaData = {}, unavailable = false;
-  try {
-    const result = await getCi4("news-media");
-    if (!result || typeof result !== "object" || Array.isArray(result)) throw new Error("Invalid news media response");
-    data = result as NewsMediaData;
-  } catch {
-    unavailable = true;
+  const [news, gallery] = await Promise.allSettled([
+    getCi4("news-media"),
+    getCi4("news-media/photo-gallery"),
+  ]);
+  const unavailable = news.status !== "fulfilled" || !news.value || typeof news.value !== "object" || Array.isArray(news.value);
+  const data: NewsMediaData = unavailable ? {} : { ...news.value };
+  // A successful empty gallery must also replace older aggregate data.
+  // Keep the aggregate gallery as a fallback if its dedicated endpoint fails.
+  if (gallery.status === "fulfilled" && Array.isArray(gallery.value)) {
+    data.photo_gallery = gallery.value;
   }
   return <SourcePage data={{ ...newsMedia, body: renderNewsMediaBody(newsMedia.body, data, unavailable), css: `${newsMedia.css}\n${newsMediaCss}` }} />;
 }

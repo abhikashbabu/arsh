@@ -77,10 +77,10 @@ function card(item: NewsMediaItem, tab: string, now: number) {
 }
 
 function galleryCard(item: NewsMediaItem, now: number) {
-  const title = itemTitle(item), image = publicUrl(item.image_url), href = publicUrl(item.article_url), date = dateLabel(item);
+  const title = item.title || itemTitle(item), image = publicUrl(item.image_url), href = publicUrl(item.article_url), date = dateLabel(item);
   const fresh = isNewNewsItem(item, now);
-  const picture = image ? `<a class="ph" href="${esc(image)}" target="_blank" rel="noopener noreferrer" aria-label="View photo: ${esc(title)}"><img src="${esc(image)}" alt="${esc(item.heading || title)}" loading="lazy" decoding="async"></a>` : '<div class="ph gallery-placeholder" aria-hidden="true"><i class="bi bi-image"></i></div>';
-  return `<div class="col"><article class="gcard">${picture}<div class="body"><h3${fresh ? ' class="news-fresh-title"' : ""}>${esc(title)}${fresh ? ` ${newsNewBadge}` : ""}</h3>${item.heading && item.heading !== title ? `<p class="gallery-heading">${esc(item.heading)}</p>` : ""}${item.subheading ? `<span>${esc(item.subheading)}</span>` : ""}${item.description ? `<p class="gallery-description">${esc(item.description)}</p>` : ""}${date ? `<time class="d-block small text-secondary mt-2" datetime="${esc((item.published_on || item.date || "").slice(0, 10))}">${esc(date)}</time>` : ""}${href ? `<a class="read d-inline-flex mt-2" href="${esc(href)}" target="_blank" rel="noopener noreferrer">Read more <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a>` : ""}</div></article></div>`;
+  const picture = image ? `<a class="ph" href="${esc(image)}" target="_blank" rel="noopener noreferrer" aria-label="View photo: ${esc(title)}"><img src="${esc(image)}" alt="${esc(title)}" loading="lazy" decoding="async"></a>` : '<div class="ph gallery-placeholder" aria-hidden="true"><i class="bi bi-image"></i></div>';
+  return `<div class="col"><article class="gcard">${picture}<div class="body"><h3${fresh ? ' class="news-fresh-title"' : ""}>${esc(title)}${fresh ? ` ${newsNewBadge}` : ""}</h3>${item.description ? `<p class="gallery-description">${esc(item.description)}</p>` : ""}${date ? `<time class="d-block small text-secondary mt-2" datetime="${esc((item.published_on || item.date || "").slice(0, 10))}">${esc(date)}</time>` : ""}${href ? `<a class="read d-inline-flex mt-2" href="${esc(href)}" target="_blank" rel="noopener noreferrer">Read more <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a>` : ""}</div></article></div>`;
 }
 
 function emptyTab(tab: string, message: string) {
@@ -129,13 +129,12 @@ export const newsHighlightCss = `
 export const newsMediaCss = `${newsHighlightCss}
 .source-page-news-media .media-description,.source-page-news-media .gallery-description{white-space:pre-line;overflow-wrap:anywhere}
 .source-page-news-media .media-card h3,.source-page-news-media .gcard h3{overflow-wrap:anywhere}
-.source-page-news-media .media-img{display:block;width:100%;height:auto;min-height:0;max-height:none;object-fit:contain;background:#f5f9fc}
+.source-page-news-media .media-img{display:block;width:100%;height:100%;min-height:170px;max-height:240px;object-fit:contain;background:#f5f9fc}
 .source-page-news-media .gallery .snap{align-items:flex-start}
 .source-page-news-media .gcard{height:auto}
 .source-page-news-media .gcard .ph{display:block;aspect-ratio:auto;background:#eef7fd}
 .source-page-news-media .gcard .ph img{display:block;width:100%;height:auto;object-fit:contain;object-position:center;transform:none}
 .source-page-news-media .gcard:hover .ph img{transform:none}
-.source-page-news-media .gallery-heading{font-size:.82rem;font-weight:600;color:#073d78;margin:.35rem 0 .2rem}
 .source-page-news-media .gallery-description{font-size:.8rem;color:#5f7387;margin:.4rem 0 0}
 .source-page-news-media .gcard .gallery-placeholder{display:grid;aspect-ratio:4/3;place-items:center;color:#5f7387;font-size:2.5rem}
 .source-page-news-media .media-tabs .nav-link{display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px}
