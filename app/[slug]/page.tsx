@@ -10,6 +10,7 @@ import contact from "@/content/contact.json";
 import { SourcePage } from "@/components/SourcePage";
 import { getCi4 } from "@/lib/server-page-data";
 import { updateAboutSpecialityLinks } from "@/lib/about-page-links";
+import { appointmentPageCss, renderAppointmentBody } from "@/lib/appointment-page";
 
 const pages = {
   "blog-detail": blogDetail,
@@ -45,6 +46,10 @@ export default async function ContentPage({ params }: { params: Promise<{ slug: 
   if (slug === "blog-detail") redirect("/blog");
   const page = pages[slug as PageSlug];
   if (!page) notFound();
+  if (slug === "book-appointment") return <>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" />
+    <SourcePage data={{ ...page, body: renderAppointmentBody(page.body), css: `${page.css}\n${appointmentPageCss}` }} />
+  </>;
   if (slug === "about") {
     let specialities = [];
     try {
