@@ -3,11 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { getFacilityMenuIcon, getHeaderMenuIcon, type FacilityMenuIconFields } from "@/lib/header-menu-icon";
-import { orderSpecialities } from "@/public/page-scripts/display-order.js";
+import { getFacilityMenuIcon, getHeaderMenuIcon } from "@/lib/header-menu-icon";
+import { HEADER_MENU_CACHE_TTL, headerMenuEntries, readHeaderMenuCache, storeHeaderMenuCache, type HeaderMenuData, type HeaderMenuEntry as MenuEntry, type HeaderMenuKind, type HeaderMenuSnapshot } from "@/lib/header-menu-cache";
 
 const logo = "https://arshhospitals.com/wp-content/uploads/2021/12/Arsh-Logo-png-2-e1639235875839.png";
-type MenuEntry = FacilityMenuIconFields & { id: string | number; name?: string; title?: string; slug: string };
 
 function MenuEntryIcon({ entry, kind = "specialities" }: { entry: MenuEntry; kind?: "specialities" | "facilities" }) {
   const icon = kind === "facilities" ? getFacilityMenuIcon(entry) : getHeaderMenuIcon(entry);
@@ -22,51 +21,73 @@ function MenuPanel({ kind, close, specialities, facilities }: { kind: "specialit
   const isSpeciality = kind === "specialities";
   const entries = isSpeciality ? specialities : facilities;
   return (
-    <div className="mega open" onClick={(event) => { if ((event.target as HTMLElement).closest("a")) close(); }}>
-      <div className="wrap mega-in">
-        <aside className="mega-side">
-          <span className="mega-count">{entries.length} {isSpeciality ? "departments" : entries.length === 1 ? "facility" : "facilities"}</span>
+    <div className="arsh-menu-panel open" onClick={(event) => { if ((event.target as HTMLElement).closest("a")) close(); }}>
+      <div className="wrap arsh-menu-inner">
+        <aside className="arsh-menu-summary">
+          <span className="arsh-menu-count">{entries.length} {isSpeciality ? "departments" : entries.length === 1 ? "facility" : "facilities"}</span>
           <h3>{isSpeciality ? "Specialities" : "Facilities"}</h3>
           <p>{isSpeciality ? "Explore departments and find the right specialist for your care." : "Explore the hospital’s facilities, services and patient support."}</p>
           <Link className="btn btn-arsh" href={isSpeciality ? "/specialities" : "/facilities"} onClick={close}>Explore all {isSpeciality ? "specialities" : "facilities"}</Link>
-          <Link className="mega-link" href="/doctors" onClick={close}>Find a doctor <i className="bi bi-arrow-right" /></Link>
+          <Link className="arsh-menu-doctors" href="/doctors" onClick={close}>Find a doctor <i className="bi bi-arrow-right" /></Link>
         </aside>
-        <div className="mgrid">
-          {entries.map((entry) => <Link className="mi" href={`/${isSpeciality ? "specialities" : "facilities"}/${encodeURIComponent(entry.slug)}`} key={`${entry.id}-${entry.slug}`} onClick={close}><span className="mi-ic"><MenuEntryIcon entry={entry} kind={kind} /></span><span><b>{entry.title || entry.name || entry.slug}</b></span></Link>)}
+        <div className="arsh-menu-grid">
+          {entries.map((entry) => <Link className="arsh-menu-item" href={`/${isSpeciality ? "specialities" : "facilities"}/${encodeURIComponent(entry.slug)}`} key={`${entry.id}-${entry.slug}`} onClick={close}><span className="arsh-menu-icon"><MenuEntryIcon entry={entry} kind={kind} /></span><span><b>{entry.title || entry.name || entry.slug}</b></span></Link>)}
         </div>
       </div>
     </div>
   );
 }
 
-export function SiteHeader() {
+export function SiteHeader({ initialMenu }: { initialMenu: HeaderMenuData }) {
   const pathname = usePathname();
   const [openMenu, setOpenMenu] = useState<"specialities" | "facilities" | null>(null);
   const [openDrawer, setOpenDrawer] = useState(false);
   const [openAccordion, setOpenAccordion] = useState<"specialities" | "facilities" | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [specialities, setSpecialities] = useState<MenuEntry[]>([]);
-  const [facilities, setFacilities] = useState<MenuEntry[]>([]);
+  const [specialities, setSpecialities] = useState<MenuEntry[]>(initialMenu.specialities ?? []);
+  const [facilities, setFacilities] = useState<MenuEntry[]>(initialMenu.facilities ?? []);
 
   useEffect(() => {
-    let active = true;
-    const loadEntries = async (path: string): Promise<MenuEntry[]> => {
-      try {
-        const response = await fetch(`/api/ci4/${path}`, { cache: "no-store" });
-        const payload = await response.json();
-        return response.ok && Array.isArray(payload?.data) ? payload.data : [];
-      } catch {
-        return [];
+    let active = true, refreshing = false;
+    const controller = new AbortController();
+    let storage: Storage | null = null;
+    try { storage = window.sessionStorage; } catch { /* Cache is optional. */ }
+    const kinds: HeaderMenuKind[] = ["specialities", "facilities"];
+    const snapshots: Record<HeaderMenuKind, HeaderMenuSnapshot | null> = { specialities: null, facilities: null };
+    const update = (kind: HeaderMenuKind, items: MenuEntry[]) => kind === "specialities" ? setSpecialities(items) : setFacilities(items);
+    for (const kind of kinds) {
+      const seed = initialMenu[kind];
+      snapshots[kind] = seed !== null ? { items: seed, savedAt: Date.now() } : storage ? readHeaderMenuCache(storage, kind) : null;
+      const snapshot = snapshots[kind];
+      if (snapshot) {
+        update(kind, snapshot.items);
+        if (storage) storeHeaderMenuCache(storage, kind, snapshot);
       }
+    }
+    const refresh = async () => {
+      if (refreshing || !active) return;
+      refreshing = true;
+      await Promise.all(kinds.map(async kind => {
+        const snapshot = snapshots[kind];
+        if (snapshot && Date.now() - snapshot.savedAt < HEADER_MENU_CACHE_TTL) return;
+        try {
+          const response = await fetch(`/api/ci4/${kind}`, { cache: "no-store", signal: controller.signal });
+          const payload = await response.json();
+          if (!active || !response.ok || payload?.ok === false || !Array.isArray(payload?.data)) return;
+          const next = { items: headerMenuEntries(payload.data, kind), savedAt: Date.now() };
+          snapshots[kind] = next;
+          update(kind, next.items);
+          if (storage) storeHeaderMenuCache(storage, kind, next);
+        } catch { /* Keep the last successful menu during an API/network failure. */ }
+      }));
+      refreshing = false;
     };
-    Promise.all([loadEntries("specialities"), loadEntries("facilities")]).then(([specialityItems, facilityItems]) => {
-      if (active) {
-        setSpecialities(orderSpecialities(specialityItems));
-        setFacilities(facilityItems.filter(item => (item as MenuEntry & { is_active?: boolean }).is_active !== false));
-      }
-    });
-    return () => { active = false; };
-  }, []);
+    void refresh();
+    const timer = window.setInterval(refresh, HEADER_MENU_CACHE_TTL);
+    const onVisible = () => { if (document.visibilityState === "visible") void refresh(); };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => { active = false; controller.abort(); window.clearInterval(timer); document.removeEventListener("visibilitychange", onVisible); };
+  }, [initialMenu]);
 
   useEffect(() => {
     document.body.classList.toggle("drawer-open", openDrawer);
@@ -101,7 +122,7 @@ export function SiteHeader() {
 
   return (
     <>
-      <header className="site-header" onMouseLeave={closeMenus}>
+      <header id="arsh-site-header" className="site-header" onMouseLeave={closeMenus}>
         <div className="wrap">
           <Link className="logo" href="/"><img src={logo} alt="ARSH Super Speciality Hospital" /></Link>
           <nav className="main-nav" aria-label="Main navigation">

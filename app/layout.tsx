@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import homePage from "@/content/home.json";
-import { SiteHeader } from "@/components/SiteHeader";
+import { SharedSiteHeader } from "@/components/SharedSiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { siteFooterCss } from "@/lib/site-footer";
 import { ApiIconTheme } from "@/components/ApiIconTheme";
@@ -11,7 +11,19 @@ import { responsivePageSpacingCss } from "@/lib/site-layout";
 
 // The shared header must have its own base styles when a page scopes its CSS.
 const pageHeroMarker = homePage.css.indexOf("/* Hero slider */");
-const sharedHeaderCss = `${pageHeroMarker >= 0 ? homePage.css.slice(0, pageHeroMarker) : homePage.css}\n${siteNavigationCss}
+const baseCss = pageHeroMarker >= 0 ? homePage.css.slice(0, pageHeroMarker) : homePage.css;
+// Protect the Home header's styles from CSS bundled with legacy page templates.
+const headerBasics = baseCss.slice(baseCss.indexOf("/* Header */"), baseCss.indexOf("/* Search modal */"))
+  .replaceAll(".site-header", "#arsh-site-header")
+  .replace(/\.(logo|main-nav|menu-btn|search-btn)\b/g, "#arsh-site-header .$1");
+const headerButton = (baseCss.match(/\.btn-arsh\{[^}]+\}/)?.[0] || "").replace(".btn-arsh", "#arsh-site-header .header-cta");
+const sharedHeaderCss = `${baseCss}\n${headerBasics}\n${headerButton}
+#arsh-site-header,#drawer,#searchModal{--navy:#073d78;--navy-dark:#052f5e;--blue:#1267bd;--red:#d7192e;--pale:#eef7fd;--line:#dce9f4;--muted:#5f7387;font-family:'DM Sans',Arial,sans-serif;font-size:1rem;line-height:1.5;letter-spacing:normal;color:#173c63}
+#arsh-site-header .wrap{box-sizing:border-box;width:100%;max-width:1320px;margin-inline:auto;padding-inline:1.25rem}
+@media(min-width:1920px){#arsh-site-header .wrap{max-width:1560px}}
+@media(min-width:2560px){#arsh-site-header .wrap{max-width:1900px}}
+@media(min-width:3200px){#arsh-site-header .wrap{max-width:2200px}}
+${siteNavigationCss}
 body img.doctor-photo{object-fit:contain!important;object-position:center;transform:none!important}
 body .doctor-card{position:relative;isolation:isolate}
 body .doctor-card .doctor-profile-link{position:static;transform:none}
@@ -42,7 +54,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body>
         <ApiIconTheme />
-        <SiteHeader />
+        <SharedSiteHeader />
         {children}
         <SiteFooter />
         <MobileBottomBar />
