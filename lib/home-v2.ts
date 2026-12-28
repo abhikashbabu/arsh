@@ -84,7 +84,7 @@ export function renderHomeV2(data: HomeData, now = Date.now()) {
     DOCTOR_COUNT: "23",
   };
   let body = template.body.replace(/<!--ARSH:([A-Z_]+)-->/g, (_marker, name: string) => slots[name] || "").replace("Doctors in our team", "Featured doctors");
-  body = body.replace('<button class="gtab" data-fc="1">By concern</button>', `<a class="gtab fc-ai-link" href="${ARSH_AI_URL}" target="_blank" rel="noopener noreferrer" aria-label="By concern — visit www.arshhospitals.ai (opens in a new tab)">By concern <span aria-hidden="true">↗</span></a>`);
+  body = body.replace(/<a class="cn( help)?"[^>]*>/g, (_opening, help: string | undefined) => `<a class="cn${help || ""}" href="${ARSH_AI_URL}" target="_blank" rel="noopener noreferrer">`);
   if (sliders.length) body = body.replace("<main>", '<main><h1 class="visually-hidden">ARSH Super Speciality Hospital, Gaya</h1>');
   if (hasNewNewsMedia(data.newsMedia || {}, now)) {
     body = body.replace('<b>News &amp; Media</b>', `<b class="news-fresh-title">News &amp; Media ${newsNewBadge}</b>`)
