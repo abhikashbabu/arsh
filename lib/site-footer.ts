@@ -2,13 +2,23 @@ import home from "@/content/home-v2.json";
 import { escapeHtml as esc, type Ci4Speciality } from "@/lib/server-page-data";
 import type { HomeFacility } from "@/lib/home-v2";
 
+const socialLinks = [
+  { name: "Facebook", icon: "facebook", url: "https://www.facebook.com/arshsuperspeciality" },
+  { name: "X / Twitter", icon: "twitter-x", url: "https://twitter.com/arshhospital" },
+  { name: "Instagram", icon: "instagram", url: "https://www.instagram.com/arshsuperspeciality/" },
+  { name: "LinkedIn", icon: "linkedin", url: "https://www.linkedin.com/company/74732897/" },
+  { name: "YouTube", icon: "youtube", url: "https://www.youtube.com/channel/UCnWo3_GGwVhdDN7zBaAiFIQ" },
+];
+
 export function renderSiteFooter(specialities: Ci4Speciality[], facilities: HomeFacility[]) {
   const template = home.body.match(/<footer\b[\s\S]*?<\/footer>/i)?.[0] || "";
   const wave = home.body.match(/<div class="wave"[^>]*>[\s\S]*?<\/div>/i)?.[0] || "";
   const departments = `<div><strong>Departments</strong>${specialities.slice(0, 8).map(item => `<p><a href="/specialities/${encodeURIComponent(item.slug)}">${esc(item.title || item.name || item.slug)}</a></p>`).join("")}<p><a href="/specialities">All specialities →</a></p></div>`;
   const services = `<div><strong>Facilities &amp; services</strong>${facilities.filter(item => item.is_active !== false).map(item => `<p><a href="/facilities/${encodeURIComponent(item.slug)}">${esc(item.title)}</a></p>`).join("")}<p><a href="/facilities">All facilities →</a></p><p><a href="/doctors">Our doctors</a></p><p><a href="/contact">Contact our team</a></p></div>`;
+  const socials = `<nav class="foot-social" aria-label="Follow ARSH on social media">${socialLinks.map(link => `<a href="${esc(link.url)}" target="_blank" rel="noopener noreferrer" title="${esc(link.name)}" aria-label="ARSH on ${esc(link.name)} (opens in a new tab)"><i class="bi bi-${link.icon}" aria-hidden="true"></i></a>`).join("")}</nav>`;
   return wave + template.replace("<!--ARSH:FOOTER_DEPARTMENTS-->", departments)
     .replace("<!--ARSH:FOOTER_FACILITIES-->", services)
+    .replace(/(<div class="foot-brand">[\s\S]*?)(<\/div>)/, (_match, brand: string, closing: string) => brand + socials + closing)
     .replace('href="#stories"', 'href="/patient-stories"')
     .replace('href="#doctors"', 'href="/doctors"')
     .replace('<p><a href="/international-patients">International Patients</a></p>', '<p><a href="/international-patients">International Patients</a></p><p><a href="/careers">Careers</a></p><p><a href="/blog">Blog</a></p>')
@@ -34,6 +44,11 @@ body .shared-site-footer .foot-grid a{display:inline-block;padding:3px 0}
 body .shared-site-footer a:hover{color:#fff}
 body .shared-site-footer a:focus-visible{outline:2px solid #dd9b39;outline-offset:4px;border-radius:2px}
 body .shared-site-footer .home-static-icon{display:inline-block;vertical-align:-.125em;line-height:1;font-style:normal}
+body .shared-site-footer .foot-social{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+body .shared-site-footer .foot-social a{display:grid;place-items:center;flex:none;width:38px;height:38px;padding:0;border:1px solid rgba(255,255,255,.3);border-radius:50%;background:rgba(255,255,255,.08);color:#fff;font-size:17px;line-height:1;transition:background .2s,border-color .2s,transform .2s}
+body .shared-site-footer .foot-social a:hover{background:#d7192e;border-color:#d7192e;color:#fff;transform:translateY(-2px)}
+body .shared-site-footer .foot-social i{line-height:1}
+@media(prefers-reduced-motion:reduce){body .shared-site-footer .foot-social a{transition:none}}
 body .shared-site-footer .foot-bottom{border-top:1px solid rgba(255,255,255,.12);padding-top:16px;color:#dbe6f3;font-size:13px;text-align:center}
 body .shared-site-footer .foot-bottom a{color:#fff;font-size:13px;font-weight:700}
 @media(min-width:992px){body .shared-site-footer .wrap{width:calc(100% - var(--site-content-inset,80px) - var(--site-content-inset,80px))}}
