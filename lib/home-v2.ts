@@ -6,9 +6,10 @@ import { getHeaderMenuIcon } from "@/lib/header-menu-icon";
 import { patientStoryCard } from "@/lib/patient-story-card";
 import type { PatientStory } from "@/lib/speciality-page";
 import type { DoctorProfileData } from "@/lib/doctor-profile";
+import { hasNewNewsMedia, newsNewBadge, newsHighlightCss, type NewsMediaData } from "@/lib/news-media-page";
 
 export type HomeFacility = { id: string | number; slug: string; title: string; bottom_subheading?: string; banner_url?: string; is_active?: boolean };
-type HomeData = { specialities: Ci4Speciality[]; doctors: DoctorProfileData[]; finderDoctors?: DoctorProfileData[]; facilities: HomeFacility[]; blogs: Ci4Blog[]; stories: PatientStory[]; sliders: Ci4Slider[] };
+type HomeData = { specialities: Ci4Speciality[]; doctors: DoctorProfileData[]; finderDoctors?: DoctorProfileData[]; facilities: HomeFacility[]; blogs: Ci4Blog[]; stories: PatientStory[]; sliders: Ci4Slider[]; newsMedia?: NewsMediaData };
 const title = (item: Ci4Speciality) => item.title || item.name || item.slug;
 const empty = (label: string, href: string) => `<p class="feed-empty">${esc(label)} <a href="${href}">Explore more →</a></p>`;
 const plain = (text = "", limit = 125) => {
@@ -59,7 +60,7 @@ function connectTemplateLinks(body: string, specialities: Ci4Speciality[], facil
   });
 }
 
-export function renderHomeV2(data: HomeData) {
+export function renderHomeV2(data: HomeData, now = Date.now()) {
   const { blogs, stories, sliders } = data;
   const specialities = orderSpecialities(data.specialities);
   const doctors = orderDoctors(data.doctors);
@@ -83,10 +84,15 @@ export function renderHomeV2(data: HomeData) {
   };
   let body = template.body.replace(/<!--ARSH:([A-Z_]+)-->/g, (_marker, name: string) => slots[name] || "").replace("Doctors in our team", "Featured doctors");
   if (sliders.length) body = body.replace("<main>", '<main><h1 class="visually-hidden">ARSH Super Speciality Hospital, Gaya</h1>');
+  if (hasNewNewsMedia(data.newsMedia || {}, now)) {
+    body = body.replace('<b>News &amp; Media</b>', `<b class="news-fresh-title">News &amp; Media ${newsNewBadge}</b>`)
+      .replace('<button class="gtab" data-g="2">News &amp; Events</button>', `<button class="gtab" data-g="2">News &amp; Events ${newsNewBadge}</button>`);
+  }
   return connectTemplateLinks(body, specialities, facilities);
 }
 
 export const homeV2Css = `
+${newsHighlightCss}
 .source-page-home-v2{min-width:0;overflow-x:clip}
 .source-page-home-v2 .wrap{width:calc(100% - 40px);max-width:1500px;margin-inline:auto;padding-inline:0}
 .source-page-home-v2 .wrap.appt{padding-inline:clamp(20px,3vw,44px)}
