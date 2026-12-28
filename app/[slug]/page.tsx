@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import blog from "@/content/blog.json";
 import blogDetail from "@/content/blog-detail.json";
-import doctors from "@/content/doctors.json";
 import bookAppointment from "@/content/book-appointment.json";
 import facilities from "@/content/facilities.json";
 import angiography from "@/content/angiography.json";
@@ -19,7 +18,6 @@ import { updateAboutSpecialityLinks } from "@/lib/about-page-links";
 const pages = {
   blog,
   "blog-detail": blogDetail,
-  doctors,
   "book-appointment": bookAppointment,
   facilities,
   angiography,
