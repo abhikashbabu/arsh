@@ -70,6 +70,19 @@ export async function getSpecialityList(): Promise<SpecialityItem[]> {
   }
 }
 
+export type SpecialityConcerns = { items: string[]; unavailable: boolean };
+
+export async function getSpecialityConcerns(specialityId: string | number): Promise<SpecialityConcerns> {
+  try {
+    const data = await getCi4(`specialities/${encodeURIComponent(String(specialityId))}/concerns`);
+    if (!data || String(data.speciality_id) !== String(specialityId) || !Array.isArray(data.concerns)) return { items: [], unavailable: true };
+    const items = data.concerns.filter((value: unknown): value is string => typeof value === "string").map((value: string) => value.trim()).filter(Boolean);
+    return { items: [...new Set<string>(items)], unavailable: false };
+  } catch {
+    return { items: [], unavailable: true };
+  }
+}
+
 export async function getSpecialityDoctors(specialityId: string | number): Promise<SpecialityDoctor[]> {
   try {
     const data = await getCi4(`doctors?speciality_id=${encodeURIComponent(String(specialityId))}&per_page=100&page=1`);
@@ -342,14 +355,27 @@ function renderPatientStories(stories: PatientStory[], item: SpecialityItem) {
   return `<section class="section soft-bg pt-5" id="testimonials"><div class="wrap"><div class="d-flex justify-content-between align-items-end mb-4"><div><div class="kicker">Patient stories</div><h2 class="title">What Our ${esc(titleOf(item))} Patients in Gaya Say</h2></div><a class="fw-semibold small d-none d-sm-inline text-nowrap" href="/patient-stories">View all videos <i class="bi bi-arrow-right"></i></a></div><div class="cx"><button class="cx-btn prev" aria-label="Previous"><i class="bi bi-chevron-left"></i></button><div class="row row-cols-2 row-cols-lg-4 snap">${body}</div><button class="cx-btn next" aria-label="Next"><i class="bi bi-chevron-right"></i></button></div></div></section>`;
 }
 
-export function renderSpecialityBody(body: string, item: SpecialityItem, doctors: SpecialityDoctor[] = [], stories: PatientStory[] = []) {
+function updateConsultationSection(body: string, item: SpecialityItem, concerns: SpecialityConcerns) {
+  const name = titleOf(item).trim(), article = /^[aeiou]/i.test(name) ? "an" : "a";
+  const hasConcerns = concerns.items.length > 0;
+  const help = concerns.unavailable ? "Concerns are temporarily unavailable. Please describe your concern in the message below." : "Please describe your concern in the message below.";
+  return body.replace(/<section\b(?=[^>]*\bid="contact")[^>]*>[\s\S]*?<\/section>/i, section => section
+    .replace(/(<h2\b[^>]*>)[\s\S]*?(<\/h2>)/i, (_, opening, closing) => `${opening}Book ${article} ${esc(name)} Consultation in Gaya${closing}`)
+    .replace(/<form\b[^>]*\bid="form"[^>]*>/i, `<form class="form-box" id="form" action="/api/ci4/enquiries" method="post" data-speciality-id="${esc(item.id)}" data-speciality-name="${esc(name)}"><input type="hidden" name="speciality_id" value="${esc(item.id)}">`)
+    .replace('id="fn"', 'id="fn" name="name" autocomplete="name" maxlength="120"')
+    .replace('id="fp"', 'id="fp" name="phone" autocomplete="tel" maxlength="20"')
+    .replace('id="fm"', 'id="fm" name="message" maxlength="5000"')
+    .replace(/<select\b[^>]*\bid="fc"[^>]*>[\s\S]*?<\/select>/i, `<select class="form-select" id="fc" name="concern"${hasConcerns ? " required" : ' disabled aria-describedby="speciality-concern-help"'}><option value="">${hasConcerns ? "Select your concern" : "Describe your concern in Message"}</option>${concerns.items.map(value => `<option value="${esc(value)}">${esc(value)}</option>`).join("")}</select>${hasConcerns ? "" : `<p class="small text-secondary mt-2 mb-0" id="speciality-concern-help">${help}</p>`}`));
+}
+
+export function renderSpecialityBody(body: string, item: SpecialityItem, doctors: SpecialityDoctor[] = [], stories: PatientStory[] = [], concerns: SpecialityConcerns = { items: [], unavailable: false }) {
   const apiContent = item.content || {};
   const hasContent = Object.values(apiContent).some(value => value && (Array.isArray(value) ? value.length > 0 : typeof value === "object" ? Object.keys(value).length > 0 : Boolean(value)));
   if (!hasContent && titleOf(item).toLowerCase().includes("orthop")) {
     let template = sectionByClass(body, "page-hero", renderBanner(apiContent.banner || {}, item));
     template = sectionById(template, "doctors", renderDoctors(doctors, item));
     template = sectionById(template, "testimonials", renderPatientStories(stories, item));
-    return template;
+    return updateConsultationSection(template, item, concerns);
   }
   const content = mergeApiContent(specialityFallback(item), apiContent);
   let result = sectionByClass(body, "page-hero", renderBanner(content.banner || {}, item));
@@ -368,5 +394,5 @@ export function renderSpecialityBody(body: string, item: SpecialityItem, doctors
   const approachHtml = genericSection("approach", content.approach, "Our approach");
   result = result.replace(/<section class="section">[\s\S]*?<\/section>/i, approachHtml);
   result = sectionById(result, "faq", renderFaqs(list(content.faqs), item));
-  return result;
+  return updateConsultationSection(result, item, concerns);
 }

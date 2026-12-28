@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { SourcePage } from "@/components/SourcePage";
 import { InlinePatientStories } from "@/components/InlinePatientStories";
 import orthopaedicsPage from "@/content/orthopedic-doctor-in-gaya-bihar.json";
-import { getRelevantPatientStories, getSpeciality, getSpecialityDoctors, getSpecialityList, renderSpecialityBody, specialityMetadata, specialityHighlightsCss } from "@/lib/speciality-page";
+import { getRelevantPatientStories, getSpeciality, getSpecialityConcerns, getSpecialityDoctors, getSpecialityList, renderSpecialityBody, specialityMetadata, specialityHighlightsCss } from "@/lib/speciality-page";
 
 export const revalidate = 60;
 
@@ -22,18 +22,19 @@ export default async function SpecialityDetailRoute({ params }: Props) {
   const fallback = !item ? (await getSpecialityList()).find(speciality => speciality.slug === slug) || null : null;
   const speciality = item || fallback;
   if (speciality) {
-    const [doctors, stories] = await Promise.all([
+    const [doctors, stories, concerns] = await Promise.all([
       getSpecialityDoctors(speciality.id),
       getRelevantPatientStories(speciality.slug, speciality.id),
+      getSpecialityConcerns(speciality.id),
     ]);
     const data = {
       ...orthopaedicsPage,
       title: speciality.seo?.seo_title || speciality.title || speciality.name || orthopaedicsPage.title,
-      body: renderSpecialityBody(orthopaedicsPage.body, speciality, doctors, stories),
+      body: renderSpecialityBody(orthopaedicsPage.body, speciality, doctors, stories, concerns),
       css: `${orthopaedicsPage.css}\n.api-section-image{width:100%;height:180px;object-fit:cover;border-radius:14px}.ico img{width:32px;height:32px;object-fit:contain;flex:none}.video video{width:100%;height:100%;object-fit:cover;background:#071b2c}\n${specialityHighlightsCss}`,
       slug: orthopaedicsPage.slug,
     };
-    return <><SourcePage data={data} /><InlinePatientStories key={speciality.slug} /></>;
+    return <><SourcePage key={`speciality-page-${speciality.slug}`} data={data} /><InlinePatientStories key={speciality.slug} /></>;
   }
   notFound();
 }

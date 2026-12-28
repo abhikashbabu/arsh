@@ -1,50 +1,67 @@
 (function () {
-  const runPage = function () {
-    ;(function () {
-    /* Mobile drawer */
-    const menuBtn=document.getElementById("menuBtn");
-    const setDrawer=o=>{document.body.classList.toggle("drawer-open",o);menuBtn.setAttribute("aria-expanded",o)};
-    menuBtn.addEventListener("click",()=>setDrawer(true));
-    document.getElementById("drawerClose").addEventListener("click",()=>setDrawer(false));
-    document.getElementById("scrim").addEventListener("click",()=>setDrawer(false));
-    document.querySelectorAll("#drawer a").forEach(a=>a.addEventListener("click",()=>setDrawer(false)));
-    window.__arshRegisterEvent(document, "keydown",e=>{if(e.key==="Escape")setDrawer(false)});
-    
-    /* Search modal */
-    (()=>{
-      const b=document.getElementById("searchBtn"),m=document.getElementById("searchModal"),i=document.getElementById("searchInput");
-      const set=o=>{m.classList.toggle("open",o);b.setAttribute("aria-expanded",o);document.body.style.overflow=o?"hidden":"";if(o)setTimeout(()=>i.focus(),30);};
-      b.addEventListener("click",()=>set(true));
-      document.getElementById("searchClose").addEventListener("click",()=>set(false));
-      m.addEventListener("click",e=>{if(e.target===m)set(false)});
-      window.__arshRegisterEvent(document, "keydown",e=>{if(e.key==="Escape")set(false)});
-      m.querySelectorAll(".sm-chips button").forEach(c=>c.addEventListener("click",()=>{i.value=c.textContent;i.focus();}));
-    })();
-    
-    /* Mobile carousels (arrows) */
-    document.querySelectorAll(".cx").forEach(cx=>{
-      const t=cx.querySelector(".snap"),p=cx.querySelector(".prev"),n=cx.querySelector(".next");
-      const upd=()=>{p.disabled=t.scrollLeft<=2;n.disabled=t.scrollLeft+t.clientWidth>=t.scrollWidth-2;};
-      p.addEventListener("click",()=>t.scrollBy({left:-t.clientWidth,behavior:"smooth"}));
-      n.addEventListener("click",()=>t.scrollBy({left:t.clientWidth,behavior:"smooth"}));
-      t.addEventListener("scroll",upd,{passive:true});window.__arshRegisterEvent(window, "resize",upd);upd();
-    });
-    
-    /* NOTE for dev: this form has no backend yet. Connect the submit handler to your
-       CRM / WhatsApp / email endpoint before going live. Right now it only shows a
-       client-side message and nothing is sent. */
-    document.getElementById("form").addEventListener("submit",e=>{
-      e.preventDefault();
-      document.getElementById("success").classList.remove("d-none");
-    });
-    })();
+  const root = document.querySelector('.source-page-orthopedic-doctor-in-gaya-bihar');
+  if (!root) return;
+  const controller = new AbortController();
+  let disposed = false, submitting = false;
+  const listen = (target, event, handler, options = {}) => target?.addEventListener(event, handler, { ...options, signal: controller.signal });
+
+  // The shared React header owns its menus; this script only controls this page.
+  root.querySelectorAll('.cx').forEach(carousel => {
+    const track = carousel.querySelector('.snap'), previous = carousel.querySelector('.prev'), next = carousel.querySelector('.next');
+    if (!track || !previous || !next) return;
+    const update = () => { previous.disabled = track.scrollLeft <= 2; next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2; };
+    listen(previous, 'click', () => track.scrollBy({ left: -track.clientWidth, behavior: 'smooth' }));
+    listen(next, 'click', () => track.scrollBy({ left: track.clientWidth, behavior: 'smooth' }));
+    listen(track, 'scroll', update, { passive: true });
+    listen(window, 'resize', update);
+    update();
+  });
+
+  const form = root.querySelector('#form'), status = root.querySelector('#success');
+  const showStatus = (message, error) => {
+    if (!status || disposed) return;
+    status.textContent = message;
+    status.classList.remove('d-none', 'alert-success', 'alert-danger');
+    status.classList.add(error ? 'alert-danger' : 'alert-success');
+    status.setAttribute('role', error ? 'alert' : 'status');
   };
-  if (window.bootstrap) {
-    runPage();
-    return;
+  const phoneInput = form?.querySelector('[name="phone"]');
+  listen(phoneInput, 'input', () => phoneInput.setCustomValidity(''));
+  listen(form, 'submit', async event => {
+    event.preventDefault();
+    if (submitting) return;
+    const fields = new FormData(form), name = String(fields.get('name') ?? form.querySelector('#fn')?.value ?? '').trim(), phone = String(fields.get('phone') ?? form.querySelector('#fp')?.value ?? '').trim();
+    if (phoneInput) phoneInput.setCustomValidity(!/^\+?[\d\s().-]+$/.test(phone) || !/^\d{10,15}$/.test(phone.replace(/\D/g, '')) ? 'Please enter a valid phone number.' : '');
+    if (!form.reportValidity()) return;
+    if (!name) { showStatus('Please enter your full name.', true); form.querySelector('#fn')?.focus(); return; }
+    const specialityId = form.dataset.specialityId || '', specialityName = form.dataset.specialityName || 'Specialist';
+    const concern = String(fields.get('concern') ?? form.querySelector('#fc')?.value ?? '').trim(), message = String(fields.get('message') ?? form.querySelector('#fm')?.value ?? '').trim();
+    const button = form.querySelector('[type="submit"]'), original = button.innerHTML;
+    submitting = true; button.disabled = true; button.textContent = 'Sending appointment request…'; form.setAttribute('aria-busy', 'true'); status?.classList.add('d-none');
+    try {
+      await window.ArshApi.post('enquiries', {
+        name, phone, email: '', speciality_id: specialityId || undefined, concern,
+        subject: `${specialityName} consultation request`,
+        message: [`Speciality: ${specialityName}`, specialityId ? `Speciality ID: ${specialityId}` : '', concern ? `Concern: ${concern}` : '', message].filter(Boolean).join('\n'),
+      });
+      if (!disposed) {
+        form.reset();
+        showStatus('Thank you. Your appointment request has been sent. Our patient care team will contact you to confirm availability.', false);
+      }
+    } catch (error) {
+      showStatus(error?.message || 'Unable to send your request. Please try again or call the hospital.', true);
+    } finally {
+      submitting = false;
+      if (!disposed) { button.disabled = false; button.innerHTML = original; form.removeAttribute('aria-busy'); }
+    }
+  });
+
+  // FAQs still use Bootstrap; loading it must not delay the appointment form.
+  if (!window.bootstrap && !document.querySelector('script[src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"]')) {
+    const script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js';
+    script.async = true;
+    document.head.appendChild(script);
   }
-  const bootstrapScript = document.createElement("script");
-  bootstrapScript.src = "https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js";
-  bootstrapScript.onload = runPage;
-  document.head.appendChild(bootstrapScript);
+  window.__arshPageScriptCleanup = () => { disposed = true; controller.abort(); };
 })();
