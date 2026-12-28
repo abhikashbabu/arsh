@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { ARSH_AI_URL } from "@/lib/site-links";
 import { getFacilityMenuIcon, getHeaderMenuIcon } from "@/lib/header-menu-icon";
 import { HEADER_MENU_CACHE_TTL, headerMenuEntries, readHeaderMenuCache, storeHeaderMenuCache, type HeaderMenuData, type HeaderMenuEntry as MenuEntry, type HeaderMenuKind, type HeaderMenuSnapshot } from "@/lib/header-menu-cache";
 
@@ -122,6 +123,13 @@ export function SiteHeader({ initialMenu }: { initialMenu: HeaderMenuData }) {
 
   return (
     <>
+      <a id="arsh-ai-strip" href={ARSH_AI_URL} target="_blank" rel="noopener noreferrer" aria-label="Visit www.arshhospitals.ai (opens in a new tab)">
+        <span className="ai-strip-track" aria-hidden="true">
+          {[0, 1].map(group => <span className="ai-strip-group" key={group}>
+            {[0, 1, 2, 3].map(item => <span key={item}>www.arshhospitals.ai <span className="ai-strip-arrow">↗</span></span>)}
+          </span>)}
+        </span>
+      </a>
       <header id="arsh-site-header" className="site-header" onMouseLeave={closeMenus}>
         <div className="wrap">
           <Link className="logo" href="/"><img src={logo} alt="ARSH Super Speciality Hospital" /></Link>

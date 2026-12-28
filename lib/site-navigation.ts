@@ -51,6 +51,15 @@ export function stripLegacySiteChrome(body: string) {
 }
 
 export const siteNavigationCss = `
+#arsh-ai-strip{display:block;position:relative;height:26px;overflow:hidden;background:#d7192e;color:#fff;font-family:'DM Sans',Arial,sans-serif;font-size:11.5px;font-weight:700;line-height:26px;letter-spacing:.025em;text-decoration:none}
+#arsh-ai-strip .ai-strip-track{display:flex;width:max-content;animation:arsh-ai-ticker 42s linear infinite}
+#arsh-ai-strip .ai-strip-group{display:flex;align-items:center;justify-content:space-around;gap:clamp(36px,6vw,100px);min-width:100vw;padding-inline:24px;box-sizing:border-box}
+#arsh-ai-strip .ai-strip-group>span{flex:none;white-space:nowrap}
+#arsh-ai-strip .ai-strip-arrow{display:inline-block;margin-left:8px;color:#fff}
+#arsh-ai-strip:hover .ai-strip-track,#arsh-ai-strip:focus-visible .ai-strip-track{animation-play-state:paused}
+#arsh-ai-strip:focus-visible{outline:2px solid #fff;outline-offset:-3px}
+@keyframes arsh-ai-ticker{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){#arsh-ai-strip .ai-strip-track{animation:none}}
 html:root{--header-h:94px}
 .site-header{position:sticky;top:0;z-index:1030;isolation:isolate}
 .site-header>.wrap{height:var(--header-h);gap:.7rem}

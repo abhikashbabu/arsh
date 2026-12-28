@@ -7,7 +7,8 @@ import { siteFooterCss } from "@/lib/site-footer";
 import { ApiIconTheme } from "@/components/ApiIconTheme";
 import { MobileBottomBar, mobileBottomBarCss } from "@/components/MobileBottomBar";
 import { siteNavigationCss } from "@/lib/site-navigation";
-import { responsivePageSpacingCss } from "@/lib/site-layout";
+import { backToTopCss, responsivePageSpacingCss } from "@/lib/site-layout";
+import { BackToTop } from "@/components/BackToTop";
 
 // The shared header must have its own base styles when a page scopes its CSS.
 const pageHeroMarker = homePage.css.indexOf("/* Hero slider */");
@@ -31,6 +32,7 @@ body .doctor-card .doctor-profile-link::after{content:"";position:absolute;inset
 body .doctor-card a:not(.doctor-profile-link),body .doctor-card button{position:relative;z-index:2}
 body .doctor-card:has(.doctor-profile-link:focus-visible){outline:3px solid #073d78;outline-offset:3px}
 ${mobileBottomBarCss}
+${backToTopCss}
 ${responsivePageSpacingCss}
 ${siteFooterCss}
 `;
@@ -58,6 +60,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         {children}
         <SiteFooter />
         <MobileBottomBar />
+        <BackToTop />
       </body>
     </html>
   );
