@@ -1,10 +1,10 @@
 (function () {
 const api=window.ArshApi,$=id=>document.getElementById(id),esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const inr=value=>"₹"+Number(value||0).toLocaleString("en-IN"),pad=value=>String(value).padStart(2,"0");
+const inr=value=>value==null?"—":"₹"+Number(value).toLocaleString("en-IN"),pad=value=>String(value).padStart(2,"0");
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;};
 const formatDate=value=>value?new Date(value+"T00:00:00").toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short",year:"numeric"}):"-";
 const formatTime=value=>{const [hour,minute]=String(value||"").split(":").map(Number),date=new Date();date.setHours(hour||0,minute||0,0,0);return date.toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"});};
-const specSel=$("pSpec"),docSel=$("pDoc"),dateInput=$("pDate"),form=$("bookForm"),typeSelect=document.createElement("select");
+const specSel=$("pSpec"),docSel=$("pDoc"),dateInput=$("pDate"),form=$("bookForm");
 docSel.required=true;
 const doctorLabel=document.querySelector('label[for="pDoc"]');if(doctorLabel)doctorLabel.innerHTML='Doctor / <span lang="hi">डॉक्टर</span>';
 let specialities=[],doctors=[],slots=[],hospitalConfig={payment_method:"pay_at_hospital",max_advance_days:90},selectedSlot="",currentBooking=null;
@@ -14,10 +14,10 @@ const paymentCard=form.querySelector('input[name="payType"]')?.closest(".fcard")
 if(paymentCard){
   paymentCard.querySelector(".fhead h2").textContent="Consultation option / परामर्श का विकल्प";
   paymentCard.querySelector(".fhead small").textContent="Consultation charges are paid at the hospital. / परामर्श शुल्क अस्पताल में जमा करें।";
-  typeSelect.id="apptType";typeSelect.className="form-select";typeSelect.required=true;
-  typeSelect.innerHTML='<option value="normal">Standard consultation / सामान्य परामर्श</option>';
-  const row=paymentCard.querySelector(".row");row.innerHTML='<div class="col-md-8"><label class="form-label" for="apptType">Visit type / परामर्श का प्रकार</label></div><div class="col-md-8"></div>';
-  row.children[0].appendChild(typeSelect);row.children[1].innerHTML='<div class="pay-box"><span class="radio-dot"></span><span><b>Pay at hospital / अस्पताल में भुगतान</b><span class="d">Pay the consultation fee at reception. / परामर्श शुल्क रिसेप्शन पर जमा करें।</span><span class="amt" id="amtFull">₹0</span></span></div>';
+  const row=paymentCard.querySelector(".row");
+  row.innerHTML='<fieldset class="col-12 consultation-options"><legend class="form-label">Visit type / परामर्श का प्रकार</legend><div class="consultation-grid" id="consultationChoices"></div></fieldset><div class="col-12"><div class="consultation-payment-note"><i class="bi bi-hospital" aria-hidden="true"></i><div><b>Pay at hospital / अस्पताल में भुगतान</b><span>Pay the consultation fee at reception. / परामर्श शुल्क रिसेप्शन पर जमा करें।</span></div><strong id="amtFull">—</strong></div></div>';
+  renderConsultationOptions();
+  $("consultationChoices").addEventListener("change",updateSummary);
 }
 const summaryCard=$("payBtn").closest(".sum-card");
 summaryCard.querySelector(".test-note")?.remove();
@@ -27,9 +27,27 @@ $("payBtn").innerHTML='<i class="bi bi-calendar2-check me-2"></i>Request appoint
 summaryCard.querySelector(".secure").innerHTML='<i class="bi bi-shield-check"></i>Appointment details are sent securely / आपकी जानकारी सुरक्षित भेजी जाती है';
 document.querySelector(".page-hero p").textContent="Choose your doctor, check live availability and request an appointment. Pay the consultation fee at the hospital.";
 const processingModal=$("payModal");if(processingModal){processingModal.querySelector("h2").textContent="Submitting appointment / अनुरोध भेजा जा रहा है";processingModal.querySelector("p").textContent="Please wait while we save your request. / कृपया थोड़ी देर प्रतीक्षा करें।";}
+renderSlots();
 
 function selectedDoctor(){return doctors.find(doctor=>String(doctor.id)===docSel.value);}
-function selectedFee(){const doctor=selectedDoctor(),type=typeSelect.value;return Number(doctor?.fees?.[type]??doctor?.fees?.normal??0);}
+function selectedConsultationType(){return $("consultationChoices")?.querySelector('input:checked')?.value||"normal";}
+function consultationFee(doctor,type){const fee=doctor?.fees?.[type];return fee!=null&&String(fee).trim()!==""&&Number.isFinite(Number(fee))&&Number(fee)>=0?Number(fee):null;}
+function selectedFee(){return consultationFee(selectedDoctor(),selectedConsultationType());}
+function renderConsultationOptions(reset=false){
+  const box=$("consultationChoices");if(!box)return;
+  const doctor=selectedDoctor(),preferred=reset?"normal":selectedConsultationType();
+  const fees=doctor?.fees||{},keys=Object.keys(fees).filter(key=>consultationFee(doctor,key)!==null);
+  const order=["normal","premium","vip","emergency"];
+  const options=keys.length?[...order.filter(key=>keys.includes(key)),...keys.filter(key=>!order.includes(key))]:["normal"];
+  const selected=options.includes(preferred)?preferred:options[0];
+  const labels={normal:["Normal","सामान्य"],premium:["Premium","प्रीमियम"],vip:["VIP","वीआईपी"],emergency:["Emergency","आपातकालीन"]};
+  box.innerHTML=options.map((key,index)=>{
+    const [english,hindi]=labels[key]||[key.replace(/_/g," ").replace(/\b\w/g,c=>c.toUpperCase()),""];
+    const fee=consultationFee(doctor,key),id=`consultation-type-${index}`;
+    const price=fee!==null?inr(fee):doctor?"Fee confirmed at hospital / शुल्क अस्पताल में बताया जाएगा":"Choose a doctor to view fees / शुल्क देखने के लिए डॉक्टर चुनें";
+    return `<label class="consultation-choice" for="${id}"><input id="${id}" type="radio" name="consultationType" value="${esc(key)}" ${key===selected?"checked":""} ${doctor?"required":"disabled"}><span class="consultation-box"><span class="consultation-choice-top"><span><b>${esc(english)}</b>${hindi?`<small lang="hi">${esc(hindi)}</small>`:""}</span><span class="consultation-radio" aria-hidden="true"></span></span><span class="consultation-price${fee===null?" consultation-price-hint":""}">${esc(price)}</span></span></label>`;
+  }).join("");
+}
 function slotValue(){return selectedSlot;}
 function updateSummary(){
   const doctor=selectedDoctor(),slot=slotValue();
@@ -63,16 +81,13 @@ async function loadDoctors(){
   docSel.innerHTML='<option value="">Select a doctor / डॉक्टर चुनें</option>'+doctors.map(doctor=>`<option value="${esc(doctor.id)}">${esc(doctor.name)}${doctor.status?` — ${esc(doctor.status)}`:""}</option>`).join("");
   if(selectedId&&doctors.some(doctor=>String(doctor.id)===selectedId))docSel.value=selectedId;
   docSel.disabled=false;
-  const keys=[...new Set(doctors.flatMap(doctor=>Object.keys(doctor.fees||{})))];
-  const options=keys.length?keys:["normal"];
-  const visitLabels={normal:"Normal / सामान्य",premium:"Premium / प्रीमियम",vip:"VIP / वीआईपी",emergency:"Emergency / आपातकालीन"};
-  typeSelect.innerHTML=options.map(key=>`<option value="${esc(key)}">${esc(visitLabels[key]||key.replace(/_/g," ").replace(/\b\w/g,c=>c.toUpperCase()))}</option>`).join("");
+  renderConsultationOptions(true);
   updateSummary();
 }
 
-specSel.addEventListener("change",async()=>{docSel.value="";dateInput.value="";renderSlots();try{await loadDoctors();}catch(error){docSel.innerHTML='<option value="">Doctors could not be loaded / डॉक्टर की जानकारी नहीं मिल पाई</option>';docSel.disabled=true;}});
-docSel.addEventListener("change",()=>{renderSlots();updateSummary();});
-dateInput.addEventListener("change",renderSlots);typeSelect.addEventListener("change",updateSummary);
+specSel.addEventListener("change",async()=>{docSel.value="";dateInput.value="";renderConsultationOptions(true);renderSlots();try{await loadDoctors();}catch(error){docSel.innerHTML='<option value="">Doctors could not be loaded / डॉक्टर की जानकारी नहीं मिल पाई</option>';docSel.disabled=true;}});
+docSel.addEventListener("change",()=>{renderConsultationOptions(true);renderSlots();updateSummary();});
+dateInput.addEventListener("change",renderSlots);
 ["pName","pMobile","pAge","pGender"].forEach(id=>$(id).addEventListener("input",updateSummary));
 $("pMobile").addEventListener("input",event=>{event.target.value=event.target.value.replace(/\D/g,"").slice(0,10);});
 dateInput.min=today();
@@ -95,13 +110,13 @@ form.addEventListener("submit",async event=>{
   if(!form.checkValidity()||!selectedSlot){const invalid=form.querySelector(":invalid")||$("slotBox");invalid.scrollIntoView({behavior:"smooth",block:"center"});invalid.focus?.({preventScroll:true});return;}
   const doctor=selectedDoctor();if(!doctor){messageBox("Choose a doctor before requesting an appointment. / कृपया पहले डॉक्टर चुनें।",true);return;}
   const email=$("pEmail").value.trim();
-  const request={doctor_id:Number(doctor.id),date:dateInput.value,start:selectedSlot,name:$("pName").value.trim(),...(email?{email}:{}),phone:$("pMobile").value.trim(),age:Number($("pAge").value),gender:$("pGender").value,type:typeSelect.value||"normal",consent:$("consent").checked,payment_method:hospitalConfig.payment_method||"pay_at_hospital"};
+  const request={doctor_id:Number(doctor.id),date:dateInput.value,start:selectedSlot,name:$("pName").value.trim(),...(email?{email}:{}),phone:$("pMobile").value.trim(),age:Number($("pAge").value),gender:$("pGender").value,type:selectedConsultationType(),consent:$("consent").checked,payment_method:hospitalConfig.payment_method||"pay_at_hospital"};
   const button=$("payBtn"),old=button.innerHTML;button.disabled=true;button.innerHTML='<span class="spinner-border spinner-border-sm me-2"></span>Sending appointment… / अनुरोध भेजा जा रहा है…';$("bookingMessage")?.remove();
   try{const response=await api.post("appointments",request);showThanks(response,request);}
   catch(error){messageBox(error.message||"Appointment could not be saved. Please try again or call the hospital. / अनुरोध नहीं भेजा जा सका। दोबारा कोशिश करें या अस्पताल से संपर्क करें।",true);}
   finally{button.disabled=false;button.innerHTML=old;}
 });
-$("newBooking").addEventListener("click",()=>{currentBooking=null;form.reset();form.classList.remove("was-validated");$("bookingMessage")?.remove();specSel.value="";docSel.disabled=true;docSel.innerHTML='<option value="">Choose a speciality first / पहले विभाग चुनें</option>';dateInput.min=today();dateInput.value="";renderSlots();updateSummary();$("thanksView").classList.add("d-none");$("bookView").classList.remove("d-none");window.scrollTo({top:0,behavior:"smooth"});});
+$("newBooking").addEventListener("click",()=>{currentBooking=null;form.reset();form.classList.remove("was-validated");$("bookingMessage")?.remove();specSel.value="";docSel.disabled=true;docSel.innerHTML='<option value="">Choose a speciality first / पहले विभाग चुनें</option>';dateInput.min=today();dateInput.value="";renderConsultationOptions(true);renderSlots();updateSummary();$("thanksView").classList.add("d-none");$("bookView").classList.remove("d-none");window.scrollTo({top:0,behavior:"smooth"});});
 
 async function init(){
   try{

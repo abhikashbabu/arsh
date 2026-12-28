@@ -68,5 +68,31 @@ export const appointmentPageCss = `
 .source-page-book-appointment .sum-total>span,.source-page-book-appointment .sum-total>strong{flex:1;min-width:0}
 .source-page-book-appointment .sum-total>strong{text-align:right;font-size:.95rem;line-height:1.6}
 .source-page-book-appointment #payBtn{white-space:normal;line-height:1.6}
+.source-page-book-appointment .consultation-options{border:0;min-width:0;padding-block:0}
+.source-page-book-appointment .consultation-options legend{float:none;width:auto;padding:0;margin:0 0 10px;font-size:.8rem}
+.source-page-book-appointment .consultation-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.source-page-book-appointment .consultation-choice{position:relative;display:block;min-width:0;cursor:pointer}
+.source-page-book-appointment .consultation-choice>input{position:absolute;width:1px;height:1px;opacity:0}
+.source-page-book-appointment .consultation-box{display:flex;flex-direction:column;gap:14px;height:100%;min-height:112px;padding:16px;border:1.5px solid #d3e3f1;border-radius:14px;background:#fff;transition:background .15s,border-color .15s,box-shadow .15s}
+.source-page-book-appointment .consultation-choice-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.source-page-book-appointment .consultation-choice-top b{display:block;color:#073d78;font-size:.96rem;line-height:1.35}
+.source-page-book-appointment .consultation-choice-top small{display:block;margin-top:3px;color:#5f7387;font-size:.82rem;line-height:1.5}
+.source-page-book-appointment .consultation-radio{display:grid;place-items:center;flex:none;width:19px;height:19px;border:2px solid #b9d3ea;border-radius:50%;margin-top:2px}
+.source-page-book-appointment .consultation-price{display:block;margin-top:auto;color:#073d78;font:700 1.12rem/1.5 'DM Sans',sans-serif}
+.source-page-book-appointment .consultation-price-hint{color:#5f7387;font-size:.78rem;font-weight:400}
+.source-page-book-appointment .consultation-choice input:checked+.consultation-box{border-color:#1267bd;background:#eef7fd;box-shadow:0 0 0 2px rgba(18,103,189,.1)}
+.source-page-book-appointment .consultation-choice input:checked+.consultation-box .consultation-radio{border-color:#1267bd}
+.source-page-book-appointment .consultation-choice input:checked+.consultation-box .consultation-radio::after{content:"";width:9px;height:9px;border-radius:50%;background:#1267bd}
+.source-page-book-appointment .consultation-choice input:focus-visible+.consultation-box{outline:3px solid #073d78;outline-offset:3px}
+.source-page-book-appointment .consultation-choice input:disabled+.consultation-box{background:#f8fbfe;box-shadow:none;border-color:#d3e3f1}
+.source-page-book-appointment .consultation-choice:has(input:disabled){cursor:default;grid-column:1/-1}
+.source-page-book-appointment .consultation-payment-note{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border:1px solid #dce9f4;border-radius:14px;background:#f8fbfe;color:#073d78}
+.source-page-book-appointment .consultation-payment-note>i{font-size:22px;flex:none}
+.source-page-book-appointment .consultation-payment-note>div{flex:1;min-width:0}
+.source-page-book-appointment .consultation-payment-note b{display:block;font-size:.88rem}
+.source-page-book-appointment .consultation-payment-note div>span{display:block;margin-top:3px;color:#5f7387;font-size:.78rem;line-height:1.6}
+.source-page-book-appointment .consultation-payment-note>strong{flex:none;font-size:1rem}
+@media(max-width:575.98px){.source-page-book-appointment .consultation-grid{gap:10px}.source-page-book-appointment .consultation-box{padding:13px;min-height:108px}.source-page-book-appointment .consultation-choice-top{gap:6px}.source-page-book-appointment .consultation-choice-top b{font-size:.88rem}}
+@media(prefers-reduced-motion:reduce){.source-page-book-appointment .consultation-box{transition:none}}
 @media(max-width:575.98px){.source-page-book-appointment .fhead h2{font-size:1rem}.source-page-book-appointment .page-hero p{font-size:.95rem}}
 `;
