@@ -12,7 +12,7 @@
     const options = [...doctor.options].slice(1).map(option => option.cloneNode(true));
     listen(speciality, 'change', () => {
       const matching = options.filter(option => !speciality.value || option.dataset.specialityId === speciality.value);
-      doctor.replaceChildren(new Option(matching.length ? 'Select doctor' : 'No doctors listed', ''), ...matching.map(option => option.cloneNode(true)));
+      doctor.replaceChildren(new Option(window.ArshI18n.t(matching.length ? 'Select doctor' : 'No doctors listed'), ''), ...matching.map(option => option.cloneNode(true)));
     });
     listen(finder, 'submit', event => {
       event.preventDefault();
@@ -73,7 +73,7 @@
     expandedDoctors = !expandedDoctors;
     doctorGrid?.classList.toggle('open', expandedDoctors);
     moreDoctors.setAttribute('aria-expanded', String(expandedDoctors));
-    moreDoctors.textContent = expandedDoctors ? 'Show fewer doctors ↑' : 'Show more doctors ↓';
+    moreDoctors.textContent = window.ArshI18n.t(expandedDoctors ? 'Show fewer doctors ↑' : 'Show more doctors ↓');
   });
   root.querySelectorAll('[data-doctor-filter]').forEach(button => listen(button, 'click', () => {
     const filtered = button.dataset.doctorFilter !== 'all';
@@ -213,18 +213,18 @@
       const reason = selected?.selectedOptions[0]?.textContent || 'General enquiry';
       const message = callback ? `Callback request: ${reason}` : [`Appointment assistance request`, `Speciality: ${reason}`, `Preferred date: ${fields.get('date') || 'Please call to arrange'}`, String(fields.get('message') || '')].join('\n');
       status.style.display = 'none'; status.classList.remove('is-error');
-      submit.disabled = true; submit.textContent = 'Sending…';
+      submit.disabled = true; submit.textContent = window.ArshI18n.t('Sending…');
       try {
         await window.ArshApi.post('enquiries', { name: String(fields.get('name') || '').trim(), phone: String(fields.get('phone') || '').trim(), email: '', subject: callback ? reason : 'Appointment assistance', message });
         if (disposed) return;
-        status.textContent = callback ? 'Thank you. Your callback request has been sent to our patient care team.' : 'Thank you. Your request has been sent. Our team will contact you to confirm availability.';
+        status.textContent = window.ArshI18n.t(callback ? 'Thank you. Your callback request has been sent to our patient care team.' : 'Thank you. Your request has been sent. Our team will contact you to confirm availability.');
         form.reset();
       } catch (error) {
         if (disposed) return;
         status.classList.add('is-error');
-        status.textContent = error.message || 'Unable to send your request. Please try again or call the hospital.';
+        status.textContent = window.ArshI18n.t(error.message || 'Unable to send your request. Please try again or call the hospital.');
       } finally {
-        if (!disposed) { submit.disabled = false; submit.textContent = original; status.style.display = 'block'; }
+        if (!disposed) { submit.disabled = false; submit.textContent = window.ArshI18n.t(original); status.style.display = 'block'; }
       }
     });
   }

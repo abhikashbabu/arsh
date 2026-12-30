@@ -1,3 +1,4 @@
+import { localizedMetadata } from "@/lib/localized-metadata";
 import type { Metadata } from "next";
 import home from "@/content/home-v2.json";
 import { SourcePage } from "@/components/SourcePage";
@@ -6,7 +7,7 @@ import { getCi4, activeHomeSliders, type Ci4Slider } from "@/lib/server-page-dat
 import { renderHomeV2, homeV2Css } from "@/lib/home-v2";
 import { getDoctorDirectory } from "@/lib/doctor-directory";
 
-export const metadata: Metadata = { title: home.title, description: home.description };
+export async function generateMetadata():Promise<Metadata> { return localizedMetadata({ title: home.title, description: home.description }); }
 export const revalidate = 60;
 
 export default async function HomePage() {

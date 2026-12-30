@@ -1,10 +1,11 @@
+import { localizedMetadata } from "@/lib/localized-metadata";
 import type { Metadata } from "next";
 import { SourcePage } from "@/components/SourcePage";
 import doctors from "@/content/doctors.json";
 import { getDoctorDirectory, renderDoctorDirectoryBody, doctorDirectoryCss } from "@/lib/doctor-directory";
 
 export const revalidate = 60;
-export const metadata: Metadata = { title: doctors.title };
+export async function generateMetadata():Promise<Metadata> { return localizedMetadata({ title: doctors.title }); }
 
 export default async function DoctorsPage() {
   const directory = await getDoctorDirectory().catch(() => null);

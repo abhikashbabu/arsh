@@ -1,3 +1,4 @@
+import { localizedMetadata } from "@/lib/localized-metadata";
 import type { Metadata } from "next";
 import { SourcePage } from "@/components/SourcePage";
 import newsMedia from "@/content/news-media.json";
@@ -5,7 +6,7 @@ import { getCi4 } from "@/lib/server-page-data";
 import { renderNewsMediaBody, newsMediaCss, type NewsMediaData } from "@/lib/news-media-page";
 
 export const revalidate = 60;
-export const metadata: Metadata = { title: newsMedia.title };
+export async function generateMetadata():Promise<Metadata> { return localizedMetadata({ title: newsMedia.title }); }
 
 export default async function NewsMediaPage() {
   const [news, gallery] = await Promise.allSettled([

@@ -13,6 +13,7 @@ export type DoctorProfileData = {
   status?: string;
   photo_url?: string | null;
   description?: string;
+  search_text?: string;
   fees?: Record<string, number | string>;
   pay_at_hospital?: boolean;
   days?: Array<number | string>;

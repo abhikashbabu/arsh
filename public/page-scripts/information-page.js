@@ -25,7 +25,7 @@ export function initializeInformationPage(root) {
         `Planned travel: ${fields.get('travel_month') || 'Not specified'}`,
         String(fields.get('message') || '').trim(),
       ].join('\n') : `Callback request from ${root.classList.contains('source-page-about') ? 'About ARSH' : 'International Patients'}: ${selectedReason}`;
-      submit.disabled = true; submit.textContent = 'Sending…'; form.setAttribute('aria-busy', 'true');
+      submit.disabled = true; submit.textContent = window.ArshI18n.t('Sending…'); form.setAttribute('aria-busy', 'true');
       status.style.display = 'none'; status.classList.remove('is-error');
       try {
         await window.ArshApi.post('enquiries', {
@@ -34,14 +34,14 @@ export function initializeInformationPage(root) {
           subject: international ? 'International patient enquiry' : selectedReason, message,
         });
         if (disposed) return;
-        status.textContent = international ? 'Thank you. Your enquiry has been sent to our international patient desk.' : 'Thank you. Your callback request has been sent to our patient care team.';
+        status.textContent = window.ArshI18n.t(international ? 'Thank you. Your enquiry has been sent to our international patient desk.' : 'Thank you. Your callback request has been sent to our patient care team.');
         form.reset();
       } catch (error) {
         if (disposed) return;
         status.classList.add('is-error');
-        status.textContent = error.message || 'Unable to send your request. Please try again or call +91 92622 60554.';
+        status.textContent = window.ArshI18n.t(error.message || 'Unable to send your request. Please try again or call +91 92622 60554.');
       } finally {
-        if (!disposed) { submit.disabled = false; submit.textContent = original; status.style.display = 'block'; form.removeAttribute('aria-busy'); }
+        if (!disposed) { submit.disabled = false; submit.textContent = window.ArshI18n.t(original); status.style.display = 'block'; form.removeAttribute('aria-busy'); }
       }
     });
   }

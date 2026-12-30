@@ -1,11 +1,15 @@
 import { getCi4, escapeHtml as escape } from "@/lib/server-page-data";
 import { readPublicApi } from "@/lib/public-api";
+import { getRequestLanguage } from "@/lib/request-language";
+import type { Language, ResponseLanguage } from "@/lib/language";
 import { normalizeDoctorDirectory, doctorDirectoryCard, DIRECTORY_PAGE_SIZE, type DoctorDirectory } from "@/public/page-scripts/doctor-directory.js";
 
-async function fetchDoctors() {
+async function fetchDoctors(language:Language) {
   const doctors: unknown[] = [], seen = new Set<string>();
+  let responseLanguage:ResponseLanguage | undefined;
   for (let page = 1; ; page++) {
-    const payload = await readPublicApi(`doctors?page=${page}&per_page=50`, 300);
+    const payload = await readPublicApi(`doctors?page=${page}&per_page=50&lang=${language}`, 300);
+    if (payload.language && (!responseLanguage || payload.language.status !== "complete")) responseLanguage = payload.language;
     if (payload?.ok === false || !Array.isArray(payload.data)) throw new Error("Invalid doctors response");
     const before = doctors.length;
     for (const doctor of payload.data) {
@@ -19,12 +23,24 @@ async function fetchDoctors() {
     if ((Number.isFinite(total) && doctors.length >= total) || (!Number.isFinite(total) && payload.data.length < 50)) break;
     if (doctors.length === before) throw new Error("Incomplete doctors response");
   }
-  return doctors;
+  return {doctors,responseLanguage};
 }
 
-export async function getDoctorDirectory(): Promise<DoctorDirectory> {
-  const [doctors, departments] = await Promise.all([fetchDoctors(), getCi4("specialities").catch(() => [])]);
-  const directory = normalizeDoctorDirectory({ doctors, specialities: Array.isArray(departments) ? departments : [], savedAt: Date.now() });
+export async function getDoctorDirectory(selectedLanguage?:Language): Promise<DoctorDirectory> {
+  const language = selectedLanguage || await getRequestLanguage();
+  const [result, departments, english, englishDepartments] = await Promise.all([fetchDoctors(language), getCi4(`specialities?lang=${language}`).catch(() => []), language === "hi" ? fetchDoctors("en").catch(() => null) : null, language === "hi" ? getCi4("specialities?lang=en").catch(() => []) : []]);
+  // Search keeps its original English vocabulary; translated names are display-only.
+  const originals = new Map((english?.doctors || []).map((doctor:any) => [String(doctor.id), doctor]));
+  const doctors = result.doctors.map((doctor:any) => {
+    const original = originals.get(String(doctor.id));
+    return original ? {...doctor,search_text:[original.name,original.speciality,original.designation,original.qualification,original.description].filter(Boolean).join(" ")} : doctor;
+  });
+  const originalDepartments = new Map((Array.isArray(englishDepartments) ? englishDepartments : []).map((item:any) => [String(item.id),item]));
+  const specialities = (Array.isArray(departments) ? departments : []).map((item:any) => {
+    const original = originalDepartments.get(String(item.id));
+    return original ? {...item,search_text:[original.name,original.title,original.description,...(original.concerns || [])].filter(Boolean).join(" ")} : item;
+  });
+  const directory = normalizeDoctorDirectory({ doctors, specialities, savedAt: Date.now(), language, responseLanguage:result.responseLanguage });
   if (!directory) throw new Error("Invalid doctors directory");
   if (!directory.specialities.length) {
     directory.specialities = [...new Map(directory.doctors.filter(d => d.speciality_id != null && d.speciality).map(d => [String(d.speciality_id), { id: d.speciality_id!, name: d.speciality!, slug: "" }])).values()];

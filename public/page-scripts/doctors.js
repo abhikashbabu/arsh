@@ -14,6 +14,7 @@
   const listen = (target,event,handler) => target?.addEventListener(event,handler,{signal:controller.signal});
   try {
     const {loadDoctorDirectory,doctorDirectoryCard,filterDirectoryDoctors,DIRECTORY_PAGE_SIZE} = await import('/page-scripts/doctor-directory.js');
+    const {publicGet,currentLanguage} = await import('/page-scripts/localized-api.js');
     if (disposed || !root.isConnected) return;
     const grid=$('grid'),count=$('count'),empty=$('empty'),end=$('endNote'),sentinel=$('sentinel');
     const q=$('q'),dept=$('dept'),doc=$('doc'),form=$('fform'),column=$('fcol'),toggle=$('ftoggle');
@@ -25,7 +26,7 @@
     const doctorOptions=()=>{
       const selected=doc.value;
       const visible=directory.doctors.filter(d=>!dept.value||String(d.speciality_id)===dept.value);
-      doc.innerHTML='<option value="">Select doctor</option>'+visible.map(d=>`<option value="${esc(d.id)}">${esc(d.name)}</option>`).join('');
+      doc.innerHTML=window.ArshI18n.html('<option value="">Select doctor</option>'+visible.map(d=>`<option value="${esc(d.id)}">${esc(d.name)}</option>`).join(''));
       if(visible.some(d=>String(d.id)===selected))doc.value=selected;
     };
     const render=()=>{
@@ -33,14 +34,14 @@
       matches=filterDirectoryDoctors(directory,{query:q.value,department:dept.value,doctor:doc.value});
       const items=matches.slice(0,shown),html=items.map(doctorDirectoryCard).join('');
       // Identical server-rendered cards stay in place, including already loaded photos.
-      const probe=document.createElement('div');probe.innerHTML=html;
+      const probe=document.createElement('div');probe.innerHTML=window.ArshI18n.html(html);
       [...probe.children].forEach((node,index)=>{
         const existing=grid.children[index];
         if(existing?.outerHTML===node.outerHTML)return;
         if(existing)existing.replaceWith(node);else grid.appendChild(node);
       });
       while(grid.children.length>items.length)grid.lastElementChild.remove();
-      count.innerHTML=`Showing <b>${items.length}</b> of <b>${matches.length}</b> doctors`;
+      count.innerHTML=window.ArshI18n.html(`Showing <b>${items.length}</b> of <b>${matches.length}</b> doctors`);
       empty.style.display=matches.length?'none':'block';
       if(end)end.style.display=matches.length>DIRECTORY_PAGE_SIZE&&items.length===matches.length?'block':'none';
     };
@@ -49,7 +50,7 @@
       if(disposed)return;
       const department=dept.value;
       directory=next;
-      dept.innerHTML='<option value="">All departments</option>'+next.specialities.map(s=>`<option value="${esc(s.id)}" data-slug="${esc(s.slug)}">${esc(s.title||s.name)}</option>`).join('');
+      dept.innerHTML=window.ArshI18n.html('<option value="">All departments</option>'+next.specialities.map(s=>`<option value="${esc(s.id)}" data-slug="${esc(s.slug)}">${esc(s.title||s.name)}</option>`).join(''));
       if([...dept.options].some(o=>o.value===department))dept.value=department;
       if(initial){
         q.value=params.get('q')||'';
@@ -76,7 +77,7 @@
     const tries=$('tries');
     tries?.querySelectorAll('button').forEach(b=>b.remove());
     ['Chest pain','Knee pain','Pregnancy','Child fever','Headache','Acidity'].forEach(term=>{
-      const button=document.createElement('button');button.type='button';button.textContent=term;
+      const button=document.createElement('button');button.type='button';button.textContent=window.ArshI18n.t(term);
       listen(button,'click',()=>{q.value=term;resetPage();closeFilters();});tries?.appendChild(button);
     });
     observer=new IntersectionObserver(entries=>{
@@ -85,14 +86,12 @@
     let seed=null,storage=null;
     try{seed=JSON.parse(document.getElementById('arshInitialApiData')?.textContent||'{}').doctorDirectory;}catch{}
     try{storage=window.localStorage;}catch{}
-    await loadDoctorDirectory({seed,storage,onUpdate:apply,fetchDirectory:async()=>{
-      const response=await fetch('/api/doctors-directory',{headers:{Accept:'application/json'}});
-      const payload=await response.json();
-      if(!response.ok||payload.ok===false)throw new Error(payload.message||'Could not load doctors. Please try again.');
+    await loadDoctorDirectory({seed,storage,language:currentLanguage(),onUpdate:apply,fetchDirectory:async()=>{
+      const payload=await publicGet('/api/doctors-directory',{}, {signal:controller.signal});
       return payload.data;
     }});
   }catch(error){
-    if(disposed)return;
-    const count=$('count');if(count){count.textContent=error?.message||'Could not load doctors. Please try again.';count.setAttribute('role','status');}
+    if(disposed||error?.name==='AbortError')return;
+    const count=$('count');if(count){count.textContent=window.ArshI18n.t(error?.message||'Could not load doctors. Please try again.');count.setAttribute('role','status');}
   }
 })();

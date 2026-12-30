@@ -1,3 +1,6 @@
+import { localizeReactTree } from "@/lib/localize-react";
+import { getRequestLanguage, getLanguageReport } from "@/lib/request-language";
+import { ApiLanguageStatus } from "@/components/LanguageProvider";
 import Link from "next/link";
 import { doctorLabel } from "@/public/page-scripts/doctor-label.js";
 import homePage from "@/content/home.json";
@@ -9,7 +12,8 @@ function Icon({ name }: { name: string }) {
   return <i className={`bi bi-${name}`} aria-hidden="true" />;
 }
 
-export function DoctorProfile({ doctor }: { doctor: DoctorProfileData }) {
+export async function DoctorProfile({ doctor }: { doctor: DoctorProfileData }) {
+  const language = await getRequestLanguage();
   const label = doctorLabel(doctor);
   const bookingUrl = doctorBookingUrl(doctor);
   const days = consultationDays(doctor.days);
@@ -17,7 +21,8 @@ export function DoctorProfile({ doctor }: { doctor: DoctorProfileData }) {
   const experience = Number(doctor.experience);
   const schedules = (doctor.schedule || []).filter(slot => slot.start && slot.end);
 
-  return <div className="doctor-profile-page">
+  return localizeReactTree(<div className="doctor-profile-page">
+    <ApiLanguageStatus initialStatus={getLanguageReport()} />
     <style dangerouslySetInnerHTML={{ __html: `${homePage.css}\n${profileCss}` }} />
     <main className="dp-main">
       <nav className="dp-breadcrumb" aria-label="Breadcrumb"><Link href="/">Home</Link><Icon name="chevron-right" /><Link href="/doctors">Doctors</Link><Icon name="chevron-right" /><span aria-current="page">{doctor.name}</span></nav>
@@ -70,7 +75,7 @@ export function DoctorProfile({ doctor }: { doctor: DoctorProfileData }) {
         </aside>
       </div>
     </main>
-  </div>;
+  </div>, language);
 }
 
 const profileCss = `

@@ -1,9 +1,10 @@
+import { localizedMetadata } from "@/lib/localized-metadata";
 import type { Metadata } from "next";
 import specialitiesPage from "@/content/specialities.json";
 import { SourcePage } from "@/components/SourcePage";
 import { Ci4Speciality, getCi4, renderSpecialitiesBody } from "@/lib/server-page-data";
 
-export const metadata: Metadata = { title: specialitiesPage.title };
+export async function generateMetadata():Promise<Metadata> { return localizedMetadata({ title: specialitiesPage.title }); }
 export const revalidate = 60;
 
 export default async function SpecialitiesPage() {

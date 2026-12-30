@@ -1,4 +1,7 @@
 "use client";
+import { publicGet } from "@/public/page-scripts/localized-api.js";
+import { localizeHtml, localizeText, localizeMessage, type Language } from "@/lib/language";
+
 
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
@@ -17,11 +20,12 @@ function cleanPath(pathname: string) {
   return pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
 }
 
-export function PageBehavior({ slug }: { slug: string }) {
+export function PageBehavior({ slug, language = "en" }: { slug: string; language?: Language }) {
   const router = useRouter();
 
   useEffect(() => {
     const runtimeWindow = window as PageRuntimeWindow;
+    const apiController = new AbortController();
     runtimeWindow.__arshPageEventCleanup?.();
 
     const registeredEvents: Array<{
@@ -36,18 +40,10 @@ export function PageBehavior({ slug }: { slug: string }) {
       registeredEvents.push({ target, type, listener, options });
     };
 
+    (window as any).ArshI18n = { language, t:(value:string) => localizeText(value,language), html:(value:string) => localizeHtml(value,language) };
     runtimeWindow.ArshApi = {
       async get(path, params = {}) {
-        const query = new URLSearchParams();
-        Object.entries(params).forEach(([key, value]) => {
-          if (value !== undefined && value !== "") query.set(key, String(value));
-        });
-        const queryString = query.toString();
-        const response = await fetch(`/api/ci4/${path.replace(/^\/+/, "")}${queryString ? `?${queryString}` : ""}`, {
-          headers: { Accept: "application/json" },
-          cache: "no-store",
-        });
-        return parseApiResponse(response);
+        return publicGet(`/api/ci4/${path.replace(/^\/+/, "")}`, params, {signal:apiController.signal});
       },
       async post(path, body) {
         const response = await fetch(`/api/ci4/${path.replace(/^\/+/, "")}`, {
@@ -55,7 +51,7 @@ export function PageBehavior({ slug }: { slug: string }) {
           headers: { Accept: "application/json", "Content-Type": "application/json" },
           body: JSON.stringify(body),
         });
-        return parseApiResponse(response);
+        return parseApiResponse(response, language);
       },
     };
     runtimeWindow.__arshPageEventCleanup = () => {
@@ -99,6 +95,22 @@ export function PageBehavior({ slug }: { slug: string }) {
       event.preventDefault();
       const value = String(new FormData(form).get("q") || "").trim();
       router.push(value ? `/search?q=${encodeURIComponent(value)}` : "/search");
+    };
+
+    const localizedInvalid = new WeakSet<Element>();
+    const handleInvalid = (event:Event) => {
+      const field = event.target;
+      if (!(field instanceof HTMLInputElement || field instanceof HTMLSelectElement || field instanceof HTMLTextAreaElement) || field.validity.customError) return;
+      const validity = field.validity;
+      const message = validity.valueMissing ? field instanceof HTMLSelectElement ? "Please select an option." : field.type === "checkbox" ? "Please confirm your consent." : "Please fill in this field." : validity.typeMismatch && field.type === "email" ? "Please enter a valid email address." : validity.patternMismatch ? "Please enter a valid value." : validity.rangeOverflow || validity.rangeUnderflow ? "Please enter a value within the allowed range." : "Please check this field.";
+      field.setCustomValidity(localizeText(message, language));
+      localizedInvalid.add(field);
+    };
+    const clearInvalid = (event:Event) => {
+      const field = event.target;
+      if (field instanceof Element && localizedInvalid.has(field) && "setCustomValidity" in field) {
+        (field as HTMLInputElement).setCustomValidity(""); localizedInvalid.delete(field);
+      }
     };
 
     const closeMegaMenus = () => {
@@ -178,6 +190,9 @@ export function PageBehavior({ slug }: { slug: string }) {
     document.addEventListener("click", handleNavigationClick);
     document.addEventListener("keydown", handleNavigationKey);
     document.addEventListener("submit", handleSubmit);
+    document.addEventListener("invalid", handleInvalid, true);
+    document.addEventListener("input", clearInvalid, true);
+    document.addEventListener("change", clearInvalid, true);
     document.addEventListener("pointerover", handlePointerOver, { passive: true });
     document.addEventListener("pointerover", handleHeaderHover, { passive: true });
     header?.addEventListener("pointerleave", handleHeaderLeave);
@@ -189,10 +204,14 @@ export function PageBehavior({ slug }: { slug: string }) {
     document.body.appendChild(pageScript);
 
     return () => {
+      apiController.abort();
       document.removeEventListener("click", handleClick);
       document.removeEventListener("click", handleNavigationClick);
       document.removeEventListener("keydown", handleNavigationKey);
       document.removeEventListener("submit", handleSubmit);
+      document.removeEventListener("invalid", handleInvalid, true);
+      document.removeEventListener("input", clearInvalid, true);
+      document.removeEventListener("change", clearInvalid, true);
       document.removeEventListener("pointerover", handlePointerOver);
       document.removeEventListener("pointerover", handleHeaderHover);
       header?.removeEventListener("pointerleave", handleHeaderLeave);
@@ -202,16 +221,16 @@ export function PageBehavior({ slug }: { slug: string }) {
       runtimeWindow.__arshPageEventCleanup?.();
       delete runtimeWindow.ArshApi;
     };
-  }, [router, slug]);
+  }, [router, slug, language]);
 
   return null;
 }
 
-async function parseApiResponse(response: Response) {
+async function parseApiResponse(response: Response, language: Language) {
   const payload = await response.json().catch(() => ({}));
   if (!response.ok || payload?.ok === false) {
     const errors = Array.isArray(payload?.errors) ? payload.errors.join(" ") : payload?.message;
-    throw new Error(errors || `Request failed (${response.status})`);
+    throw new Error(localizeMessage(errors || "Unable to send your request. Please try again or call the hospital.", language, "Unable to send your request. Please try again or call the hospital."));
   }
   return payload;
 }

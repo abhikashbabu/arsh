@@ -1,3 +1,4 @@
+import type { Language } from "@/lib/language";
 import type { FacilityMenuIconFields } from "@/lib/header-menu-icon";
 import { orderSpecialities } from "@/public/page-scripts/display-order.js";
 
@@ -6,7 +7,7 @@ export type HeaderMenuKind = "specialities" | "facilities";
 export type HeaderMenuData = Record<HeaderMenuKind, HeaderMenuEntry[] | null>;
 export type HeaderMenuSnapshot = { items: HeaderMenuEntry[]; savedAt: number };
 export const HEADER_MENU_CACHE_TTL = 5 * 60 * 1000;
-const cacheKey = (kind: HeaderMenuKind) => `arsh:header-menu:v1:${kind}`;
+const cacheKey = (kind: HeaderMenuKind, language: Language) => `arsh:header-menu:v2:${language}:${kind}`;
 
 // Only menu fields cross the server/client boundary and enter browser storage.
 export function headerMenuEntries(data: unknown[], kind: HeaderMenuKind): HeaderMenuEntry[] {
@@ -26,9 +27,9 @@ export function headerMenuEntries(data: unknown[], kind: HeaderMenuKind): Header
   return kind === "specialities" ? orderSpecialities(items) : items;
 }
 
-export function readHeaderMenuCache(storage: Pick<Storage, "getItem">, kind: HeaderMenuKind): HeaderMenuSnapshot | null {
+export function readHeaderMenuCache(storage: Pick<Storage, "getItem">, kind: HeaderMenuKind, language: Language = "en"): HeaderMenuSnapshot | null {
   try {
-    const value = JSON.parse(storage.getItem(cacheKey(kind)) || "null");
+    const value = JSON.parse(storage.getItem(cacheKey(kind, language)) || "null");
     if (value?.version !== 1 || !Array.isArray(value.items) || !Number.isFinite(value.savedAt) || value.savedAt <= 0 || value.savedAt > Date.now() + 60_000) return null;
     return { items: headerMenuEntries(value.items, kind), savedAt: value.savedAt };
   } catch {
@@ -36,8 +37,8 @@ export function readHeaderMenuCache(storage: Pick<Storage, "getItem">, kind: Hea
   }
 }
 
-export function storeHeaderMenuCache(storage: Pick<Storage, "setItem">, kind: HeaderMenuKind, snapshot: HeaderMenuSnapshot) {
-  try { storage.setItem(cacheKey(kind), JSON.stringify({ version: 1, ...snapshot })); } catch {
+export function storeHeaderMenuCache(storage: Pick<Storage, "setItem">, kind: HeaderMenuKind, snapshot: HeaderMenuSnapshot, language: Language = "en") {
+  try { storage.setItem(cacheKey(kind, language), JSON.stringify({ version: 1, ...snapshot })); } catch {
     // A blocked/full browser cache must never prevent navigation.
   }
 }

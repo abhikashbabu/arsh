@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { readPublicApi, PublicApiError } from "@/lib/public-api";
 import { isPublicApiResource } from "@/lib/public-api-snapshot";
 import { normalizeAppointmentRequest, AppointmentRequestError } from "@/lib/appointment-request";
+import { getRequestLanguage } from "@/lib/request-language";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +22,7 @@ const ALLOWED_PATHS = [
   /^blogs$/,
   /^blogs\/[a-z0-9-]+$/i,
   /^home$/,
+  /^careers$/,
   /^sliders$/,
   /^popups$/,
   /^news-media$/,
@@ -37,6 +39,7 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
 
   const target = new URL(`${API_BASE}/${path.map(encodeURIComponent).join("/")}`);
   request.nextUrl.searchParams.forEach((value, key) => target.searchParams.append(key, value));
+  if (request.method === "GET" && !target.searchParams.has("lang")) target.searchParams.set("lang", await getRequestLanguage());
 
   const headers = new Headers({ Accept: "application/json" });
   const contentType = request.headers.get("content-type");

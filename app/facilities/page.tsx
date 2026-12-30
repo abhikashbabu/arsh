@@ -1,3 +1,4 @@
+import { localizedMetadata } from "@/lib/localized-metadata";
 import type { Metadata } from "next";
 import { SourcePage } from "@/components/SourcePage";
 import facilitiesPage from "@/content/facilities.json";
@@ -6,7 +7,7 @@ import { getCi4 } from "@/lib/server-page-data";
 
 export const revalidate = 60;
 
-export const metadata: Metadata = { title: facilitiesPage.title };
+export async function generateMetadata():Promise<Metadata> { return localizedMetadata({ title: facilitiesPage.title }); }
 
 export default async function FacilitiesPage() {
   let facilities: Facility[] = [];

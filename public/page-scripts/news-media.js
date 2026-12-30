@@ -40,10 +40,10 @@
     const photo = photos[currentPhoto], image = viewer.querySelector('.gallery-lightbox-image');
     image.src = photo.querySelector('img')?.currentSrc || photo.href;
     image.alt = photo.dataset.title || '';
-    viewer.querySelector('#galleryLightboxTitle').textContent = photo.dataset.title || '';
-    viewer.querySelector('.gallery-lightbox-description').textContent = photo.dataset.description || '';
-    viewer.querySelector('.gallery-lightbox-date').textContent = photo.dataset.date || '';
-    viewer.querySelector('.gallery-lightbox-counter').textContent = `${currentPhoto + 1} / ${photos.length}`;
+    viewer.querySelector('#galleryLightboxTitle').textContent = window.ArshI18n.t(photo.dataset.title || '');
+    viewer.querySelector('.gallery-lightbox-description').textContent = window.ArshI18n.t(photo.dataset.description || '');
+    viewer.querySelector('.gallery-lightbox-date').textContent = window.ArshI18n.t(photo.dataset.date || '');
+    viewer.querySelector('.gallery-lightbox-counter').textContent = window.ArshI18n.t(`${currentPhoto + 1} / ${photos.length}`);
     viewer.querySelectorAll('.gallery-lightbox-prev,.gallery-lightbox-next').forEach(button => { button.hidden = photos.length < 2; });
   };
   photos.forEach((photo, index) => listen(photo, 'click', event => {

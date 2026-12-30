@@ -1,4 +1,8 @@
 "use client";
+import { localizeReactTree } from "@/lib/localize-react";
+import { useLanguage, ApiLanguageStatus } from "@/components/LanguageProvider";
+import { publicGet } from "@/public/page-scripts/localized-api.js";
+
 
 import Link from "next/link";
 import { doctorLabel } from "@/public/page-scripts/doctor-label.js";
@@ -35,40 +39,41 @@ const SPECIALITY_COPY: Record<string, { title: string; description: string; serv
 };
 
 export function ApiDetailPage({ kind, slug }: ApiDetailPageProps) {
+  const language = useLanguage().language;
   const [item, setItem] = useState<Doctor | null>(null);
   const [doctors, setDoctors] = useState<Doctor[]>([]);
   const [error, setError] = useState("");
 
   useEffect(() => {
     let active = true;
+    const controller = new AbortController();
+    setItem(null); setDoctors([]); setError("");
     async function load() {
       try {
-        const response = await fetch(`/api/ci4/${kind === "doctor" ? `doctors/${encodeURIComponent(slug)}` : "specialities"}`, { cache: "no-store" });
-        const payload = await response.json();
-        if (!response.ok || payload?.ok === false) throw new Error(payload?.errors?.join(" ") || "Could not load this page.");
+        const payload = await publicGet(`/api/ci4/${kind === "doctor" ? `doctors/${encodeURIComponent(slug)}` : "specialities"}`, {}, { signal:controller.signal });
         const found = kind === "doctor" ? payload.data : (payload.data || []).find((speciality: Doctor) => speciality.slug === slug);
         if (!found) throw new Error("This page could not be found.");
         if (!active) return;
         setItem(found);
         if (kind === "speciality") {
-          const doctorResponse = await fetch(`/api/ci4/doctors?speciality_id=${encodeURIComponent(String(found.id))}&per_page=100&page=1`, { cache: "no-store" });
-          const doctorPayload = await doctorResponse.json();
-          if (doctorResponse.ok && doctorPayload?.ok !== false && active) setDoctors(Array.isArray(doctorPayload.data) ? doctorPayload.data : []);
+          const doctorPayload = await publicGet("/api/ci4/doctors", {speciality_id:found.id,per_page:100,page:1}, {signal:controller.signal});
+          if (active) setDoctors(Array.isArray(doctorPayload.data) ? doctorPayload.data : []);
         }
       } catch (cause) {
-        if (active) setError(cause instanceof Error ? cause.message : "Could not load this page.");
+        if (active && !controller.signal.aborted && !(cause instanceof Error && cause.name === "AbortError")) setError(cause instanceof Error ? cause.message : "Could not load this page.");
       }
     }
     load();
-    return () => { active = false; };
-  }, [kind, slug]);
+    return () => { active = false; controller.abort(); };
+  }, [kind, slug, language]);
 
   const specialityCopy = item ? SPECIALITY_COPY[String(item.id)] : undefined;
   const title = (kind === "speciality" ? specialityCopy?.title : item?.name) || item?.name || item?.speciality || "ARSH Hospital";
-  return (
+  return localizeReactTree((
     <div className="api-content-page" style={{ minHeight: "100vh", color: "#17324b", background: "#f7fbfe", fontFamily: "'DM Sans', sans-serif" }}>
       <style dangerouslySetInnerHTML={{ __html: homePage.css }} />
       <main className="container py-5">
+        <ApiLanguageStatus />
         <div className="text-secondary small mb-3"><Link href="/">Home</Link> / {kind === "doctor" ? <Link href="/doctors">Doctors</Link> : <Link href="/specialities">Specialities</Link>} / {title}</div>
         {error ? <div className="alert alert-warning">{error}</div> : !item ? <div className="py-5 text-center"><span className="spinner-border text-primary" aria-label="Loading" /></div> : (
           <>
@@ -93,5 +98,5 @@ export function ApiDetailPage({ kind, slug }: ApiDetailPageProps) {
         )}
       </main>
     </div>
-  );
+  ), language);
 }

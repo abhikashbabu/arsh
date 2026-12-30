@@ -1,8 +1,11 @@
 "use client";
 
 import { useEffect } from "react";
+import { useLanguage } from "@/components/LanguageProvider";
+import { localizeText } from "@/lib/language";
 
 export function InlinePatientStories() {
+  const {language} = useLanguage();
   useEffect(() => {
     let active: { card: HTMLElement; player: HTMLVideoElement | HTMLIFrameElement } | null = null;
     const stop = () => {
@@ -24,7 +27,7 @@ export function InlinePatientStories() {
       const source = card.dataset.videoSrc || "", youtubeId = card.dataset.youtubeId || "";
       if (!source && !youtubeId) return;
       stop();
-      const title = card.dataset.videoTitle || "Patient story";
+      const title = card.dataset.videoTitle || localizeText("Patient story",language);
       if (youtubeId) {
         const player = document.createElement("iframe");
         player.className = "story-inline-player";
@@ -86,15 +89,25 @@ export function InlinePatientStories() {
         loadPreview(entry.target as HTMLVideoElement);
       });
     }, { rootMargin: "200px" });
-    document.querySelectorAll<HTMLVideoElement>(".speciality-story-card video[data-story-preview]").forEach(video => observer.observe(video));
+    const seen = new WeakSet<Element>();
+    const scan = (node:Node) => {
+      if (!(node instanceof Element)) return;
+      const videos = [...node.querySelectorAll<HTMLVideoElement>(".speciality-story-card video[data-story-preview]")];
+      if (node.matches(".speciality-story-card video[data-story-preview]")) videos.push(node as HTMLVideoElement);
+      videos.forEach(video => { if (!seen.has(video)) { seen.add(video); observer.observe(video); } });
+    };
+    scan(document.body);
+    const changes = new MutationObserver(records => records.forEach(record => record.addedNodes.forEach(scan)));
+    changes.observe(document.body,{childList:true,subtree:true});
     return () => {
       document.removeEventListener("click", play);
       document.removeEventListener("arsh:stop-inline-stories", stop);
       observer.disconnect();
+      changes.disconnect();
       stop();
       cleanups.forEach(cleanup => cleanup());
     };
-  }, []);
+  }, [language]);
 
   return <style>{inlineStoryCss}</style>;
 }

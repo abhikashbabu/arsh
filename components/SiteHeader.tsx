@@ -1,5 +1,9 @@
 "use client";
 
+import { LanguageSwitcher, useLanguage } from "@/components/LanguageProvider";
+import { localizeReactTree } from "@/lib/localize-react";
+import { publicGet } from "@/public/page-scripts/localized-api.js";
+import type { Language } from "@/lib/language";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -19,9 +23,10 @@ function DrawerChevron() {
 }
 
 function MenuPanel({ kind, close, specialities, facilities }: { kind: "specialities" | "facilities"; close: () => void; specialities: MenuEntry[]; facilities: MenuEntry[] }) {
+  const {language} = useLanguage();
   const isSpeciality = kind === "specialities";
   const entries = isSpeciality ? specialities : facilities;
-  return (
+  return localizeReactTree((
     <div className="arsh-menu-panel open" onClick={(event) => { if ((event.target as HTMLElement).closest("a")) close(); }}>
       <div className="wrap arsh-menu-inner">
         <aside className="arsh-menu-summary">
@@ -36,10 +41,11 @@ function MenuPanel({ kind, close, specialities, facilities }: { kind: "specialit
         </div>
       </div>
     </div>
-  );
+  ), language);
 }
 
-export function SiteHeader({ initialMenu }: { initialMenu: HeaderMenuData }) {
+export function SiteHeader({ initialMenu, initialLanguage = "en" }: { initialMenu: HeaderMenuData; initialLanguage?: Language }) {
+  const {language} = useLanguage();
   const pathname = usePathname();
   const [openMenu, setOpenMenu] = useState<"specialities" | "facilities" | null>(null);
   const [openDrawer, setOpenDrawer] = useState(false);
@@ -57,12 +63,13 @@ export function SiteHeader({ initialMenu }: { initialMenu: HeaderMenuData }) {
     const snapshots: Record<HeaderMenuKind, HeaderMenuSnapshot | null> = { specialities: null, facilities: null };
     const update = (kind: HeaderMenuKind, items: MenuEntry[]) => kind === "specialities" ? setSpecialities(items) : setFacilities(items);
     for (const kind of kinds) {
-      const seed = initialMenu[kind];
-      snapshots[kind] = seed !== null ? { items: seed, savedAt: Date.now() } : storage ? readHeaderMenuCache(storage, kind) : null;
+      const seed = initialLanguage === language ? initialMenu[kind] : null;
+      snapshots[kind] = seed !== null ? { items: seed, savedAt: Date.now() } : storage ? readHeaderMenuCache(storage, kind, language) : null;
       const snapshot = snapshots[kind];
+      if (!snapshot) update(kind, initialMenu[kind] || []); // Available English items stay usable while the new language loads.
       if (snapshot) {
         update(kind, snapshot.items);
-        if (storage) storeHeaderMenuCache(storage, kind, snapshot);
+        if (storage) storeHeaderMenuCache(storage, kind, snapshot, language);
       }
     }
     const refresh = async () => {
@@ -72,13 +79,12 @@ export function SiteHeader({ initialMenu }: { initialMenu: HeaderMenuData }) {
         const snapshot = snapshots[kind];
         if (snapshot && Date.now() - snapshot.savedAt < HEADER_MENU_CACHE_TTL) return;
         try {
-          const response = await fetch(`/api/ci4/${kind}`, { cache: "no-store", signal: controller.signal });
-          const payload = await response.json();
-          if (!active || !response.ok || payload?.ok === false || !Array.isArray(payload?.data)) return;
+          const payload = await publicGet(`/api/ci4/${kind}`, {}, {signal:controller.signal});
+          if (!active || !Array.isArray(payload?.data)) return;
           const next = { items: headerMenuEntries(payload.data, kind), savedAt: Date.now() };
           snapshots[kind] = next;
           update(kind, next.items);
-          if (storage) storeHeaderMenuCache(storage, kind, next);
+          if (storage) storeHeaderMenuCache(storage, kind, next, language);
         } catch { /* Keep the last successful menu during an API/network failure. */ }
       }));
       refreshing = false;
@@ -88,7 +94,7 @@ export function SiteHeader({ initialMenu }: { initialMenu: HeaderMenuData }) {
     const onVisible = () => { if (document.visibilityState === "visible") void refresh(); };
     document.addEventListener("visibilitychange", onVisible);
     return () => { active = false; controller.abort(); window.clearInterval(timer); document.removeEventListener("visibilitychange", onVisible); };
-  }, [initialMenu]);
+  }, [initialMenu, initialLanguage, language]);
 
   useEffect(() => {
     document.body.classList.toggle("drawer-open", openDrawer);
@@ -121,7 +127,7 @@ export function SiteHeader({ initialMenu }: { initialMenu: HeaderMenuData }) {
   const closeDrawer = () => setOpenDrawer(false);
   const toggleAccordion = (kind: "specialities" | "facilities") => setOpenAccordion((value) => value === kind ? null : kind);
 
-  return (
+  return localizeReactTree((
     <>
       <a id="arsh-ai-strip" href={ARSH_AI_URL} target="_blank" rel="noopener noreferrer" aria-label="Visit www.arshhospitals.ai (opens in a new tab)">
         <span className="ai-strip-track" aria-hidden="true">
@@ -143,6 +149,7 @@ export function SiteHeader({ initialMenu }: { initialMenu: HeaderMenuData }) {
             <Link className={pathname.startsWith("/news-media") ? "active" : ""} href="/news-media">News &amp; Events</Link>
             <Link className={pathname === "/contact" ? "active" : ""} href="/contact">Contact</Link>
           </nav>
+          <LanguageSwitcher />
           <button className="search-btn" id="searchBtn" type="button" aria-label="Search" aria-expanded={searchOpen} aria-controls="searchModal" onClick={() => setSearchOpen(true)}><i className="bi bi-search" /></button>
           <a className="header-emergency" href="tel:+917321831111" aria-label="Call 24x7 emergency at +91 73218 31111"><i className="bi bi-telephone-fill" /><span><small>24x7 Emergency</small>+91 73218 31111</span></a>
           <Link className="btn btn-arsh header-cta" href="/book-appointment"><i className="bi bi-calendar2-check me-1" />Book Appointment</Link>
@@ -162,6 +169,7 @@ export function SiteHeader({ initialMenu }: { initialMenu: HeaderMenuData }) {
       <div className="scrim" id="scrim" onClick={closeDrawer} />
       <aside className="drawer" id="drawer" aria-label="Mobile menu" aria-hidden={!openDrawer}>
         <div className="drawer-top"><img src={logo} alt="ARSH" /><button className="drawer-close" id="drawerClose" type="button" aria-label="Close menu" onClick={closeDrawer}><i className="bi bi-x-lg" /></button></div>
+        <LanguageSwitcher />
         <nav className="drawer-links">
           <Link href="/" onClick={closeDrawer}><i className="bi bi-house-door" />Home</Link>
           <Link href="/about" onClick={closeDrawer}><i className="bi bi-info-circle" />About</Link>
@@ -175,5 +183,5 @@ export function SiteHeader({ initialMenu }: { initialMenu: HeaderMenuData }) {
         <div className="drawer-foot"><a className="drawer-emerg" href="tel:+917321831111"><i className="bi bi-telephone-fill" /><span><small>24x7 Emergency</small>+91 73218 31111</span></a><Link className="btn btn-arsh w-100" href="/book-appointment" onClick={closeDrawer}><i className="bi bi-calendar2-check me-1" />Book Appointment</Link></div>
       </aside>
     </>
-  );
+  ), language);
 }

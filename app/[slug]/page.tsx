@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { localizedMetadata } from "@/lib/localized-metadata";
 import { notFound, redirect } from "next/navigation";
 import blogDetail from "@/content/blog-detail.json";
 import bookAppointment from "@/content/book-appointment.json";
@@ -36,7 +37,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (slug === "orthopedic-doctor-in-gaya-bihar") redirect("/specialities/orthopedic-doctor-in-gaya-bihar");
   if (slug === "blog-detail") redirect("/blog");
   const page = pages[slug as PageSlug];
-  return page ? { title: page.title, description: "description" in page && typeof page.description === "string" ? page.description : undefined } : {};
+  return localizedMetadata(page ? { title: page.title, description: "description" in page && typeof page.description === "string" ? page.description : undefined } : {});
 }
 
 export default async function ContentPage({ params }: { params: Promise<{ slug: string }> }) {

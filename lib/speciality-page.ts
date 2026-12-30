@@ -70,14 +70,15 @@ export async function getSpecialityList(): Promise<SpecialityItem[]> {
   }
 }
 
-export type SpecialityConcerns = { items: string[]; unavailable: boolean };
+export type SpecialityConcerns = { items: string[]; options?: Array<{value:string;label:string}>; unavailable: boolean };
 
 export async function getSpecialityConcerns(specialityId: string | number): Promise<SpecialityConcerns> {
   try {
     const data = await getCi4(`specialities/${encodeURIComponent(String(specialityId))}/concerns`);
-    if (!data || String(data.speciality_id) !== String(specialityId) || !Array.isArray(data.concerns)) return { items: [], unavailable: true };
-    const items = data.concerns.filter((value: unknown): value is string => typeof value === "string").map((value: string) => value.trim()).filter(Boolean);
-    return { items: [...new Set<string>(items)], unavailable: false };
+    if (!data || String(data.speciality_id) !== String(specialityId) || (!Array.isArray(data.concerns) && !Array.isArray(data.concern_options))) return { items: [], unavailable: true };
+    const items = (data.concerns || []).filter((value: unknown): value is string => typeof value === "string").map((value: string) => value.trim()).filter(Boolean);
+    const options = Array.isArray(data.concern_options) ? data.concern_options.filter((item: any) => typeof item?.value === "string" && typeof item?.label === "string") : items.map((value: string) => ({value,label:value}));
+    return { items: options.map((item: {value:string}) => item.value), options, unavailable: false };
   } catch {
     return { items: [], unavailable: true };
   }
@@ -333,7 +334,7 @@ function updateConsultationSection(body: string, item: SpecialityItem, concerns:
     .replace('id="fn"', 'id="fn" name="name" autocomplete="name" maxlength="120"')
     .replace('id="fp"', 'id="fp" name="phone" autocomplete="tel" maxlength="20"')
     .replace('id="fm"', 'id="fm" name="message" maxlength="5000"')
-    .replace(/<select\b[^>]*\bid="fc"[^>]*>[\s\S]*?<\/select>/i, `<select class="form-select" id="fc" name="concern"${hasConcerns ? " required" : ' disabled aria-describedby="speciality-concern-help"'}><option value="">${hasConcerns ? "Select your concern" : "Describe your concern in Message"}</option>${concerns.items.map(value => `<option value="${esc(value)}">${esc(value)}</option>`).join("")}</select>${hasConcerns ? "" : `<p class="small text-secondary mt-2 mb-0" id="speciality-concern-help">${help}</p>`}`));
+    .replace(/<select\b[^>]*\bid="fc"[^>]*>[\s\S]*?<\/select>/i, `<select class="form-select" id="fc" name="concern"${hasConcerns ? " required" : ' disabled aria-describedby="speciality-concern-help"'}><option value="">${hasConcerns ? "Select your concern" : "Describe your concern in Message"}</option>${(concerns.options || concerns.items.map(value => ({value,label:value}))).map(option => `<option value="${esc(option.value)}">${esc(option.label)}</option>`).join("")}</select>${hasConcerns ? "" : `<p class="small text-secondary mt-2 mb-0" id="speciality-concern-help">${help}</p>`}`));
 }
 
 export function renderSpecialityBody(body: string, item: SpecialityItem, doctors: SpecialityDoctor[] = [], stories: PatientStory[] = [], concerns: SpecialityConcerns = { items: [], unavailable: false }) {

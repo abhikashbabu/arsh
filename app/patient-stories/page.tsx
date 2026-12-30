@@ -1,10 +1,11 @@
+import { localizedMetadata } from "@/lib/localized-metadata";
 import type { Metadata } from "next";
 import { SourcePage } from "@/components/SourcePage";
 import patientStoriesPage from "@/content/patient-stories.json";
 import { getCi4 } from "@/lib/server-page-data";
 
 export const revalidate = 60;
-export const metadata: Metadata = { title: patientStoriesPage.title };
+export async function generateMetadata():Promise<Metadata> { return localizedMetadata({ title: patientStoriesPage.title }); }
 
 async function loadStories() {
   const stories: unknown[] = [];

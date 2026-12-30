@@ -1,3 +1,4 @@
+import { localizedMetadata } from "@/lib/localized-metadata";
 import type { Metadata } from "next";
 import blogPage from "@/content/blog.json";
 import { SourcePage } from "@/components/SourcePage";
@@ -5,7 +6,7 @@ import { getCi4 } from "@/lib/server-page-data";
 import { renderBlogListBody } from "@/lib/blog-pages";
 import { blogStyles } from "@/lib/blog-styles";
 
-export const metadata: Metadata = { title: blogPage.title, description: "Health tips, treatment guides and hospital news from ARSH Super Speciality Hospital, Gaya." };
+export async function generateMetadata():Promise<Metadata> { return localizedMetadata({ title: blogPage.title, description: "Health tips, treatment guides and hospital news from ARSH Super Speciality Hospital, Gaya." }); }
 export const revalidate = 60;
 
 export default async function BlogPage() {

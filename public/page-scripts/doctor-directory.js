@@ -2,8 +2,8 @@ import { doctorLabel } from './doctor-label.js';
 import { orderDoctors, orderSpecialities } from './display-order.js';
 
 /** @typedef {import('../../lib/doctor-profile').DoctorProfileData} DirectoryDoctor */
-/** @typedef {{id: string | number, name: string, title?: string, slug: string, description?: string, concerns?: string[]}} DirectorySpeciality */
-/** @typedef {{doctors: DirectoryDoctor[], specialities: DirectorySpeciality[], savedAt: number}} DoctorDirectory */
+/** @typedef {{id: string | number, name: string, title?: string, slug: string, description?: string, concerns?: string[], search_text?: string}} DirectorySpeciality */
+/** @typedef {{doctors: DirectoryDoctor[], specialities: DirectorySpeciality[], savedAt: number, language?: string, responseLanguage?: import('../../lib/language').ResponseLanguage}} DoctorDirectory */
 
 export const DIRECTORY_PAGE_SIZE = 12;
 export const DIRECTORY_CACHE_TTL = 15 * 60 * 1000;
@@ -17,7 +17,7 @@ export function normalizeDoctorDirectory(value) {
   if (!value || !Array.isArray(value.doctors) || !Array.isArray(value.specialities) || !Number.isFinite(value.savedAt) || value.savedAt <= 0) return null;
   const seen = new Set();
   const doctors = value.doctors.filter(d => d && hasId(d.id) && text(d.name) && text(d.slug) && !seen.has(String(d.id)) && seen.add(String(d.id))).map(d => ({
-    id: d.id, name: text(d.name), slug: text(d.slug),
+    id: d.id, name: text(d.name), slug: text(d.slug), search_text:text(d.search_text),
     ...(hasId(d.speciality_id) ? {speciality_id:d.speciality_id} : {}),
     speciality: text(d.speciality), designation: text(d.designation), qualification: text(d.qualification),
     experience: typeof d.experience === 'number' || typeof d.experience === 'string' ? d.experience : '',
@@ -25,27 +25,29 @@ export function normalizeDoctorDirectory(value) {
   }));
   if (value.doctors.length && !doctors.length) return null;
   const specialities = value.specialities.filter(s => s && hasId(s.id) && (text(s.name) || text(s.title))).map(s => ({
-    id:s.id, name:text(s.name) || text(s.title), title:text(s.title), slug:text(s.slug), description:text(s.description),
+    id:s.id, name:text(s.name) || text(s.title), title:text(s.title), slug:text(s.slug), description:text(s.description), search_text:text(s.search_text),
     concerns:Array.isArray(s.concerns) ? s.concerns.filter(c => typeof c === 'string').map(c => c.trim()) : [],
   }));
-  return {doctors:orderDoctors(doctors),specialities:orderSpecialities(specialities),savedAt:value.savedAt};
+  return {doctors:orderDoctors(doctors),specialities:orderSpecialities(specialities),savedAt:value.savedAt,language:value.language === 'hi' ? 'hi' : 'en',...(value.responseLanguage ? {responseLanguage:value.responseLanguage} : {})};
 }
 
-export function readDoctorDirectoryCache(storage) {
+const cacheKey = language => language === 'hi' ? `${DIRECTORY_CACHE_KEY}:hi` : DIRECTORY_CACHE_KEY;
+export function readDoctorDirectoryCache(storage, language='en') {
   try {
-    const cached = JSON.parse(storage?.getItem(DIRECTORY_CACHE_KEY) || 'null');
-    return cached?.version === 1 ? normalizeDoctorDirectory(cached) : null;
+    const cached = JSON.parse(storage?.getItem(cacheKey(language)) || 'null');
+    const normalized = cached?.version === 1 ? normalizeDoctorDirectory(cached) : null;
+    return normalized?.language === language ? normalized : null;
   } catch { return null; }
 }
 
 export function storeDoctorDirectoryCache(storage, directory) {
-  try { storage?.setItem(DIRECTORY_CACHE_KEY, JSON.stringify({version:1,...directory})); } catch { /* Storage is optional. */ }
+  try { storage?.setItem(cacheKey(directory.language), JSON.stringify({version:1,...directory})); } catch { /* Storage is optional. */ }
 }
 
-let pendingDirectory;
+const pendingDirectories = new Map();
 /** Reuse fresh data; stale data stays visible while one shared refresh runs. */
-export async function loadDoctorDirectory({seed,storage,fetchDirectory,onUpdate,now=Date.now()}) {
-  const candidates = [normalizeDoctorDirectory(seed),readDoctorDirectoryCache(storage)].filter(Boolean).filter(d => d.savedAt <= now + 60_000);
+export async function loadDoctorDirectory({seed,storage,fetchDirectory,onUpdate,now=Date.now(),language='en'}) {
+  const candidates = [normalizeDoctorDirectory(seed),readDoctorDirectoryCache(storage,language)].filter(Boolean).filter(d => d.language === language && d.savedAt <= now + 60_000);
   const current = candidates.sort((a,b) => b.savedAt - a.savedAt)[0];
   if (current) {
     onUpdate(current);
@@ -53,9 +55,9 @@ export async function loadDoctorDirectory({seed,storage,fetchDirectory,onUpdate,
     if (now - current.savedAt < DIRECTORY_CACHE_TTL) return current;
   }
   try {
-    if (!pendingDirectory) pendingDirectory = Promise.resolve().then(fetchDirectory).finally(() => { pendingDirectory = undefined; });
-    const next = normalizeDoctorDirectory(await pendingDirectory);
-    if (!next) throw new Error('Invalid doctors directory response');
+    if (!pendingDirectories.has(language)) pendingDirectories.set(language, Promise.resolve().then(fetchDirectory).finally(() => { pendingDirectories.delete(language); }));
+    const next = normalizeDoctorDirectory(await pendingDirectories.get(language));
+    if (!next || next.language !== language) throw new Error('Invalid doctors directory response');
     storeDoctorDirectoryCache(storage,next);
     onUpdate(next);
     return next;
@@ -74,7 +76,7 @@ export function filterDirectoryDoctors(directory, {query='',department='',doctor
     if (doctor && String(item.id) !== doctor) return false;
     if (!words.length) return true;
     const speciality = departments.get(String(item.speciality_id));
-    const haystack = [item.name,item.speciality,item.designation,item.qualification,item.description,speciality?.name,speciality?.title,speciality?.description,...(speciality?.concerns || [])].join(' ').toLocaleLowerCase();
+    const haystack = [item.search_text,item.name,item.speciality,item.designation,item.qualification,item.description,speciality?.search_text,speciality?.name,speciality?.title,speciality?.description,...(speciality?.concerns || [])].join(' ').toLocaleLowerCase();
     return words.every(word => haystack.includes(word));
   });
 }

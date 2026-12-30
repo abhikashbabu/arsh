@@ -9,6 +9,7 @@ const saved=JSON.parse(fs.readFileSync('content/api-snapshot/public-data.json','
 function modules(){
   const cache=new Map();
   function load(name){
+    if(!name.startsWith('@/'))return require(name);
     if(cache.has(name))return cache.get(name).exports;
     const filename=path.resolve(name.replace(/^@\//,''));
     if(filename.endsWith('.json'))return JSON.parse(fs.readFileSync(filename,'utf8'));

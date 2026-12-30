@@ -32,6 +32,7 @@ test('the actual POST proxy corrects cached client payloads without sending any 
     '@/lib/appointment-request':helper,
     '@/lib/public-api':{readPublicApi:()=>assert.fail('POST must not use a public-data fallback'),PublicApiError:class extends Error{}},
     '@/lib/public-api-snapshot':{isPublicApiResource:()=>false},
+    '@/lib/request-language':{getRequestLanguage:async()=> 'en'},
   });
   const original=global.fetch;let calls=0,captured;
   global.fetch=async(_url,options)=>{calls++;captured=JSON.parse(options.body);return new Response(JSON.stringify({ok:true,data:{id:'test-only'}}),{headers:{'Content-Type':'application/json'}});};

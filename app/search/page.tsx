@@ -1,4 +1,8 @@
 "use client";
+import { localizeReactTree } from "@/lib/localize-react";
+import { useLanguage, ApiLanguageStatus } from "@/components/LanguageProvider";
+import { publicGet } from "@/public/page-scripts/localized-api.js";
+
 
 import { doctorLabel } from "@/public/page-scripts/doctor-label.js";
 import Link from "next/link";
@@ -9,6 +13,7 @@ import homePage from "@/content/home.json";
 type SearchData = { doctors?: any[]; specialities?: any[]; blogs?: any[] };
 
 export default function SearchPage() {
+  const language = useLanguage().language;
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [term, setTerm] = useState(query);
@@ -25,17 +30,16 @@ export default function SearchPage() {
     setTerm(query);
     if (!query.trim()) { setData({}); return; }
     let active = true;
+    const controller = new AbortController();
     setLoading(true); setError("");
-    fetch(`/api/ci4/search?q=${encodeURIComponent(query)}`, { cache: "no-store" })
-      .then(async response => {
-        const payload = await response.json();
-        if (!response.ok || payload?.ok === false) throw new Error(payload?.errors?.join(" ") || "Search is unavailable.");
+    publicGet("/api/ci4/search", {q:query}, {signal:controller.signal})
+      .then(payload => {
         if (active) setData(payload.data || {});
       })
-      .catch(cause => { if (active) setError(cause instanceof Error ? cause.message : "Search is unavailable."); })
+      .catch(cause => { if (active && !controller.signal.aborted && cause?.name !== "AbortError") setError(cause instanceof Error ? cause.message : "Search is unavailable."); })
       .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
-  }, [query]);
+    return () => { active = false; controller.abort(); };
+  }, [query, language]);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -44,10 +48,11 @@ export default function SearchPage() {
   }
 
   const count = (data.doctors?.length || 0) + (data.specialities?.length || 0) + (data.blogs?.length || 0);
-  return (
+  return localizeReactTree((
     <div className="api-content-page" style={{ minHeight: "100vh", background: "#f5f9fc", color: "#17324b", fontFamily: "'DM Sans', sans-serif" }}>
       <style dangerouslySetInnerHTML={{ __html: homePage.css }} />
       <main className="container py-5">
+        <ApiLanguageStatus />
         <p className="text-secondary small"><Link href="/">Home</Link> / Search</p><h1 className="fw-bold">Search ARSH Hospital</h1>
         <form className="input-group my-4" onSubmit={submit}><input className="form-control" value={term} onChange={event => setTerm(event.target.value)} aria-label="Search doctors, specialities or blogs" placeholder="Search doctors, specialities or services" /><button className="btn btn-primary" type="submit">Search</button></form>
         {loading && <p className="text-secondary">Searching…</p>}{error && <div className="alert alert-warning">{error}</div>}
@@ -57,5 +62,5 @@ export default function SearchPage() {
         {!!data.blogs?.length && <section><h2 className="h3 mb-3">Health articles</h2><div className="row g-3">{data.blogs.map(blog => <div className="col-md-6 col-lg-4" key={blog.id}><Link href={`/blog/${encodeURIComponent(blog.slug)}`} className="d-block bg-white border rounded-4 p-3 text-decoration-none h-100"><strong>{blog.title}</strong><span className="d-block small text-secondary mt-2">{blog.excerpt}</span></Link></div>)}</div></section>}
       </main>
     </div>
-  );
+  ), language);
 }

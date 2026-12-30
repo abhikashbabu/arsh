@@ -1,3 +1,7 @@
+import { localizedMetadata } from "@/lib/localized-metadata";
+import { localizeReactTree } from "@/lib/localize-react";
+import { getRequestLanguage, getLanguageReport } from "@/lib/request-language";
+import { ApiLanguageStatus } from "@/components/LanguageProvider";
 import type { Metadata } from "next";
 import { CareerApplicationForm } from "@/components/CareerApplicationForm";
 import { careersConfig } from "@/lib/careers";
@@ -5,10 +9,10 @@ import { getCi4 } from "@/lib/server-page-data";
 import styles from "./careers.module.css";
 
 export const revalidate = 60;
-export const metadata: Metadata = {
+export async function generateMetadata():Promise<Metadata> { return localizedMetadata({
   title: "Doctor Careers | ARSH Super Speciality Hospital, Gaya",
   description: "Explore consultant, resident and medical officer positions at ARSH Super Speciality Hospital in Gaya. Apply online with your CV.",
-};
+}); }
 
 function JobIcon({ name }: { name: "experience" | "salary" | "location" }) {
   return <svg className={styles.metaIcon} viewBox="0 0 24 24" aria-hidden="true">
@@ -17,8 +21,10 @@ function JobIcon({ name }: { name: "experience" | "salary" | "location" }) {
 }
 
 export default async function CareersPage() {
+  const language = await getRequestLanguage();
   const config = careersConfig(await getCi4("careers").catch(() => null));
-  return <main className={`api-content-page ${styles.page}`}>
+  return localizeReactTree(<main className={`api-content-page ${styles.page}`}>
+    <ApiLanguageStatus initialStatus={getLanguageReport()} />
     <section className={styles.hero} aria-labelledby="career-title">
       <div className={`wrap ${styles.wrap}`}>
         <h1 id="career-title">Practise medicine where your work matters</h1>
@@ -39,7 +45,7 @@ export default async function CareersPage() {
           </ul>
           <div className={styles.jobFooter}>
             {opening.description && <details><summary>Job Description</summary><p>{opening.description}</p></details>}
-            <a className={styles.button} href="#apply" data-career-position={opening.position} aria-label={`Apply for ${opening.position}`}>Apply</a>
+            <a className={styles.button} href="#apply" data-career-position={opening.position_value || opening.position} aria-label={`Apply for ${opening.position}`}>Apply</a>
           </div>
         </article>) : <p className={styles.noOpenings}>There are no open positions at the moment. You can still send your CV for future opportunities.</p>}
       </div>
@@ -60,5 +66,5 @@ export default async function CareersPage() {
         <CareerApplicationForm config={config} />
       </div>
     </section>
-  </main>;
+  </main>, language);
 }

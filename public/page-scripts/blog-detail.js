@@ -9,13 +9,13 @@ function safeArticleHtml(html){
 if(slug&&article){
   window.ArshApi.get(`blogs/${encodeURIComponent(slug)}`).then(response=>{
     const post=response.data||{},title=article.querySelector(".post-title"),category=article.querySelector(".post-cat"),meta=article.querySelector(".post-meta"),image=article.querySelector(".post-hero"),body=article.querySelector(".post-body");
-    title.textContent=post.title||"Article";document.title=`${post.seo_title||post.title||"Article"} | ARSH Hospital`;
-    category.textContent=post.category||"Health";category.href=`/blog?cat=${encodeURIComponent(post.category||"")}`;
+    title.textContent=window.ArshI18n.t(post.title||"Article");document.title=`${post.seo_title||post.title||"Article"} | ARSH Hospital`;
+    category.textContent=window.ArshI18n.t(post.category||"Health");category.href=`/blog?cat=${encodeURIComponent(post.category||"")}`;
     image.src=post.main_image||"/images/blog-placeholder.svg";image.alt=post.main_image_alt||post.title||"Hospital health article";
     const date=new Date(String(post.publish_date||"").replace(" ","T")),dateText=Number.isNaN(date.getTime())?"":date.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"});
     const words=String(post.content_html||"").replace(/<[^>]*>/g," ").split(/\s+/).filter(Boolean).length,mins=Math.max(1,Math.ceil(words/180));
-    meta.innerHTML=`<span><i class="bi bi-calendar3"></i>${esc(dateText)}</span><span><i class="bi bi-clock"></i>${mins} min read</span>`;
-    body.innerHTML=safeArticleHtml(post.content_html);
+    meta.innerHTML=window.ArshI18n.html(`<span><i class="bi bi-calendar3"></i>${esc(dateText)}</span><span><i class="bi bi-clock"></i>${mins} min read</span>`);
+    body.innerHTML=window.ArshI18n.html(safeArticleHtml(post.content_html));
   }).catch(()=>{ /* The article is already server-rendered; keep it visible if refresh fails. */ });
 }
 /* Drawer */

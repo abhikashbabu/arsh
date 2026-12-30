@@ -1,3 +1,6 @@
+import { localizedMetadata } from "@/lib/localized-metadata";
+import { getRequestLanguage } from "@/lib/request-language";
+import { LanguageProvider } from "@/components/LanguageProvider";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import homePage from "@/content/home.json";
@@ -39,20 +42,36 @@ ${mobileBottomBarCss}
 ${backToTopCss}
 ${responsivePageSpacingCss}
 ${siteFooterCss}
+html[lang="hi"] body,html[lang="hi"] :is(button,input,select,textarea,h1,h2,h3,h4,h5,h6,p,label,summary,strong,small,a,.kicker,.cap){font-family:'Noto Sans Devanagari','DM Sans',sans-serif!important;letter-spacing:normal}
+.arsh-language-switch{display:flex;align-items:center;gap:4px;flex:none;font:600 11px/1.5 'DM Sans','Noto Sans Devanagari',sans-serif}
+.arsh-language-switch button{border:0;border-radius:6px;padding:6px;background:transparent;color:#305293;cursor:pointer;white-space:nowrap}
+.arsh-language-switch button[aria-pressed="true"]{background:#edf2fa;color:#073d78}
+.arsh-language-switch button:focus-visible{outline:2px solid #de343a}
+.drawer .arsh-language-switch{padding:12px 20px;font-size:15px;border-bottom:1px solid #dce9f4;justify-content:center}
+.arsh-language-status{font-size:12px;color:#66788d;padding:4px 20px;margin:0}
+@media(max-width:1199.98px){.site-header>.wrap>.arsh-language-switch{display:none}}
+@media(min-width:1200px) and (max-width:1399.98px){#arsh-site-header>.wrap{gap:5px}#arsh-site-header .main-nav a,#arsh-site-header .mega-trigger{padding-inline:5px;font-size:13px}#arsh-site-header .logo img{width:100px}#arsh-site-header .header-emergency{padding:6px;gap:5px;font-size:11px}#arsh-site-header .header-cta{padding-inline:10px;font-size:12px}.arsh-language-switch{gap:1px}.arsh-language-switch button{padding:5px 3px;font-size:10px}}
+html[lang="hi"] #arsh-site-header .main-nav{gap:0}
+html[lang="hi"] #arsh-site-header .main-nav a,html[lang="hi"] #arsh-site-header .mega-trigger{padding-inline:7px;font-size:13px}
+html[lang="hi"] .consultation-name small,html[lang="en"] .consultation-name small{display:none}
+html[lang="hi"] .arsh-menu-item b,html[lang="hi"] .dsubmenu a{overflow-wrap:anywhere;white-space:normal;line-height:1.6}
+
 `;
 
-export const metadata: Metadata = {
+export async function generateMetadata():Promise<Metadata> { return localizedMetadata({
   title: "ARSH Super Speciality Hospital",
   description: "ARSH Super Speciality Hospital, Gaya, Bihar",
-};
+}); }
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const language = await getRequestLanguage();
   return (
-    <html lang="en">
+    <html lang={language}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="anonymous" />
+        <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
         <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" />
         <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet" />
@@ -61,11 +80,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <ApiIconTheme />
         <ApiMediaFallback />
+        <LanguageProvider initialLanguage={language}>
         <SharedSiteHeader />
         {children}
         <SiteFooter />
         <MobileBottomBar />
         <BackToTop />
+        </LanguageProvider>
       </body>
     </html>
   );
