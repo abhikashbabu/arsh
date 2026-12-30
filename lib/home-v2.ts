@@ -5,7 +5,6 @@ import { escapeHtml as esc, HOME_SLIDER_HEIGHT, HOME_SLIDER_WIDTH, type Ci4Blog,
 import { getHeaderMenuIcon } from "@/lib/header-menu-icon";
 import { patientStoryCard } from "@/lib/patient-story-card";
 import type { PatientStory } from "@/lib/speciality-page";
-import { consultationDays, consultationTime } from "@/lib/doctor-profile";
 import type { DoctorProfileData } from "@/lib/doctor-profile";
 import { hasNewNewsMedia, newsNewBadge, newsHighlightCss, type NewsMediaData } from "@/lib/news-media-page";
 import { ARSH_AI_URL } from "@/lib/site-links";
@@ -37,9 +36,7 @@ function hero(sliders: Ci4Slider[]) {
 
 function doctorCard(doctor: DoctorProfileData, index: number) {
   const label = doctorLabel(doctor);
-  const hours = doctor.schedule?.filter(slot => slot.start && slot.end).map(slot => consultationTime(slot.start) + " – " + consultationTime(slot.end)).join(" / ");
-  const days = consultationDays(doctor.days).join(", ");
-  return `<article class="doc dx doctor-card${index >= 8 ? " extra" : ""}" data-doctor-department="${esc(doctor.speciality_id || "")}"><div class="ava ph"><img class="doctor-photo" src="${esc(doctor.photo_url || "/images/doctor-placeholder.svg")}" alt="${esc(doctor.name)}" loading="lazy" width="260" height="220"></div><div class="doc-b">${label ? `<span class="dpill">${esc(label)}</span>` : ""}<h3>${esc(doctor.name)}</h3>${doctor.qualification ? `<p>${esc(doctor.qualification)}</p>` : ""}${hours ? `<span class="dslot">${esc(hours)}</span>` : ""}${days ? `<div class="ddays">${esc(days)}</div>` : ""}<div class="doc-actions dbtns"><a class="doctor-profile-link dview" href="/doctors/${encodeURIComponent(doctor.slug)}">View profile →</a><a class="doctor-book dbook" href="/book-appointment?doctor=${encodeURIComponent(doctor.id)}${doctor.speciality_id != null ? `&amp;speciality_id=${encodeURIComponent(doctor.speciality_id)}` : ""}">Book appointment</a></div></div></article>`;
+  return `<article class="doc doctor-card${index >= 8 ? " extra" : ""}" data-doctor-department="${esc(doctor.speciality_id || "")}"><div class="ava"><img class="doctor-photo" src="${esc(doctor.photo_url || "/images/doctor-placeholder.svg")}" alt="${esc(doctor.name)}" loading="lazy" width="260" height="220"></div><div class="doc-b"><h3>${esc(doctor.name)}</h3>${label ? `<div class="sp">${esc(label)}</div>` : ""}${doctor.qualification ? `<p>${esc(doctor.qualification)}</p>` : ""}<div class="doc-actions"><a class="doctor-profile-link" href="/doctors/${encodeURIComponent(doctor.slug)}">View profile →</a><a class="doctor-book" href="/book-appointment?doctor=${encodeURIComponent(doctor.id)}${doctor.speciality_id != null ? `&amp;speciality_id=${encodeURIComponent(doctor.speciality_id)}` : ""}">Book appointment</a></div></div></article>`;
 }
 
 function newsPopup(data: NewsMediaData = {}) {
@@ -91,6 +88,7 @@ export function renderHomeV2(data: HomeData, now = Date.now()) {
     DOCTOR_FINDER: doctorFinder(specialities, orderDoctors(data.finderDoctors || doctors)),
     DEPARTMENTS: `<div class="dept-grid">${departments || empty("Departments are temporarily unavailable.", "/specialities")}<a class="dept all" href="/specialities"><i aria-hidden="true">→</i><span>Explore all specialities</span><small>Find the right department and specialist for your care.</small></a></div>`,
     DOCTOR_FILTERS: filters,
+    DOCTOR_SECTION_TITLE: `${doctors.length} doctors across ${groups.length} specialities — one hospital`,
     DOCTORS: `<div class="doc-grid">${doctors.map(doctorCard).join("") || empty("Doctor profiles are temporarily unavailable.", "/doctors")}</div><div class="doc-more">${doctors.length > 8 ? '<button class="btn blue" type="button" data-more-doctors aria-expanded="false">Show more doctors ↓</button> ' : ""}<a class="more" href="/doctors">Find a doctor →</a></div>`,
     FACILITIES: `<div class="fac-grid">${facilities.slice(0, 4).map(item => `<a class="fac" href="/facilities/${encodeURIComponent(item.slug)}"><div class="fac-img">${item.banner_url ? `<img src="${esc(item.banner_url)}" alt="${esc(item.title)}" width="480" height="320" loading="lazy">` : '<i class="bi bi-hospital" aria-hidden="true"></i>'}</div><div class="fac-b"><h3>${esc(item.title)}</h3>${item.bottom_subheading ? `<p>${esc(plain(item.bottom_subheading))}</p>` : ""}<span>Learn more →</span></div></a>`).join("") || empty("Facility details are temporarily unavailable.", "/facilities")}</div>`,
     STORIES: `<div class="vid-row">${videos || empty("Patient stories are temporarily unavailable.", "/patient-stories")}</div><div class="panel-actions"><a class="more" href="/patient-stories">View all patient stories →</a></div>`,
@@ -197,12 +195,12 @@ ${newsHighlightCss}
 
 /* Match the supplied design while retaining API media and shared site chrome. */
 body:has(.source-page-home-v2) #arsh-ai-strip{display:none}
-body:has(.source-page-home-v2) #arsh-site-header .header-cta{background:#de343a;color:#fff}
-body:has(.source-page-home-v2) #arsh-site-header .header-cta:hover{background:#bd252e}
+body:has(.source-page-home-v2) #arsh-site-header .header-cta{background:#305293;color:#fff}
+body:has(.source-page-home-v2) #arsh-site-header .header-cta:hover{background:#244276}
 .source-page-home-v2 .hero--api+.quick-sec{margin-top:-30px}
 .source-page-home-v2 .quick-row{position:relative}
 .source-page-home-v2 .btn.blue,.source-page-home-v2 .finder-search{background:#305293!important;color:#fff!important;border-color:#305293!important}
-.source-page-home-v2 .submit,.source-page-home-v2 .side-book{background:#de343a!important;color:#fff!important;border-color:#de343a!important}
+.source-page-home-v2 .submit,.source-page-home-v2 .side-book{background:#305293!important;color:#fff!important;border-color:#305293!important}
 .source-page-home-v2 .btn.blue:hover,.source-page-home-v2 .finder-search:hover,.source-page-home-v2 .submit:hover{background:#244276!important;color:#fff!important}
 .source-page-home-v2 .btn.red{background:#de343a!important;color:#fff!important;border-color:#de343a!important}
 .source-page-home-v2 .btn.red:hover,.source-page-home-v2 .submit:hover,.source-page-home-v2 .side-book:hover{background:#bd252e!important;color:#fff!important;border-color:#bd252e!important}
@@ -211,9 +209,9 @@ body:has(.source-page-home-v2) #arsh-site-header .header-cta:hover{background:#b
 .source-page-home-v2 .emg-band .btn.red{background:#fff!important;color:#de343a!important;border-color:#fff!important}
 .source-page-home-v2 .doc-actions{display:grid;grid-template-columns:1fr 1fr;align-items:stretch;gap:8px;width:100%;margin-top:auto;padding-top:14px}
 .source-page-home-v2 .doc .doc-actions a{display:flex;align-items:center;justify-content:center;min-height:46px;padding:10px 8px!important;border-radius:10px;font-size:13px;line-height:1.4;text-align:center;white-space:normal}
-.source-page-home-v2 .doc .doctor-book{background:#de343a!important;color:#fff!important}
+.source-page-home-v2 .doc .doctor-book{background:#305293!important;color:#fff!important}
 .source-page-home-v2 .doc .doctor-profile-link{background:#edf1f8!important;color:#305293!important;border:1px solid #d3deed}
-.source-page-home-v2 .doc .doctor-book:hover{background:#bd252e!important}
+.source-page-home-v2 .doc .doctor-book:hover{background:#244276!important}
 .source-page-home-v2 .doc .ava{padding:8px 12px 0;height:240px}
 .source-page-home-v2 .doc .ava img{object-position:center bottom!important}
 .source-page-home-v2 .doc-b{display:flex;flex-direction:column;flex:1;padding:20px}
@@ -227,7 +225,7 @@ body:has(.source-page-home-v2) #arsh-site-header .header-cta:hover{background:#b
 .source-page-home-v2 #prModal[open]{display:block}
 .source-page-home-v2 #prModal .cb-x{background:#edf1f8;color:#305293;border:0;cursor:pointer}
 .source-page-home-v2 .tpa-cta button{font-family:inherit}
-/* Red supports the blue brand through booking actions and small accents. */
+/* Red supports the blue brand through small accents. */
 .source-page-home-v2 .kicker{background:#fdf0f1!important;color:#b92832!important}
 .source-page-home-v2 .kicker:before{background:#de343a!important}
 .source-page-home-v2 .head h2:after{background:linear-gradient(90deg,#de343a,#305293)!important}
@@ -239,4 +237,17 @@ body:has(.source-page-home-v2) #arsh-site-header .header-cta:hover{background:#b
 .source-page-home-v2 .form,.source-page-home-v2 .appt .form{border-top-color:#de343a!important}
 .source-page-home-v2 .pr-tag{background:#fdecee!important;color:#b92832!important}
 @media(max-width:767.98px){.source-page-home-v2 #prModal{left:12px;bottom:calc(90px + env(safe-area-inset-bottom,0px));width:min(320px,calc(100% - 64px))}.source-page-home-v2 .doc .doc-actions a{font-size:12px;min-height:48px}.source-page-home-v2 .hero--api+.quick-sec{margin-top:0}.source-page-home-v2 .hero-overlay-controls .dots{bottom:12px}.source-page-home-v2 .quick-row{margin-top:12px}.source-page-home-v2 .qk{min-width:0}.source-page-home-v2 .qk small{display:block;font-size:11px;line-height:1.4}}
+
+/* Keep the original doctor card treatment; booking actions use blue. */
+.source-page-home-v2 .doc .ava{background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.28),transparent 60%),#305293;border-bottom:4px solid #dd9b39}
+.source-page-home-v2 .doc .sp{color:#305293;font-weight:700;margin-top:3px}
+.source-page-home-v2 #doctors .head{align-items:flex-start}
+.source-page-home-v2 #doctors .head>div{max-width:850px}
+.source-page-home-v2 #doctors .doctors-intro{max-width:760px;margin:16px 0 0;color:var(--muted);font-size:16px;line-height:1.7}
+.source-page-home-v2 a.btn[href^="/book-appointment"],.source-page-home-v2 .submit,.source-page-home-v2 .side-book{background:#305293!important;color:#fff!important;border-color:#305293!important}
+.source-page-home-v2 a.btn[href^="/book-appointment"]:hover,.source-page-home-v2 .submit:hover,.source-page-home-v2 .side-book:hover{background:#244276!important;color:#fff!important;border-color:#244276!important}
+.source-page-home-v2 .qk.red i{background:#eaf0fb!important;color:#305293!important}
+.source-page-home-v2 .qk.red:hover i{background:#305293!important;color:#fff!important}
+body:has(.source-page-home-v2) .site-mobile-bar>.site-mobile-book{background:#305293;color:#fff}
+body:has(.source-page-home-v2) .site-mobile-bar>.site-mobile-book:hover{background:#244276}
 `;

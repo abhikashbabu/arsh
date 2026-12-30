@@ -4,6 +4,7 @@ import { SourcePage } from "@/components/SourcePage";
 import { InlinePatientStories } from "@/components/InlinePatientStories";
 import { getCi4, activeHomeSliders, type Ci4Slider } from "@/lib/server-page-data";
 import { renderHomeV2, homeV2Css } from "@/lib/home-v2";
+import { getDoctorDirectory } from "@/lib/doctor-directory";
 
 export const metadata: Metadata = { title: home.title, description: home.description };
 export const revalidate = 60;
@@ -11,7 +12,7 @@ export const revalidate = 60;
 export default async function HomePage() {
   const results = await Promise.allSettled([
     getCi4("home"), getCi4("sliders"), getCi4("blogs?per_page=9"),
-    getCi4("patient-stories"), getCi4("specialities"), getCi4("facilities"), getCi4("doctors?per_page=100"),
+    getCi4("patient-stories"), getCi4("specialities"), getCi4("facilities"), getDoctorDirectory().then(directory => directory.doctors),
     getCi4("news-media"),
   ]);
   const value = (index: number) => {
