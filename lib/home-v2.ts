@@ -5,6 +5,7 @@ import { escapeHtml as esc, HOME_SLIDER_HEIGHT, HOME_SLIDER_WIDTH, type Ci4Blog,
 import { getHeaderMenuIcon } from "@/lib/header-menu-icon";
 import { patientStoryCard } from "@/lib/patient-story-card";
 import type { PatientStory } from "@/lib/speciality-page";
+import { consultationDays, consultationTime } from "@/lib/doctor-profile";
 import type { DoctorProfileData } from "@/lib/doctor-profile";
 import { hasNewNewsMedia, newsNewBadge, newsHighlightCss, type NewsMediaData } from "@/lib/news-media-page";
 import { ARSH_AI_URL } from "@/lib/site-links";
@@ -34,8 +35,22 @@ function hero(sliders: Ci4Slider[]) {
   return `<section class="hero hero--api" id="heroSlider" aria-roledescription="carousel" aria-label="ARSH Hospital highlights"><div class="slides">${cards}</div>${sliders.length > 1 ? `<div class="hero-overlay-controls"><button type="button" class="slide-arrow" data-slide-prev aria-label="Previous slide">‹</button><div class="dots">${dots}</div><button type="button" class="slide-arrow" data-slide-next aria-label="Next slide">›</button></div>` : ""}</section>`;
 }
 
-function doctorCard(doctor: DoctorProfileData) {
-  return `<article class="doc doctor-card" data-doctor-department="${esc(doctor.speciality_id || "")}"><div class="ava"><img class="doctor-photo" src="${esc(doctor.photo_url || "/images/doctor-placeholder.svg")}" alt="${esc(doctor.name)}" loading="lazy" width="260" height="220"></div><div class="doc-b"><h3>${esc(doctor.name)}</h3>${doctorLabel(doctor) ? `<div class="sp">${esc(doctorLabel(doctor))}</div>` : ""}<p>${esc(doctor.qualification || "Contact our team for consultation details.")}</p><div class="doc-actions"><a class="doctor-profile-link" href="/doctors/${encodeURIComponent(doctor.slug)}">View profile →</a><a class="doctor-book" href="/book-appointment?doctor=${encodeURIComponent(doctor.id)}${doctor.speciality_id != null ? `&amp;speciality_id=${encodeURIComponent(doctor.speciality_id)}` : ""}">Book appointment</a></div></div></article>`;
+function doctorCard(doctor: DoctorProfileData, index: number) {
+  const label = doctorLabel(doctor);
+  const hours = doctor.schedule?.filter(slot => slot.start && slot.end).map(slot => consultationTime(slot.start) + " – " + consultationTime(slot.end)).join(" / ");
+  const days = consultationDays(doctor.days).join(", ");
+  return `<article class="doc dx doctor-card${index >= 8 ? " extra" : ""}" data-doctor-department="${esc(doctor.speciality_id || "")}"><div class="ava ph"><img class="doctor-photo" src="${esc(doctor.photo_url || "/images/doctor-placeholder.svg")}" alt="${esc(doctor.name)}" loading="lazy" width="260" height="220"></div><div class="doc-b">${label ? `<span class="dpill">${esc(label)}</span>` : ""}<h3>${esc(doctor.name)}</h3>${doctor.qualification ? `<p>${esc(doctor.qualification)}</p>` : ""}${hours ? `<span class="dslot">${esc(hours)}</span>` : ""}${days ? `<div class="ddays">${esc(days)}</div>` : ""}<div class="doc-actions dbtns"><a class="doctor-profile-link dview" href="/doctors/${encodeURIComponent(doctor.slug)}">View profile →</a><a class="doctor-book dbook" href="/book-appointment?doctor=${encodeURIComponent(doctor.id)}${doctor.speciality_id != null ? `&amp;speciality_id=${encodeURIComponent(doctor.speciality_id)}` : ""}">Book appointment</a></div></div></article>`;
+}
+
+function newsPopup(data: NewsMediaData = {}) {
+  const updates = [...(data.press_releases || []), ...(data.events_csr || []), ...(data.media_coverage || [])]
+    .filter(item => item && item.is_published !== false && item.is_published !== 0 && item.is_published !== "0" && (item.headline || item.title || item.heading))
+    .sort((a, b) => (Date.parse(b.published_on || b.date || b.created_at || "") || 0) - (Date.parse(a.published_on || a.date || a.created_at || "") || 0));
+  const item = updates[0];
+  if (!item) return "";
+  const heading = item.headline || item.title || item.heading || "ARSH Hospital update";
+  const key = [item.id || heading, item.published_on || item.date || item.created_at || "", item.description || item.subheading || ""].join("|");
+  return `<dialog id="prModal" class="cb pr" aria-labelledby="prTitle" data-news-key="${esc(key)}"><div class="pr-in"><button type="button" class="cb-x" data-close aria-label="Dismiss hospital update">✕</button><span class="pr-tag">News &amp; Events</span><h3 id="prTitle">${esc(heading)}</h3>${item.description || item.subheading ? `<p>${esc(plain(item.description || item.subheading, 180))}</p>` : ""}<div class="tpa-cta"><a class="btn blue" href="/news-media">Read update →</a></div></div></dialog>`;
 }
 
 function doctorFinder(specialities: Ci4Speciality[], doctors: DoctorProfileData[]) {
@@ -64,7 +79,7 @@ function connectTemplateLinks(body: string, specialities: Ci4Speciality[], facil
 export function renderHomeV2(data: HomeData, now = Date.now()) {
   const { blogs, stories, sliders } = data;
   const specialities = orderSpecialities(data.specialities);
-  const doctors = orderDoctors(data.doctors);
+  const doctors = orderDoctors(data.finderDoctors?.length ? data.finderDoctors : data.doctors);
   const facilities = data.facilities.filter(item => item.is_active !== false);
   const departments = specialities.slice(0, 8).map(item => `<a class="dept" href="/specialities/${encodeURIComponent(item.slug)}"><i aria-hidden="true">${specialityIcon(item)}</i><span>${esc(title(item))}</span>${item.description ? `<small>${esc(plain(item.description, 85))}</small>` : ""}<em>Explore <b>→</b></em></a>`).join("");
   const groups = [...new Map(doctors.filter(doctor => doctor.speciality_id != null && doctor.speciality?.trim()).map(doctor => [String(doctor.speciality_id), doctor.speciality?.trim() || ""])).entries()];
@@ -72,10 +87,11 @@ export function renderHomeV2(data: HomeData, now = Date.now()) {
   const videos = stories.filter(story => story.is_published !== false && story.is_published !== 0 && story.is_published !== "0").slice(0, 5).map(story => patientStoryCard(story, story.department?.name || "ARSH Hospital", "story-column")).join("");
   const slots: Record<string, string> = {
     HERO: hero(sliders),
+    NEWS_POPUP: newsPopup(data.newsMedia),
     DOCTOR_FINDER: doctorFinder(specialities, orderDoctors(data.finderDoctors || doctors)),
     DEPARTMENTS: `<div class="dept-grid">${departments || empty("Departments are temporarily unavailable.", "/specialities")}<a class="dept all" href="/specialities"><i aria-hidden="true">→</i><span>Explore all specialities</span><small>Find the right department and specialist for your care.</small></a></div>`,
     DOCTOR_FILTERS: filters,
-    DOCTORS: `<div class="doc-grid">${doctors.slice(0, 8).map(doctorCard).join("") || empty("Doctor profiles are temporarily unavailable.", "/doctors")}</div>`,
+    DOCTORS: `<div class="doc-grid">${doctors.map(doctorCard).join("") || empty("Doctor profiles are temporarily unavailable.", "/doctors")}</div><div class="doc-more">${doctors.length > 8 ? '<button class="btn blue" type="button" data-more-doctors aria-expanded="false">Show more doctors ↓</button> ' : ""}<a class="more" href="/doctors">Find a doctor →</a></div>`,
     FACILITIES: `<div class="fac-grid">${facilities.slice(0, 4).map(item => `<a class="fac" href="/facilities/${encodeURIComponent(item.slug)}"><div class="fac-img">${item.banner_url ? `<img src="${esc(item.banner_url)}" alt="${esc(item.title)}" width="480" height="320" loading="lazy">` : '<i class="bi bi-hospital" aria-hidden="true"></i>'}</div><div class="fac-b"><h3>${esc(item.title)}</h3>${item.bottom_subheading ? `<p>${esc(plain(item.bottom_subheading))}</p>` : ""}<span>Learn more →</span></div></a>`).join("") || empty("Facility details are temporarily unavailable.", "/facilities")}</div>`,
     STORIES: `<div class="vid-row">${videos || empty("Patient stories are temporarily unavailable.", "/patient-stories")}</div><div class="panel-actions"><a class="more" href="/patient-stories">View all patient stories →</a></div>`,
     ARTICLES: `<div class="art-grid">${blogs.map(article).join("") || empty("Articles are temporarily unavailable.", "/blog")}</div><div class="panel-actions"><a class="more" href="/blog">View all articles →</a></div>`,
@@ -178,4 +194,34 @@ ${newsHighlightCss}
 @media(max-width:620px){.source-page-home-v2{padding-bottom:0}.source-page-home-v2 .slide-arrow{width:32px;height:32px;font-size:23px}.source-page-home-v2 .hero-overlay-controls .dots{bottom:22px;gap:6px;padding:6px 8px}.source-page-home-v2 .hero-overlay-controls .dot{width:22px;height:4px}.source-page-home-v2 .quick-sec .quick-row{border-radius:20px}.source-page-home-v2 .ava{height:220px}.source-page-home-v2 .doc-grid,.source-page-home-v2 .fac-grid,.source-page-home-v2 .vid-row{overflow-y:hidden}.source-page-home-v2 .appt{gap:24px}.source-page-home-v2 .form{padding:20px}.source-page-home-v2 .art-b{padding:16px 18px}}
 @media(prefers-reduced-motion:reduce){.source-page-home-v2 *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media(max-width:620px){.source-page-home-v2 .doc{flex-basis:88%}.source-page-home-v2 .doc .ava{height:240px}.source-page-home-v2 .doc-b{padding:18px 20px 20px}.source-page-home-v2 .doc h3{font-size:18px}.source-page-home-v2 .doc-actions a{padding:10px 12px}}
+
+/* Match the supplied design while retaining API media and shared site chrome. */
+body:has(.source-page-home-v2) #arsh-ai-strip{display:none}
+body:has(.source-page-home-v2) #arsh-site-header .header-cta{background:#305293;color:#fff}
+.source-page-home-v2 .hero--api+.quick-sec{margin-top:-30px}
+.source-page-home-v2 .quick-row{position:relative}
+.source-page-home-v2 .btn.blue,.source-page-home-v2 .finder-search,.source-page-home-v2 .submit,.source-page-home-v2 .side-book{background:#305293!important;color:#fff!important;border-color:#305293!important}
+.source-page-home-v2 .btn.blue:hover,.source-page-home-v2 .finder-search:hover,.source-page-home-v2 .submit:hover{background:#244276!important;color:#fff!important}
+.source-page-home-v2 .btn.red,.source-page-home-v2 .btn.red.finder-search{background:#305293!important;color:#fff!important;border-color:#305293!important}
+.source-page-home-v2 .btn.red:hover{background:#244276!important;color:#fff!important}
+.source-page-home-v2 .emg-band .btn.red{background:#fff!important;color:#de343a!important;border-color:#fff!important}
+.source-page-home-v2 .doc-actions{display:grid;grid-template-columns:1fr 1fr;align-items:stretch;gap:8px;width:100%;margin-top:auto;padding-top:14px}
+.source-page-home-v2 .doc .doc-actions a{display:flex;align-items:center;justify-content:center;min-height:46px;padding:10px 8px!important;border-radius:10px;font-size:13px;line-height:1.4;text-align:center;white-space:normal}
+.source-page-home-v2 .doc .doctor-book{background:#305293!important;color:#fff!important}
+.source-page-home-v2 .doc .doctor-profile-link{background:#edf1f8!important;color:#305293!important;border:1px solid #d3deed}
+.source-page-home-v2 .doc .doctor-book:hover{background:#244276!important}
+.source-page-home-v2 .doc .ava{padding:8px 12px 0;height:240px}
+.source-page-home-v2 .doc .ava img{object-position:center bottom!important}
+.source-page-home-v2 .doc-b{display:flex;flex-direction:column;flex:1;padding:20px}
+.source-page-home-v2 .doc{display:flex;flex-direction:column}
+.source-page-home-v2 .doc h3{line-height:1.4}
+.source-page-home-v2 .doc-more{display:block!important}
+.source-page-home-v2 .qk.gold i{background:#fff4dc;color:#9b6719}
+.source-page-home-v2 .qk b,.source-page-home-v2 .qk small{overflow-wrap:anywhere}
+.source-page-home-v2 #prModal{z-index:1024;background:#fff;color:#305293;border:1px solid #d3deed;bottom:20px}
+.source-page-home-v2 #prModal:not([open]){display:none}
+.source-page-home-v2 #prModal[open]{display:block}
+.source-page-home-v2 #prModal .cb-x{background:#edf1f8;color:#305293;border:0;cursor:pointer}
+.source-page-home-v2 .tpa-cta button{font-family:inherit}
+@media(max-width:767.98px){.source-page-home-v2 #prModal{left:12px;bottom:calc(90px + env(safe-area-inset-bottom,0px));width:min(320px,calc(100% - 64px))}.source-page-home-v2 .doc .doc-actions a{font-size:12px;min-height:48px}.source-page-home-v2 .hero--api+.quick-sec{margin-top:0}.source-page-home-v2 .hero-overlay-controls .dots{bottom:12px}.source-page-home-v2 .quick-row{margin-top:12px}.source-page-home-v2 .qk{min-width:0}.source-page-home-v2 .qk small{display:block;font-size:11px;line-height:1.4}}
 `;

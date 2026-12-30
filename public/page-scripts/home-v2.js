@@ -67,7 +67,18 @@
   tabs('[data-fc]', '[data-fcp]', 'fc', 'fcp');
   tabs('#stories .gtab[data-g]', '#stories .gpanel', 'g', 'gp');
 
+  const doctorGrid = root.querySelector('.doc-grid'), moreDoctors = root.querySelector('[data-more-doctors]');
+  let expandedDoctors = false;
+  listen(moreDoctors, 'click', () => {
+    expandedDoctors = !expandedDoctors;
+    doctorGrid?.classList.toggle('open', expandedDoctors);
+    moreDoctors.setAttribute('aria-expanded', String(expandedDoctors));
+    moreDoctors.textContent = expandedDoctors ? 'Show fewer doctors ↑' : 'Show more doctors ↓';
+  });
   root.querySelectorAll('[data-doctor-filter]').forEach(button => listen(button, 'click', () => {
+    const filtered = button.dataset.doctorFilter !== 'all';
+    doctorGrid?.classList.toggle('open', filtered || expandedDoctors);
+    if (moreDoctors) moreDoctors.hidden = filtered;
     root.querySelectorAll('[data-doctor-filter]').forEach(item => {
       item.classList.toggle('on', item === button);
       item.setAttribute('aria-pressed', String(item === button));
@@ -143,6 +154,37 @@
     go(0); restart();
     cleanups.push(() => { ticket++; stop(); animations.forEach(animation => animation.cancel()); });
   }
+
+  const insurance = root.querySelector('#tpaModal'), news = root.querySelector('#prModal');
+  let insuranceOpener = null;
+  listen(root, 'click', event => {
+    const target = event.target instanceof Element ? event.target : null;
+    const trigger = target?.closest('[data-tpa]');
+    if (trigger && insurance) {
+      event.preventDefault(); insuranceOpener = trigger;
+      if (typeof insurance.showModal === 'function') insurance.showModal();
+      else location.assign('/contact');
+    }
+    if (target?.closest('[data-close]')) target.closest('dialog')?.close();
+    if (target?.closest('#tpaModal [data-cb]')) insurance?.close();
+  });
+  listen(insurance, 'click', event => { if (event.target === insurance) insurance.close(); });
+  listen(insurance, 'close', () => insuranceOpener?.focus());
+  if (news) {
+    const key = news.dataset.newsKey;
+    let seen = false;
+    try { seen = localStorage.getItem('arsh:home-news-dismissed') === key; } catch {}
+    if (!seen) {
+      const timer = setTimeout(() => {
+        if (!disposed && root.isConnected && !document.querySelector('dialog[open]')) news.show();
+      }, 1800);
+      cleanups.push(() => clearTimeout(timer));
+    }
+    listen(news, 'close', () => { try { localStorage.setItem('arsh:home-news-dismissed', key); } catch {} });
+    listen(news, 'keydown', event => { if (event.key === 'Escape') { event.preventDefault(); news.close(); } });
+    listen(news.querySelector('a'), 'click', () => news.close());
+  }
+  cleanups.push(() => { if (insurance?.open) insurance.close(); if (news?.open) news.close(); });
 
   const dialog = root.querySelector('#cbModal'), callbackType = root.querySelector('#cbType');
   let opener = null;
