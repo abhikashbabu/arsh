@@ -20,6 +20,9 @@ const headerBasics = baseCss.slice(baseCss.indexOf("/* Header */"), baseCss.inde
   .replace(/\.(logo|main-nav|menu-btn|search-btn)\b/g, "#arsh-site-header .$1");
 const headerButton = (baseCss.match(/\.btn-arsh\{[^}]+\}/)?.[0] || "").replace(".btn-arsh", "#arsh-site-header .header-cta");
 const sharedHeaderCss = `${baseCss}\n${headerBasics}\n${headerButton}
+body #arsh-ai-strip{display:none}
+#arsh-site-header .header-cta{background:#305293;color:#fff;border-color:#305293}
+#arsh-site-header .header-cta:hover{background:#244276;border-color:#244276}
 #arsh-site-header,#drawer,#searchModal{--navy:#073d78;--navy-dark:#052f5e;--blue:#1267bd;--red:#d7192e;--pale:#eef7fd;--line:#dce9f4;--muted:#5f7387;font-family:'DM Sans',Arial,sans-serif;font-size:1rem;line-height:1.5;letter-spacing:normal;color:#173c63}
 #arsh-site-header .wrap{box-sizing:border-box;width:100%;max-width:1320px;margin-inline:auto;padding-inline:1.25rem}
 @media(min-width:1920px){#arsh-site-header .wrap{max-width:1560px}}
