@@ -19,5 +19,8 @@ export default async function NewsMediaPage() {
   if (gallery.status === "fulfilled" && Array.isArray(gallery.value)) {
     data.photo_gallery = gallery.value;
   }
-  return <SourcePage data={{ ...newsMedia, body: renderNewsMediaBody(newsMedia.body, data, unavailable), css: `${newsMedia.css}\n${newsMediaCss}` }} />;
+  return <>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" />
+    <SourcePage data={{ ...newsMedia, body: renderNewsMediaBody(newsMedia.body, data, unavailable), css: `${newsMedia.css}\n${newsMediaCss}` }} />
+  </>;
 }

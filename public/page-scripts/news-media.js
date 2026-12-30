@@ -31,6 +31,9 @@
   if (tabs.length) activate(tabs.find(tab => tab.classList.contains('active')) || tabs[0]);
   const viewer = root.querySelector('#galleryLightbox');
   const photos = [...root.querySelectorAll('[data-gallery-photo]')];
+  root.querySelectorAll('.gallery-card-open').forEach(button => listen(button, 'click', () => {
+    button.closest('.gcard')?.querySelector('[data-gallery-photo]')?.click();
+  }));
   let currentPhoto = 0, photoOpener = null;
   const showPhoto = index => {
     currentPhoto = (index + photos.length) % photos.length;
