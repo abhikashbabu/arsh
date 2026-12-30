@@ -29,6 +29,32 @@
   });
   feed?.setAttribute('role', 'tabpanel');
   if (tabs.length) activate(tabs.find(tab => tab.classList.contains('active')) || tabs[0]);
+  const viewer = root.querySelector('#galleryLightbox');
+  const photos = [...root.querySelectorAll('[data-gallery-photo]')];
+  let currentPhoto = 0, photoOpener = null;
+  const showPhoto = index => {
+    currentPhoto = (index + photos.length) % photos.length;
+    const photo = photos[currentPhoto], image = viewer.querySelector('.gallery-lightbox-image');
+    image.src = photo.querySelector('img')?.currentSrc || photo.href;
+    image.alt = photo.dataset.title || '';
+    viewer.querySelector('#galleryLightboxTitle').textContent = photo.dataset.title || '';
+    viewer.querySelector('.gallery-lightbox-description').textContent = photo.dataset.description || '';
+    viewer.querySelector('.gallery-lightbox-date').textContent = photo.dataset.date || '';
+    viewer.querySelector('.gallery-lightbox-counter').textContent = `${currentPhoto + 1} / ${photos.length}`;
+    viewer.querySelectorAll('.gallery-lightbox-prev,.gallery-lightbox-next').forEach(button => { button.hidden = photos.length < 2; });
+  };
+  photos.forEach((photo, index) => listen(photo, 'click', event => {
+    if (!viewer || typeof viewer.showModal !== 'function' || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault(); photoOpener = photo; showPhoto(index); viewer.showModal();
+  }));
+  listen(viewer?.querySelector('.gallery-lightbox-close'), 'click', () => viewer.close());
+  listen(viewer?.querySelector('.gallery-lightbox-prev'), 'click', () => showPhoto(currentPhoto - 1));
+  listen(viewer?.querySelector('.gallery-lightbox-next'), 'click', () => showPhoto(currentPhoto + 1));
+  listen(viewer, 'click', event => { if (event.target === viewer) viewer.close(); });
+  listen(viewer, 'keydown', event => {
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') { event.preventDefault(); showPhoto(currentPhoto + (event.key === 'ArrowRight' ? 1 : -1)); }
+  });
+  listen(viewer, 'close', () => photoOpener?.focus({ preventScroll: true }));
   const observers = [];
   root.querySelectorAll('.cx').forEach(carousel => {
     const track = carousel.querySelector('.snap'), previous = carousel.querySelector('.prev'), next = carousel.querySelector('.next');
@@ -49,6 +75,7 @@
     update();
   });
   window.__arshPageScriptCleanup = () => {
+    if (viewer?.open) viewer.close();
     controller.abort(); observers.forEach(observer => observer.disconnect());
   };
 })();
