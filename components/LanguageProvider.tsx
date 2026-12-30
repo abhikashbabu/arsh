@@ -37,8 +37,8 @@ export function LanguageProvider({ initialLanguage, children }: { initialLanguag
 
 export function LanguageSwitcher() {
   const {language,setLanguage,pending} = useLanguage();
-  return <div className="arsh-language-switch" role="group" aria-label="Language / भाषा" aria-busy={pending}>
-    <button type="button" lang="en" aria-pressed={language === "en"} onClick={() => setLanguage("en")}>English</button><span aria-hidden="true">|</span><button type="button" lang="hi" aria-pressed={language === "hi"} onClick={() => setLanguage("hi")}>हिन्दी</button>
+  return <div id="arsh-language-toggle" className="arsh-language-switch" role="group" aria-label="Language / भाषा" aria-busy={pending}>
+    <button type="button" lang="en" title="English" aria-pressed={language === "en"} onClick={() => setLanguage("en")}>EN</button><button type="button" lang="hi" title="हिन्दी" aria-pressed={language === "hi"} onClick={() => setLanguage("hi")}>हिन्दी</button>
   </div>;
 }
 

@@ -2,6 +2,8 @@
 
 The Next.js frontend now shares one language preference across its header, mobile menu, pages and API requests. English is the default. The `arsh-language` cookie supports the first server render; local storage persists/synchronizes the choice across tabs. The provider updates the document language and refreshes server content without reloading the browser.
 
+The EN / हिन्दी control is a fixed toggle on the right edge, below the header and above the side Book Appointment tab. It remains visible while scrolling on desktop and mobile. It is rendered once in the root layout, outside the header and mobile drawer. Placement and switching were checked at desktop and 390px mobile widths.
+
 Local English/Hindi dictionaries cover navigation, static page copy, buttons, forms, validation, loading/empty states, footer and static metadata. Noto Sans Devanagari supports Hindi labels. API titles, descriptions, HTML, FAQs and SEO continue to use the backend response.
 
 ## Requests and caches

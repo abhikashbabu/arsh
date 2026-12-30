@@ -1,6 +1,6 @@
 import { localizedMetadata } from "@/lib/localized-metadata";
 import { getRequestLanguage } from "@/lib/request-language";
-import { LanguageProvider } from "@/components/LanguageProvider";
+import { LanguageProvider, LanguageSwitcher } from "@/components/LanguageProvider";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import homePage from "@/content/home.json";
@@ -11,7 +11,7 @@ import { ApiIconTheme } from "@/components/ApiIconTheme";
 import { ApiMediaFallback } from "@/components/ApiMediaFallback";
 import { MobileBottomBar, mobileBottomBarCss } from "@/components/MobileBottomBar";
 import { siteNavigationCss } from "@/lib/site-navigation";
-import { backToTopCss, responsivePageSpacingCss } from "@/lib/site-layout";
+import { backToTopCss, responsivePageSpacingCss, languageSwitcherCss } from "@/lib/site-layout";
 import { BackToTop } from "@/components/BackToTop";
 
 // The shared header must have its own base styles when a page scopes its CSS.
@@ -43,14 +43,9 @@ ${backToTopCss}
 ${responsivePageSpacingCss}
 ${siteFooterCss}
 html[lang="hi"] body,html[lang="hi"] :is(button,input,select,textarea,h1,h2,h3,h4,h5,h6,p,label,summary,strong,small,a,.kicker,.cap){font-family:'Noto Sans Devanagari','DM Sans',sans-serif!important;letter-spacing:normal}
-.arsh-language-switch{display:flex;align-items:center;gap:4px;flex:none;font:600 11px/1.5 'DM Sans','Noto Sans Devanagari',sans-serif}
-.arsh-language-switch button{border:0;border-radius:6px;padding:6px;background:transparent;color:#305293;cursor:pointer;white-space:nowrap}
-.arsh-language-switch button[aria-pressed="true"]{background:#edf2fa;color:#073d78}
-.arsh-language-switch button:focus-visible{outline:2px solid #de343a}
-.drawer .arsh-language-switch{padding:12px 20px;font-size:15px;border-bottom:1px solid #dce9f4;justify-content:center}
+${languageSwitcherCss}
 .arsh-language-status{font-size:12px;color:#66788d;padding:4px 20px;margin:0}
-@media(max-width:1199.98px){.site-header>.wrap>.arsh-language-switch{display:none}}
-@media(min-width:1200px) and (max-width:1399.98px){#arsh-site-header>.wrap{gap:5px}#arsh-site-header .main-nav a,#arsh-site-header .mega-trigger{padding-inline:5px;font-size:13px}#arsh-site-header .logo img{width:100px}#arsh-site-header .header-emergency{padding:6px;gap:5px;font-size:11px}#arsh-site-header .header-cta{padding-inline:10px;font-size:12px}.arsh-language-switch{gap:1px}.arsh-language-switch button{padding:5px 3px;font-size:10px}}
+@media(min-width:1200px) and (max-width:1399.98px){#arsh-site-header>.wrap{gap:5px}#arsh-site-header .main-nav a,#arsh-site-header .mega-trigger{padding-inline:5px;font-size:13px}#arsh-site-header .logo img{width:100px}#arsh-site-header .header-emergency{padding:6px;gap:5px;font-size:11px}#arsh-site-header .header-cta{padding-inline:10px;font-size:12px}}
 html[lang="hi"] #arsh-site-header .main-nav{gap:0}
 html[lang="hi"] #arsh-site-header .main-nav a,html[lang="hi"] #arsh-site-header .mega-trigger{padding-inline:7px;font-size:13px}
 html[lang="hi"] .consultation-name small,html[lang="en"] .consultation-name small{display:none}
@@ -82,6 +77,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <ApiMediaFallback />
         <LanguageProvider initialLanguage={language}>
         <SharedSiteHeader />
+        <LanguageSwitcher />
         {children}
         <SiteFooter />
         <MobileBottomBar />

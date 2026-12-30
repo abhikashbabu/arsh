@@ -1,6 +1,6 @@
 "use client";
 
-import { LanguageSwitcher, useLanguage } from "@/components/LanguageProvider";
+import { useLanguage } from "@/components/LanguageProvider";
 import { localizeReactTree } from "@/lib/localize-react";
 import { publicGet } from "@/public/page-scripts/localized-api.js";
 import type { Language } from "@/lib/language";
@@ -149,7 +149,6 @@ export function SiteHeader({ initialMenu, initialLanguage = "en" }: { initialMen
             <Link className={pathname.startsWith("/news-media") ? "active" : ""} href="/news-media">News &amp; Events</Link>
             <Link className={pathname === "/contact" ? "active" : ""} href="/contact">Contact</Link>
           </nav>
-          <LanguageSwitcher />
           <button className="search-btn" id="searchBtn" type="button" aria-label="Search" aria-expanded={searchOpen} aria-controls="searchModal" onClick={() => setSearchOpen(true)}><i className="bi bi-search" /></button>
           <a className="header-emergency" href="tel:+917321831111" aria-label="Call 24x7 emergency at +91 73218 31111"><i className="bi bi-telephone-fill" /><span><small>24x7 Emergency</small>+91 73218 31111</span></a>
           <Link className="btn btn-arsh header-cta" href="/book-appointment"><i className="bi bi-calendar2-check me-1" />Book Appointment</Link>
@@ -169,7 +168,6 @@ export function SiteHeader({ initialMenu, initialLanguage = "en" }: { initialMen
       <div className="scrim" id="scrim" onClick={closeDrawer} />
       <aside className="drawer" id="drawer" aria-label="Mobile menu" aria-hidden={!openDrawer}>
         <div className="drawer-top"><img src={logo} alt="ARSH" /><button className="drawer-close" id="drawerClose" type="button" aria-label="Close menu" onClick={closeDrawer}><i className="bi bi-x-lg" /></button></div>
-        <LanguageSwitcher />
         <nav className="drawer-links">
           <Link href="/" onClick={closeDrawer}><i className="bi bi-house-door" />Home</Link>
           <Link href="/about" onClick={closeDrawer}><i className="bi bi-info-circle" />About</Link>
