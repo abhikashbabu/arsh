@@ -171,16 +171,16 @@
   listen(insurance, 'click', event => { if (event.target === insurance) insurance.close(); });
   listen(insurance, 'close', () => insuranceOpener?.focus());
   if (news) {
-    const key = news.dataset.newsKey;
+    const key = news.dataset.popupKey;
     let seen = false;
-    try { seen = localStorage.getItem('arsh:home-news-dismissed') === key; } catch {}
+    try { seen = localStorage.getItem('arsh:home-popup-dismissed') === key; } catch {}
     if (!seen) {
       const timer = setTimeout(() => {
         if (!disposed && root.isConnected && !document.querySelector('dialog[open]')) news.show();
       }, 1800);
       cleanups.push(() => clearTimeout(timer));
     }
-    listen(news, 'close', () => { try { localStorage.setItem('arsh:home-news-dismissed', key); } catch {} });
+    listen(news, 'close', () => { try { localStorage.setItem('arsh:home-popup-dismissed', key); } catch {} });
     listen(news, 'keydown', event => { if (event.key === 'Escape') { event.preventDefault(); news.close(); } });
     listen(news.querySelector('a'), 'click', () => news.close());
   }

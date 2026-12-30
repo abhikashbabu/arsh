@@ -52,7 +52,7 @@ async function collection(resource){
 }
 if(process.argv.includes('--media-only'))Object.assign(resources,JSON.parse(await readFile('content/api-snapshot/public-data.json','utf8')).resources);
 else{
-await batch(['specialities','facilities','doctors','blogs','patient-stories','sliders'],collection);
+await batch(['specialities','facilities','doctors','blogs','patient-stories','sliders','popups'],collection);
 await batch(['home','news-media','news-media/photo-gallery','news-media/press-releases','news-media/media-coverage','news-media/events-csr','careers'],async resource=>{resources[resource]=await get(resource);});
 const details=[];
 for(const kind of ['specialities','facilities','doctors','blogs']){

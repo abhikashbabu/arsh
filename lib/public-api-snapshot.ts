@@ -5,7 +5,7 @@ export type PublicApiPayload = { ok?: boolean; data: any; meta?: Record<string, 
 type Snapshot = { version: number; capturedAt: string; resources: Record<string, PublicApiPayload> };
 const snapshot = saved as unknown as Snapshot;
 const images = media as Record<string, string>;
-const collections = new Set(["specialities", "facilities", "doctors", "blogs", "patient-stories", "sliders"]);
+const collections = new Set(["specialities", "facilities", "doctors", "blogs", "patient-stories", "sliders", "popups"]);
 
 export function publicApiPath(path: string) {
   const url = new URL(path.replace(/^\/+/, ""), "https://public-api.invalid/");

@@ -22,6 +22,7 @@ const ALLOWED_PATHS = [
   /^blogs\/[a-z0-9-]+$/i,
   /^home$/,
   /^sliders$/,
+  /^popups$/,
   /^news-media$/,
   /^news-media\/(?:photo-gallery|press-releases|media-coverage|events-csr)$/,
   /^patient-stories$/,

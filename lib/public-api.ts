@@ -12,7 +12,7 @@ export class PublicApiError extends Error {
 function validPayload(resource: string, payload: any): payload is PublicApiPayload {
   if (!payload || typeof payload !== "object" || payload.ok === false || !Object.hasOwn(payload, "data")) return false;
   if (payload.data === null && resource.includes("/")) return true;
-  if (["specialities", "facilities", "doctors", "blogs", "patient-stories", "sliders"].includes(resource) || resource.startsWith("news-media/")) return Array.isArray(payload.data);
+  if (["specialities", "facilities", "doctors", "blogs", "patient-stories", "sliders", "popups"].includes(resource) || resource.startsWith("news-media/")) return Array.isArray(payload.data);
   return Boolean(payload.data && typeof payload.data === "object" && !Array.isArray(payload.data));
 }
 

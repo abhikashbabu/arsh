@@ -7,10 +7,11 @@ import { patientStoryCard } from "@/lib/patient-story-card";
 import type { PatientStory } from "@/lib/speciality-page";
 import type { DoctorProfileData } from "@/lib/doctor-profile";
 import { hasNewNewsMedia, newsNewBadge, newsHighlightCss, type NewsMediaData } from "@/lib/news-media-page";
+import { renderHomePopup, type HomePopup } from "@/lib/home-popup";
 import { ARSH_AI_URL } from "@/lib/site-links";
 
 export type HomeFacility = { id: string | number; slug: string; title: string; bottom_subheading?: string; banner_url?: string; is_active?: boolean };
-type HomeData = { specialities: Ci4Speciality[]; doctors: DoctorProfileData[]; finderDoctors?: DoctorProfileData[]; facilities: HomeFacility[]; blogs: Ci4Blog[]; stories: PatientStory[]; sliders: Ci4Slider[]; newsMedia?: NewsMediaData };
+type HomeData = { specialities: Ci4Speciality[]; doctors: DoctorProfileData[]; finderDoctors?: DoctorProfileData[]; facilities: HomeFacility[]; blogs: Ci4Blog[]; stories: PatientStory[]; sliders: Ci4Slider[]; newsMedia?: NewsMediaData; popups?: HomePopup[] };
 const title = (item: Ci4Speciality) => item.title || item.name || item.slug;
 const empty = (label: string, href: string) => `<p class="feed-empty">${esc(label)} <a href="${href}">Explore more →</a></p>`;
 const plain = (text = "", limit = 125) => {
@@ -39,16 +40,6 @@ function doctorCard(doctor: DoctorProfileData, index: number) {
   return `<article class="doc doctor-card${index >= 8 ? " extra" : ""}" data-doctor-department="${esc(doctor.speciality_id || "")}"><div class="ava"><img class="doctor-photo" src="${esc(doctor.photo_url || "/images/doctor-placeholder.svg")}" alt="${esc(doctor.name)}" loading="lazy" width="260" height="220"></div><div class="doc-b"><h3>${esc(doctor.name)}</h3>${label ? `<div class="sp">${esc(label)}</div>` : ""}${doctor.qualification ? `<p>${esc(doctor.qualification)}</p>` : ""}<div class="doc-actions"><a class="doctor-profile-link" href="/doctors/${encodeURIComponent(doctor.slug)}">View profile →</a><a class="doctor-book" href="/book-appointment?doctor=${encodeURIComponent(doctor.id)}${doctor.speciality_id != null ? `&amp;speciality_id=${encodeURIComponent(doctor.speciality_id)}` : ""}">Book appointment</a></div></div></article>`;
 }
 
-function newsPopup(data: NewsMediaData = {}) {
-  const updates = [...(data.press_releases || []), ...(data.events_csr || []), ...(data.media_coverage || [])]
-    .filter(item => item && item.is_published !== false && item.is_published !== 0 && item.is_published !== "0" && (item.headline || item.title || item.heading))
-    .sort((a, b) => (Date.parse(b.published_on || b.date || b.created_at || "") || 0) - (Date.parse(a.published_on || a.date || a.created_at || "") || 0));
-  const item = updates[0];
-  if (!item) return "";
-  const heading = item.headline || item.title || item.heading || "ARSH Hospital update";
-  const key = [item.id || heading, item.published_on || item.date || item.created_at || "", item.description || item.subheading || ""].join("|");
-  return `<dialog id="prModal" class="cb pr" aria-labelledby="prTitle" data-news-key="${esc(key)}"><div class="pr-in"><button type="button" class="cb-x" data-close aria-label="Dismiss hospital update">✕</button><span class="pr-tag">News &amp; Events</span><h3 id="prTitle">${esc(heading)}</h3>${item.description || item.subheading ? `<p>${esc(plain(item.description || item.subheading, 180))}</p>` : ""}<div class="tpa-cta"><a class="btn blue" href="/news-media">Read update →</a></div></div></dialog>`;
-}
 
 function doctorFinder(specialities: Ci4Speciality[], doctors: DoctorProfileData[]) {
   return `<section class="doctor-finder" id="find-doctor" aria-labelledby="doctorFinderTitle"><div class="wrap"><div class="find-box"><div class="finder-heading"><span class="find-icon bi bi-search" aria-hidden="true"></span><div><h2 id="doctorFinderTitle">Find the right care</h2><p>Pick a speciality and doctor to book your visit.</p></div></div><form id="doctorForm" action="/doctors" method="get"><div class="finder-field"><label for="speciality">Speciality</label><select id="speciality" name="speciality_id"><option value="">Select speciality</option>${specialities.map(item => `<option value="${esc(item.id)}">${esc(title(item))}</option>`).join("")}</select></div><div class="finder-field"><label for="doctor">Doctor</label><select id="doctor" name="doctor"><option value="">Select doctor</option>${doctors.map(doctor => `<option value="${esc(doctor.id)}" data-speciality-id="${esc(doctor.speciality_id || "")}" data-slug="${esc(doctor.slug)}">${esc(doctor.name)}</option>`).join("")}</select></div><div class="finder-field"><label for="doctorSearch">Search by name (optional)</label><input id="doctorSearch" name="q" type="search" placeholder="Doctor name"></div><button class="btn red finder-search" type="submit"><span class="bi bi-search" aria-hidden="true"></span> Search</button></form></div></div></section>`;
@@ -84,7 +75,7 @@ export function renderHomeV2(data: HomeData, now = Date.now()) {
   const videos = stories.filter(story => story.is_published !== false && story.is_published !== 0 && story.is_published !== "0").slice(0, 5).map(story => patientStoryCard(story, story.department?.name || "ARSH Hospital", "story-column")).join("");
   const slots: Record<string, string> = {
     HERO: hero(sliders),
-    NEWS_POPUP: newsPopup(data.newsMedia),
+    NEWS_POPUP: renderHomePopup(data.popups),
     DOCTOR_FINDER: doctorFinder(specialities, orderDoctors(data.finderDoctors || doctors)),
     DEPARTMENTS: `<div class="dept-grid">${departments || empty("Departments are temporarily unavailable.", "/specialities")}<a class="dept all" href="/specialities"><i aria-hidden="true">→</i><span>Explore all specialities</span><small>Find the right department and specialist for your care.</small></a></div>`,
     DOCTOR_FILTERS: filters,
@@ -250,4 +241,16 @@ body:has(.source-page-home-v2) #arsh-site-header .header-cta:hover{background:#2
 .source-page-home-v2 .qk.red:hover i{background:#305293!important;color:#fff!important}
 body:has(.source-page-home-v2) .site-mobile-bar>.site-mobile-book{background:#305293;color:#fff}
 body:has(.source-page-home-v2) .site-mobile-bar>.site-mobile-book:hover{background:#244276}
+
+.source-page-home-v2 #prModal{left:16px;right:auto;width:min(320px,calc(100vw - 32px));border-radius:16px;box-shadow:0 14px 40px rgba(48,82,147,.24);max-height:calc(100dvh - 130px);overflow:auto}
+.source-page-home-v2 #prModal .pr-in{padding:16px;gap:8px}
+.source-page-home-v2 #prModal h3{font-size:15px;line-height:1.35;padding-right:20px;color:#305293}
+.source-page-home-v2 #prModal p{font-size:12.5px;line-height:1.5;color:#305293;margin:0}
+.source-page-home-v2 #prModal .pr-meta{display:flex;gap:4px;flex-wrap:wrap;list-style:none;margin:0;padding:0}
+.source-page-home-v2 #prModal .pr-meta li{padding:5px 9px;border-radius:999px;background:#f0f3f8;font-size:11px;font-weight:700;line-height:1.4;color:#305293}
+.source-page-home-v2 #prModal .pr-tag{background:#fbedd7!important;color:#305293!important;font-size:10.5px;padding:4px 10px}
+.source-page-home-v2 #prModal a.popup-cta{background:#dd9b39!important;color:#173c63!important;border:0;min-height:36px;padding:8px 14px;font-size:12px;border-radius:10px}
+.source-page-home-v2 #prModal a.popup-cta:hover{background:#c98a29!important}
+.source-page-home-v2 #prModal .cb-x{position:absolute;top:8px;right:8px;width:26px;height:26px;font-size:12px}
+@media(max-width:767.98px){.source-page-home-v2 #prModal{left:12px;bottom:calc(90px + env(safe-area-inset-bottom,0px));width:min(320px,calc(100vw - 64px))}}
 `;
