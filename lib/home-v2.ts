@@ -209,6 +209,7 @@ body:has(.source-page-home-v2) #arsh-site-header .header-cta:hover{background:#2
 .source-page-home-v2 .doc .ava{padding:8px 12px 0;height:240px}
 .source-page-home-v2 .doc .ava img{object-position:center bottom!important}
 .source-page-home-v2 .doc-b{display:flex;flex-direction:column;flex:1;padding:20px}
+.source-page-home-v2 .doc p{min-height:21px;flex:0 0 auto;margin:6px 0 4px}
 .source-page-home-v2 .doc{display:flex;flex-direction:column}
 .source-page-home-v2 .doc h3{line-height:1.4}
 .source-page-home-v2 .qk.gold i{background:#fff4dc;color:#9b6719}
