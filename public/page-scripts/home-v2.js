@@ -67,18 +67,10 @@
   tabs('[data-fc]', '[data-fcp]', 'fc', 'fcp');
   tabs('#stories .gtab[data-g]', '#stories .gpanel', 'g', 'gp');
 
-  const doctorGrid = root.querySelector('.doc-grid'), moreDoctors = root.querySelector('[data-more-doctors]');
-  let expandedDoctors = false;
-  listen(moreDoctors, 'click', () => {
-    expandedDoctors = !expandedDoctors;
-    doctorGrid?.classList.toggle('open', expandedDoctors);
-    moreDoctors.setAttribute('aria-expanded', String(expandedDoctors));
-    moreDoctors.textContent = window.ArshI18n.t(expandedDoctors ? 'Show fewer doctors ↑' : 'Show more doctors ↓');
-  });
+  const doctorGrid = root.querySelector('.doc-grid');
   root.querySelectorAll('[data-doctor-filter]').forEach(button => listen(button, 'click', () => {
     const filtered = button.dataset.doctorFilter !== 'all';
-    doctorGrid?.classList.toggle('open', filtered || expandedDoctors);
-    if (moreDoctors) moreDoctors.hidden = filtered;
+    doctorGrid?.classList.toggle('open', filtered);
     root.querySelectorAll('[data-doctor-filter]').forEach(item => {
       item.classList.toggle('on', item === button);
       item.setAttribute('aria-pressed', String(item === button));

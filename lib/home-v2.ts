@@ -81,7 +81,7 @@ export function renderHomeV2(data: HomeData, now = Date.now()) {
     DEPARTMENTS: `<div class="dept-grid">${departments || empty("Departments are temporarily unavailable.", "/specialities")}<a class="dept all" href="/specialities"><i aria-hidden="true">→</i><span>Explore all specialities</span><small>Find the right department and specialist for your care.</small></a></div>`,
     DOCTOR_FILTERS: filters,
     DOCTOR_SECTION_TITLE: `${doctors.length} doctors across ${groups.length} specialities — one hospital`,
-    DOCTORS: `<div class="doc-grid">${doctors.map(doctorCard).join("") || empty("Doctor profiles are temporarily unavailable.", "/doctors")}</div><div class="doc-more">${doctors.length > 8 ? '<button class="btn blue" type="button" data-more-doctors aria-expanded="false">Show more doctors ↓</button> ' : ""}<a class="more" href="/doctors">Find a doctor →</a></div>`,
+    DOCTORS: `<div class="doc-grid">${doctors.map(doctorCard).join("") || empty("Doctor profiles are temporarily unavailable.", "/doctors")}</div>`,
     FACILITIES: `<div class="fac-grid">${facilities.slice(0, 4).map(item => `<a class="fac" href="/facilities/${encodeURIComponent(item.slug)}"><div class="fac-img">${item.banner_url ? `<img src="${esc(item.banner_url)}" alt="${esc(item.title)}" width="480" height="320" loading="lazy">` : '<i class="bi bi-hospital" aria-hidden="true"></i>'}</div><div class="fac-b"><h3>${esc(item.title)}</h3>${item.bottom_subheading ? `<p>${esc(plain(item.bottom_subheading))}</p>` : ""}<span>Learn more →</span></div></a>`).join("") || empty("Facility details are temporarily unavailable.", "/facilities")}</div>`,
     STORIES: `<div class="vid-row">${videos || empty("Patient stories are temporarily unavailable.", "/patient-stories")}</div><div class="panel-actions"><a class="more" href="/patient-stories">View all patient stories →</a></div>`,
     ARTICLES: `<div class="art-grid">${blogs.map(article).join("") || empty("Articles are temporarily unavailable.", "/blog")}</div><div class="panel-actions"><a class="more" href="/blog">View all articles →</a></div>`,
@@ -90,6 +90,8 @@ export function renderHomeV2(data: HomeData, now = Date.now()) {
     DOCTOR_COUNT: "23",
   };
   let body = template.body.replace(/<!--ARSH:([A-Z_]+)-->/g, (_marker, name: string) => slots[name] || "").replace("Doctors in our team", "Featured doctors");
+  body = body.replace('<a class="more" href="/doctors">Find a doctor →</a>', "")
+    .replace('<section class="section intl-sec" id="international">', '<section class="section intl-sec" id="international" hidden>');
   body = body.replace(/<a class="cn( help)?"[^>]*>/g, (_opening, help: string | undefined) => `<a class="cn${help || ""}" href="${ARSH_AI_URL}" target="_blank" rel="noopener noreferrer">`);
   body = body.replace("<main>", '<main><h1 class="visually-hidden">ARSH Super Speciality Hospital, Gaya</h1>');
   if (hasNewNewsMedia(data.newsMedia || {}, now)) {
@@ -209,7 +211,6 @@ body:has(.source-page-home-v2) #arsh-site-header .header-cta:hover{background:#2
 .source-page-home-v2 .doc-b{display:flex;flex-direction:column;flex:1;padding:20px}
 .source-page-home-v2 .doc{display:flex;flex-direction:column}
 .source-page-home-v2 .doc h3{line-height:1.4}
-.source-page-home-v2 .doc-more{display:block!important}
 .source-page-home-v2 .qk.gold i{background:#fff4dc;color:#9b6719}
 .source-page-home-v2 .qk b,.source-page-home-v2 .qk small{overflow-wrap:anywhere}
 .source-page-home-v2 #prModal{z-index:1024;background:#fff;color:#305293;border:1px solid #d3deed;bottom:20px}
