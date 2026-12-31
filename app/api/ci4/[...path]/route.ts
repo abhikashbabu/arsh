@@ -25,6 +25,7 @@ const ALLOWED_PATHS = [
   /^careers$/,
   /^sliders$/,
   /^popups$/,
+  /^tpa-insurance$/,
   /^news-media$/,
   /^news-media\/(?:photo-gallery|press-releases|media-coverage|events-csr)$/,
   /^patient-stories$/,

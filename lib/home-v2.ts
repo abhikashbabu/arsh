@@ -1,4 +1,5 @@
 import { doctorSurgeriesBadge } from "@/public/page-scripts/doctor-surgeries.js";
+import { renderTpaInsurance } from "@/lib/tpa-insurance";
 import { doctorLabel } from "@/public/page-scripts/doctor-label.js";
 import { orderDoctors, orderSpecialities } from "@/public/page-scripts/display-order.js";
 import template from "@/content/home-v2.json";
@@ -12,7 +13,7 @@ import { renderHomePopup, type HomePopup } from "@/lib/home-popup";
 import { ARSH_AI_URL } from "@/lib/site-links";
 
 export type HomeFacility = { id: string | number; slug: string; title: string; bottom_subheading?: string; banner_url?: string; is_active?: boolean };
-type HomeData = { specialities: Ci4Speciality[]; doctors: DoctorProfileData[]; finderDoctors?: DoctorProfileData[]; facilities: HomeFacility[]; blogs: Ci4Blog[]; stories: PatientStory[]; sliders: Ci4Slider[]; newsMedia?: NewsMediaData; popups?: HomePopup[] };
+type HomeData = { specialities: Ci4Speciality[]; doctors: DoctorProfileData[]; finderDoctors?: DoctorProfileData[]; facilities: HomeFacility[]; blogs: Ci4Blog[]; stories: PatientStory[]; sliders: Ci4Slider[]; newsMedia?: NewsMediaData; popups?: HomePopup[]; tpaInsurance?:unknown };
 const title = (item: Ci4Speciality) => item.title || item.name || item.slug;
 const empty = (label: string, href: string) => `<p class="feed-empty">${esc(label)} <a href="${href}">Explore more →</a></p>`;
 const plain = (text = "", limit = 125) => {
@@ -92,6 +93,7 @@ export function renderHomeV2(data: HomeData, now = Date.now()) {
   let body = template.body.replace(/<!--ARSH:([A-Z_]+)-->/g, (_marker, name: string) => slots[name] || "").replace("Doctors in our team", "Featured doctors");
   body = body.replace('<a class="more" href="/doctors">Find a doctor →</a>', "")
     .replace('<section class="section intl-sec" id="international">', '<section class="section intl-sec" id="international" hidden>');
+  body = body.replace(/<dialog\b[^>]*\bid="tpaModal"[\s\S]*?<\/dialog>/, () => renderTpaInsurance(data.tpaInsurance));
   body = body.replace(/<a class="cn( help)?"[^>]*>/g, (_opening, help: string | undefined) => `<a class="cn${help || ""}" href="${ARSH_AI_URL}" target="_blank" rel="noopener noreferrer">`);
   body = body.replace("<main>", '<main><h1 class="visually-hidden">ARSH Super Speciality Hospital, Gaya</h1>');
   if (hasNewNewsMedia(data.newsMedia || {}, now)) {
@@ -193,6 +195,20 @@ body:has(.source-page-home-v2) #arsh-site-header .header-cta{background:#305293;
 body:has(.source-page-home-v2) #arsh-site-header .header-cta:hover{background:#244276}
 .source-page-home-v2 .hero--api+.quick-sec{margin-top:-30px}
 .source-page-home-v2 .quick-row{position:relative}
+.source-page-home-v2 .quick-sec>.wrap{max-width:1240px;width:calc(100% - clamp(40px,12vw,180px));margin-inline:auto}
+.source-page-home-v2 .quick-row{gap:10px;padding:12px}
+.source-page-home-v2 .qk{gap:10px;padding:14px 12px}
+.source-page-home-v2 .qk i{width:44px;height:44px;border-radius:14px}
+.source-page-home-v2 #tpaModal{width:min(520px,calc(100% - 32px));max-height:calc(100dvh - 32px);padding:0;border:1px solid #d6e1f1;border-radius:22px;background:#fff;color:#305293}
+.source-page-home-v2 #tpaModal::backdrop{background:rgba(28,58,108,.48)}
+.source-page-home-v2 #tpaModal .tpa-in{padding:28px;gap:12px}
+.source-page-home-v2 #tpaModal h3{padding-right:28px;margin:0;font-size:22px;line-height:1.4}
+.source-page-home-v2 #tpaModal .tpa-list{max-height:260px;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+.source-page-home-v2 #tpaModal .tpa-list li{flex-shrink:0;overflow-wrap:anywhere;line-height:1.5}
+.source-page-home-v2 #tpaModal .tpa-cta{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.source-page-home-v2 #tpaModal .tpa-cta a{background:#dd9b39;color:#173c63;white-space:normal}
+.source-page-home-v2 #tpaModal .tpa-cta .btn{min-width:0;padding:12px 10px;font-size:13px;line-height:1.5;white-space:normal}
+@media(max-width:767.98px){.source-page-home-v2 .quick-sec>.wrap{width:calc(100% - 40px)}.source-page-home-v2 #tpaModal .tpa-in{padding:24px 20px}.source-page-home-v2 #tpaModal h3{font-size:20px}.source-page-home-v2 #tpaModal .tpa-list{max-height:min(260px,32dvh)}}
 .source-page-home-v2 .btn.blue,.source-page-home-v2 .finder-search{background:#305293!important;color:#fff!important;border-color:#305293!important}
 .source-page-home-v2 .submit,.source-page-home-v2 .side-book{background:#305293!important;color:#fff!important;border-color:#305293!important}
 .source-page-home-v2 .btn.blue:hover,.source-page-home-v2 .finder-search:hover,.source-page-home-v2 .submit:hover{background:#244276!important;color:#fff!important}

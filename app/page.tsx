@@ -14,7 +14,7 @@ export default async function HomePage() {
   const results = await Promise.allSettled([
     getCi4("home"), getCi4("sliders"), getCi4("blogs?per_page=9"),
     getCi4("patient-stories"), getCi4("specialities"), getCi4("facilities"), getDoctorDirectory().then(directory => directory.doctors),
-    getCi4("news-media"), getCi4("popups"),
+    getCi4("news-media"), getCi4("popups"), getCi4("tpa-insurance"),
   ]);
   const value = (index: number) => {
     const result = results[index];
@@ -30,6 +30,7 @@ export default async function HomePage() {
     facilities: array(5), blogs: array(2), stories: array(3), sliders,
     newsMedia: value(7),
     popups: array(8),
+    tpaInsurance: value(9),
   });
   return <>
     {sliders[0] && <link rel="preload" as="image" href={sliders[0].image_url} fetchPriority="high" />}

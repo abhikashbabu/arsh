@@ -148,6 +148,19 @@
   }
 
   const insurance = root.querySelector('#tpaModal'), news = root.querySelector('#prModal');
+  const insuranceSearch = insurance?.querySelector('#tpaSearch');
+  const insuranceRows = [...(insurance?.querySelectorAll('[data-tpa-search]') || [])];
+  listen(insuranceSearch, 'input', () => {
+    const words = insuranceSearch.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+    let matches = 0;
+    insuranceRows.forEach(row => {
+      const text = row.dataset.tpaSearch.toLocaleLowerCase();
+      row.hidden = !words.every(word => text.includes(word));
+      if (!row.hidden) matches++;
+    });
+    const empty = insurance.querySelector('#tpaEmpty');
+    if (empty && insuranceRows.length) empty.hidden = matches > 0;
+  });
   let insuranceOpener = null;
   listen(root, 'click', event => {
     const target = event.target instanceof Element ? event.target : null;

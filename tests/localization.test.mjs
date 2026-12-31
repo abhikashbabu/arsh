@@ -23,6 +23,28 @@ function modules(language='en'){
   return load;
 }
 
+test('insurance popup uses active API names, escapes content and handles empty/unavailable feeds',()=>{
+  const {renderTpaInsurance}=modules()('@/lib/tpa-insurance');
+  const data=[{id:1,name:'Example Insurer',value:'Original insurer',is_active:true},{id:2,name:'Hidden insurer',is_active:false},{id:1,name:'Duplicate insurer',is_active:true},{id:3,name:'<img onerror=bad>',is_active:true}];
+  const html=renderTpaInsurance(data);
+  assert(html.includes('Example Insurer'));assert(html.includes('data-tpa-search="Example Insurer Original insurer"'));
+  assert(!html.includes('Hidden insurer'));assert(!html.includes('Duplicate insurer'));
+  assert(html.includes('&lt;img onerror=bad&gt;'));assert(!html.includes('<img onerror=bad>'));
+  assert(html.includes('id="tpaSearch"'));assert(html.includes('id="tpaList"'));assert(html.includes('No matching insurer or TPA found.'));
+  assert(renderTpaInsurance([]).includes('No insurers or TPAs are currently listed.'));
+  assert(renderTpaInsurance(null).includes('Insurance information is temporarily unavailable.'));
+});
+
+test('TPA public API accepts lists and preserves its last successful response on outage',async()=>{
+  const api=modules()('@/lib/public-api'),original=global.fetch;
+  global.fetch=async url=>{assert.equal(new URL(url).pathname.endsWith('/tpa-insurance'),true);assert.equal(new URL(url).searchParams.get('lang'),'en');return new Response(JSON.stringify({ok:true,data:[{id:1,name:'API insurer',value:'API insurer',is_active:true}]}));};
+  try{
+    assert.equal((await api.readPublicApi('tpa-insurance')).data[0].name,'API insurer');
+    global.fetch=async()=>{throw Error('offline');};
+    assert.equal((await api.readPublicApi('tpa-insurance')).data[0].name,'API insurer');
+  }finally{global.fetch=original;}
+});
+
 test('home, speciality and profile render the badge only for doctors with the API flag enabled',async()=>{
   const load=modules(),doctors=[{id:1,slug:'enabled',name:'Enabled doctor',surgeries_performed:24},{id:2,slug:'disabled',name:'Disabled doctor',surgeries_performed:0}];
   const home=load('@/lib/home-v2').renderHomeV2({specialities:[],doctors,facilities:[],blogs:[],stories:[],sliders:[]});
