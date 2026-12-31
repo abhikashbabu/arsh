@@ -199,16 +199,19 @@ body:has(.source-page-home-v2) #arsh-site-header .header-cta:hover{background:#2
 .source-page-home-v2 .quick-row{gap:10px;padding:12px}
 .source-page-home-v2 .qk{gap:10px;padding:14px 12px}
 .source-page-home-v2 .qk i{width:44px;height:44px;border-radius:14px}
-.source-page-home-v2 #tpaModal{width:min(520px,calc(100% - 32px));max-height:calc(100dvh - 32px);padding:0;border:1px solid #d6e1f1;border-radius:22px;background:#fff;color:#305293}
+.source-page-home-v2 #tpaModal{width:min(460px,calc(100% - 32px));max-height:calc(100dvh - 32px);padding:0;border:1px solid #d6e1f1;border-radius:18px;background:#fff;color:#305293}
 .source-page-home-v2 #tpaModal::backdrop{background:rgba(28,58,108,.48)}
-.source-page-home-v2 #tpaModal .tpa-in{padding:28px;gap:12px}
-.source-page-home-v2 #tpaModal h3{padding-right:28px;margin:0;font-size:22px;line-height:1.4}
-.source-page-home-v2 #tpaModal .tpa-list{max-height:260px;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
-.source-page-home-v2 #tpaModal .tpa-list li{flex-shrink:0;overflow-wrap:anywhere;line-height:1.5}
+.source-page-home-v2 #tpaModal .tpa-in{padding:24px;gap:10px}
+.source-page-home-v2 #tpaModal h3{padding-right:28px;margin:0;font-size:20px;line-height:1.4}
+.source-page-home-v2 #tpaModal p{font-size:13px;line-height:1.5}
+.source-page-home-v2 #tpaModal .tpa-note{font-size:12px}
+.source-page-home-v2 #tpaModal input[type=search]{padding:10px;font-size:14px}
+.source-page-home-v2 #tpaModal .tpa-list{max-height:220px;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+.source-page-home-v2 #tpaModal .tpa-list li{flex-shrink:0;padding:9px 11px;font-size:13.5px;overflow-wrap:anywhere;line-height:1.5}
 .source-page-home-v2 #tpaModal .tpa-cta{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .source-page-home-v2 #tpaModal .tpa-cta a{background:#dd9b39;color:#173c63;white-space:normal}
-.source-page-home-v2 #tpaModal .tpa-cta .btn{min-width:0;padding:12px 10px;font-size:13px;line-height:1.5;white-space:normal}
-@media(max-width:767.98px){.source-page-home-v2 .quick-sec>.wrap{width:calc(100% - 40px)}.source-page-home-v2 #tpaModal .tpa-in{padding:24px 20px}.source-page-home-v2 #tpaModal h3{font-size:20px}.source-page-home-v2 #tpaModal .tpa-list{max-height:min(260px,32dvh)}}
+.source-page-home-v2 #tpaModal .tpa-cta .btn{min-width:0;padding:10px 8px;font-size:12.5px;line-height:1.5;white-space:normal}
+@media(max-width:767.98px){.source-page-home-v2 .quick-sec>.wrap{max-width:560px;width:calc(100% - 56px)}.source-page-home-v2 #tpaModal .tpa-in{padding:20px 16px}.source-page-home-v2 #tpaModal h3{font-size:19px}.source-page-home-v2 #tpaModal .tpa-list{max-height:min(180px,26dvh)}}
 .source-page-home-v2 .btn.blue,.source-page-home-v2 .finder-search{background:#305293!important;color:#fff!important;border-color:#305293!important}
 .source-page-home-v2 .submit,.source-page-home-v2 .side-book{background:#305293!important;color:#fff!important;border-color:#305293!important}
 .source-page-home-v2 .btn.blue:hover,.source-page-home-v2 .finder-search:hover,.source-page-home-v2 .submit:hover{background:#244276!important;color:#fff!important}
@@ -246,7 +249,19 @@ body:has(.source-page-home-v2) #arsh-site-header .header-cta:hover{background:#2
 .source-page-home-v2 .ava.ph{border-bottom-color:#de343a!important}
 .source-page-home-v2 .form,.source-page-home-v2 .appt .form{border-top-color:#de343a!important}
 .source-page-home-v2 .pr-tag{background:#fdecee!important;color:#b92832!important}
-@media(max-width:767.98px){.source-page-home-v2 #prModal{left:12px;bottom:calc(90px + env(safe-area-inset-bottom,0px));width:min(320px,calc(100% - 64px))}.source-page-home-v2 .doc .doc-actions a{font-size:12px;min-height:48px}.source-page-home-v2 .hero--api+.quick-sec{margin-top:0}.source-page-home-v2 .hero-overlay-controls .dots{bottom:12px}.source-page-home-v2 .quick-row{margin-top:12px}.source-page-home-v2 .qk{min-width:0}.source-page-home-v2 .qk small{display:block;font-size:11px;line-height:1.4}}
+@media(max-width:767.98px){
+ .source-page-home-v2 #prModal{left:12px;bottom:calc(90px + env(safe-area-inset-bottom,0px));width:min(320px,calc(100% - 64px))}
+ .source-page-home-v2 .doc .doc-actions a{font-size:12px;min-height:48px}
+ .source-page-home-v2 .hero--api+.quick-sec{margin-top:0}
+ .source-page-home-v2 .hero-overlay-controls .dots{bottom:12px}
+ .source-page-home-v2 .quick-row{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px;gap:8px;padding:8px}
+ .source-page-home-v2 .qk{min-width:0;padding:12px 10px;gap:8px;border-radius:14px}
+ .source-page-home-v2 .qk i{width:36px;height:36px;border-radius:11px}
+ .source-page-home-v2 .qk i svg{width:20px;height:20px}
+ .source-page-home-v2 .qk b{font-size:13px;line-height:1.35}
+ .source-page-home-v2 .qk small{display:block;font-size:11px!important;line-height:1.4}
+ .source-page-home-v2 .qk u{right:8px;top:10px;width:22px;height:22px;font-size:11px}
+}
 
 /* Keep the original doctor card treatment; booking actions use blue. */
 .source-page-home-v2 .doc .ava{background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.28),transparent 60%),#305293;border-bottom:4px solid #dd9b39}
