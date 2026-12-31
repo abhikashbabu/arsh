@@ -273,6 +273,17 @@ body:has(.source-page-home-v2) #arsh-site-header .header-cta:hover{background:#2
 /* Keep the original doctor card treatment; booking actions use blue. */
 .source-page-home-v2 .doc .ava{background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.28),transparent 60%),#305293;border-bottom:4px solid #dd9b39}
 .source-page-home-v2 .doc .sp{color:#305293;font-weight:700;margin-top:3px}
+@media(max-width:767.98px){
+ .source-page-home-v2 #doctors .doc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;overflow:visible;scroll-snap-type:none;padding-bottom:0}
+ .source-page-home-v2 #doctors .doc{width:auto;min-width:0;border-radius:14px;scroll-snap-align:none}
+ .source-page-home-v2 #doctors .doc .ava{height:clamp(145px,42vw,220px);padding:6px 6px 0}
+ .source-page-home-v2 #doctors .doc-b{padding:12px 10px}
+ .source-page-home-v2 #doctors .doc h3{font-size:14px;line-height:1.4}
+ .source-page-home-v2 #doctors .doc .sp{font-size:12px!important;line-height:1.45;overflow-wrap:anywhere}
+ .source-page-home-v2 #doctors .doc p{font-size:12px!important;line-height:1.5;overflow-wrap:anywhere}
+ .source-page-home-v2 #doctors .doc-actions{grid-template-columns:minmax(0,1fr);gap:6px;padding-top:10px}
+ .source-page-home-v2 #doctors .doc .doc-actions a{min-width:0;min-height:44px;padding:8px 6px!important;font-size:12px}
+}
 .source-page-home-v2 #doctors .head{align-items:flex-start}
 .source-page-home-v2 #doctors .head>div{max-width:850px}
 .source-page-home-v2 #doctors .doctors-intro{max-width:760px;margin:16px 0 0;color:var(--muted);font-size:16px;line-height:1.7}
