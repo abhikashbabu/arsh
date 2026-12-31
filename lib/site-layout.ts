@@ -22,6 +22,7 @@ export const backToTopCss = `
 `;
 
 export const languageSwitcherCss = `
+#arsh-language-toggle[hidden]{display:none!important}
 #arsh-language-toggle{position:fixed;right:0;top:calc(var(--header-h,94px) + 18px);z-index:1026;display:grid;gap:3px;width:66px;padding:5px;border:1px solid #dce9f4;border-right:0;border-top:3px solid #d7192e;border-radius:12px 0 0 12px;background:#fff;box-shadow:0 4px 18px rgba(7,61,120,.15);font:700 12px/1.5 'DM Sans','Noto Sans Devanagari',sans-serif}
 #arsh-language-toggle button{display:grid;place-items:center;min-width:0;min-height:38px;border:0;border-radius:7px;padding:5px 3px;background:transparent;color:#073d78;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
 #arsh-language-toggle button[aria-pressed="true"]{background:#305293;color:#fff}
