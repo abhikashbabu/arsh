@@ -23,6 +23,19 @@ function modules(language='en'){
   return load;
 }
 
+test('home, speciality and profile render the badge only for doctors with the API flag enabled',async()=>{
+  const load=modules(),doctors=[{id:1,slug:'enabled',name:'Enabled doctor',surgeries_performed:true},{id:2,slug:'disabled',name:'Disabled doctor',surgeries_performed:false}];
+  const home=load('@/lib/home-v2').renderHomeV2({specialities:[],doctors,facilities:[],blogs:[],stories:[],sliders:[]});
+  assert.equal((home.match(/class="doctor-surgeries"/g)||[]).length,1);
+  const template=JSON.parse(fs.readFileSync('content/orthopedic-doctor-in-gaya-bihar.json','utf8'));
+  const speciality=load('@/lib/speciality-page').renderSpecialityBody(template.body,{id:3,slug:'orthopaedics',name:'Orthopaedics'},doctors);
+  assert.equal((speciality.match(/class="doctor-surgeries"/g)||[]).length,1);
+  const {renderToStaticMarkup}=require('react-dom/server');
+  const {DoctorProfile}=load('@/components/DoctorProfile');
+  assert(renderToStaticMarkup(await DoctorProfile({doctor:doctors[0]})).includes('Surgeries performed'));
+  assert(!renderToStaticMarkup(await DoctorProfile({doctor:doctors[1]})).includes('Surgeries performed'));
+});
+
 test('localized URLs preserve search, original filters and pagination',()=>{
   const url=new URL(localizedApiUrl('/api/ci4/blogs?page=3&q=heart%20care&category=Health',{per_page:6},'hi'),'https://test.local');
   assert.equal(url.searchParams.get('q'),'heart care');assert.equal(url.searchParams.get('category'),'Health');

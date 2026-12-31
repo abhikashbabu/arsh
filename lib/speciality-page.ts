@@ -1,3 +1,4 @@
+import { doctorSurgeriesBadge } from "@/public/page-scripts/doctor-surgeries.js";
 import { doctorLabel } from "@/public/page-scripts/doctor-label.js";
 import { orderDoctors } from "@/public/page-scripts/display-order.js";
 import type { Metadata } from "next";
@@ -21,6 +22,7 @@ export type SpecialityItem = {
 export type SpecialityDoctor = {
   id: string | number;
   name: string;
+  surgeries_performed?: boolean | number | string | null;
   slug: string;
   speciality?: string | null;
   designation?: string | null;
@@ -312,7 +314,7 @@ function renderDoctors(doctors: SpecialityDoctor[], item: SpecialityItem) {
   const doctorCards = doctors.map(doctor => {
     const label = doctorLabel(doctor), qualification = doctor.qualification?.trim(), experience = Number(doctor.experience);
     const bookingUrl = doctorBookingUrl({ ...doctor, speciality_id: doctor.speciality_id ?? item.id });
-    return `<div class="col"><article class="card-p doctor-card speciality-doctor-card"><div class="doc-ph"><img class="doctor-photo" src="${esc(doctor.photo_url || "/images/doctor-placeholder.svg")}" alt="${esc(doctor.name)}" loading="lazy"></div><div class="speciality-doctor-body"><h3>${esc(doctor.name)}</h3>${label ? `<p class="doctor-role">${esc(label)}</p>` : ""}${qualification ? `<p class="doctor-qualification">${esc(qualification)}</p>` : ""}${Number.isFinite(experience) && experience > 0 ? `<p class="doctor-experience"><i class="bi bi-award me-1" aria-hidden="true"></i>${esc(experience)} years of experience</p>` : ""}<div class="speciality-doctor-actions"><a class="doctor-book" href="${esc(bookingUrl)}">Book Appointment</a><a class="doctor-profile-link" href="/doctors/${encodeURIComponent(doctor.slug)}">View Profile <i class="bi bi-arrow-right" aria-hidden="true"></i></a></div></div></article></div>`;
+    return `<div class="col"><article class="card-p doctor-card speciality-doctor-card"><div class="doc-ph"><img class="doctor-photo" src="${esc(doctor.photo_url || "/images/doctor-placeholder.svg")}" alt="${esc(doctor.name)}" loading="lazy"></div><div class="speciality-doctor-body"><h3>${esc(doctor.name)}</h3>${label ? `<p class="doctor-role">${esc(label)}</p>` : ""}${qualification ? `<p class="doctor-qualification">${esc(qualification)}</p>` : ""}${Number.isFinite(experience) && experience > 0 ? `<p class="doctor-experience"><i class="bi bi-award me-1" aria-hidden="true"></i>${esc(experience)} years of experience</p>` : ""}${doctorSurgeriesBadge(doctor)}<div class="speciality-doctor-actions"><a class="doctor-book" href="${esc(bookingUrl)}">Book Appointment</a><a class="doctor-profile-link" href="/doctors/${encodeURIComponent(doctor.slug)}">View Profile <i class="bi bi-arrow-right" aria-hidden="true"></i></a></div></div></article></div>`;
   }).join("");
   const body = doctorCards;
   return `<section class="section" id="doctors"><div class="wrap"><div class="d-flex justify-content-between align-items-end mb-4 gap-3"><div><div class="kicker">Meet the team</div><h2 class="title">Meet Our ${esc(title)} Doctors in Gaya</h2></div><a class="fw-semibold small d-none d-sm-inline text-nowrap" href="/doctors?speciality_id=${encodeURIComponent(String(item.id))}">All doctors <i class="bi bi-arrow-right"></i></a></div><div class="cx"><button class="cx-btn prev" aria-label="Previous"><i class="bi bi-chevron-left"></i></button><div class="row row-cols-2 row-cols-lg-3 snap doc-row">${body}</div><button class="cx-btn next" aria-label="Next"><i class="bi bi-chevron-right"></i></button></div></div></section>`;

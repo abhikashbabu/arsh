@@ -1,3 +1,4 @@
+import { DoctorSurgeryBadge } from "@/components/DoctorSurgeryBadge";
 import { localizeReactTree } from "@/lib/localize-react";
 import { getRequestLanguage } from "@/lib/request-language";
 import Link from "next/link";
@@ -32,6 +33,7 @@ export async function DoctorProfile({ doctor }: { doctor: DoctorProfileData }) {
           <h1 id="doctor-name">{doctor.name}</h1>
           {label && <div className="dp-speciality">{label}</div>}
           {doctor.qualification && <p className="dp-qualification">{doctor.qualification}</p>}
+          <DoctorSurgeryBadge doctor={doctor} />
           <div className="dp-summary">
             {experience > 0 && <span><Icon name="award" />{experience} years of experience</span>}
             <span><Icon name="geo-alt" />Gaya, Bihar</span>

@@ -1,4 +1,5 @@
 import { doctorLabel } from './doctor-label.js';
+import { hasSurgeriesPerformed, doctorSurgeriesBadge } from './doctor-surgeries.js';
 import { orderDoctors, orderSpecialities } from './display-order.js';
 
 /** @typedef {import('../../lib/doctor-profile').DoctorProfileData} DirectoryDoctor */
@@ -21,7 +22,7 @@ export function normalizeDoctorDirectory(value) {
     ...(hasId(d.speciality_id) ? {speciality_id:d.speciality_id} : {}),
     speciality: text(d.speciality), designation: text(d.designation), qualification: text(d.qualification),
     experience: typeof d.experience === 'number' || typeof d.experience === 'string' ? d.experience : '',
-    status: text(d.status), photo_url: text(d.photo_url), description: text(d.description),
+    status: text(d.status), photo_url: text(d.photo_url), description: text(d.description), surgeries_performed:hasSurgeriesPerformed(d),
   }));
   if (value.doctors.length && !doctors.length) return null;
   const specialities = value.specialities.filter(s => s && hasId(s.id) && (text(s.name) || text(s.title))).map(s => ({
@@ -35,13 +36,13 @@ const cacheKey = language => language === 'hi' ? `${DIRECTORY_CACHE_KEY}:hi` : D
 export function readDoctorDirectoryCache(storage, language='en') {
   try {
     const cached = JSON.parse(storage?.getItem(cacheKey(language)) || 'null');
-    const normalized = cached?.version === 1 ? normalizeDoctorDirectory(cached) : null;
+    const normalized = cached?.version === 2 ? normalizeDoctorDirectory(cached) : null;
     return normalized?.language === language ? normalized : null;
   } catch { return null; }
 }
 
 export function storeDoctorDirectoryCache(storage, directory) {
-  try { storage?.setItem(cacheKey(directory.language), JSON.stringify({version:1,...directory})); } catch { /* Storage is optional. */ }
+  try { storage?.setItem(cacheKey(directory.language), JSON.stringify({version:2,...directory})); } catch { /* Storage is optional. */ }
 }
 
 const pendingDirectories = new Map();
@@ -96,5 +97,5 @@ export function doctorDirectoryCard(doctor, index=0) {
   if (doctor.speciality_id != null) booking.set('speciality_id',String(doctor.speciality_id));
   const experience = String(doctor.experience ?? '').trim();
   const experienceLabel = /^\d+(?:\.\d+)?$/.test(experience) ? Number(experience) > 0 ? `${experience}+ years experience` : '' : experience;
-  return `<div class="col"><article class="dcard doctor-card"><div class="dph"><img class="doctor-photo" ${imageAttributes(doctor)} alt="${esc(doctor.name)}" width="230" height="280" loading="${index < 2 ? 'eager' : 'lazy'}" decoding="async">${label ? `<span class="bar">${esc(label)}</span>` : ''}</div><div class="dbody"><h3>${esc(doctor.name)}</h3>${label ? `<div class="dsub">${esc(label)}</div>` : ''}<div class="dq"><b>Qualification:</b> ${esc(doctor.qualification || 'Details available at appointment')}</div><div class="dmeta"><span><i class="bi bi-award" aria-hidden="true"></i>${esc(experienceLabel || doctor.status || 'Appointments available')}</span><span><i class="bi bi-calendar-check" aria-hidden="true"></i>${esc(doctor.status || 'Appointments available')}</span></div><div class="dact"><a class="btn btn-arsh" href="/book-appointment?${esc(booking.toString())}">Book Appointment</a><a class="btn btn-ghost doctor-profile-link" href="/doctors/${encodeURIComponent(doctor.slug)}">View Profile</a></div></div></article></div>`;
+  return `<div class="col"><article class="dcard doctor-card"><div class="dph"><img class="doctor-photo" ${imageAttributes(doctor)} alt="${esc(doctor.name)}" width="230" height="280" loading="${index < 2 ? 'eager' : 'lazy'}" decoding="async">${label ? `<span class="bar">${esc(label)}</span>` : ''}</div><div class="dbody"><h3>${esc(doctor.name)}</h3>${label ? `<div class="dsub">${esc(label)}</div>` : ''}<div class="dq"><b>Qualification:</b> ${esc(doctor.qualification || 'Details available at appointment')}</div>${doctorSurgeriesBadge(doctor)}<div class="dmeta"><span><i class="bi bi-award" aria-hidden="true"></i>${esc(experienceLabel || doctor.status || 'Appointments available')}</span><span><i class="bi bi-calendar-check" aria-hidden="true"></i>${esc(doctor.status || 'Appointments available')}</span></div><div class="dact"><a class="btn btn-arsh" href="/book-appointment?${esc(booking.toString())}">Book Appointment</a><a class="btn btn-ghost doctor-profile-link" href="/doctors/${encodeURIComponent(doctor.slug)}">View Profile</a></div></div></article></div>`;
 }

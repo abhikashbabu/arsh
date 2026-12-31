@@ -1,3 +1,4 @@
+import { doctorSurgeriesBadge } from "@/public/page-scripts/doctor-surgeries.js";
 import { doctorLabel } from "@/public/page-scripts/doctor-label.js";
 import { orderDoctors, orderSpecialities } from "@/public/page-scripts/display-order.js";
 import template from "@/content/home-v2.json";
@@ -37,7 +38,7 @@ function hero(sliders: Ci4Slider[]) {
 
 function doctorCard(doctor: DoctorProfileData, index: number) {
   const label = doctorLabel(doctor);
-  return `<article class="doc doctor-card${index >= 8 ? " extra" : ""}" data-doctor-department="${esc(doctor.speciality_id || "")}"><div class="ava"><img class="doctor-photo" src="${esc(doctor.photo_url || "/images/doctor-placeholder.svg")}" alt="${esc(doctor.name)}" loading="lazy" width="260" height="220"></div><div class="doc-b"><h3>${esc(doctor.name)}</h3>${label ? `<div class="sp">${esc(label)}</div>` : ""}${doctor.qualification ? `<p>${esc(doctor.qualification)}</p>` : ""}<div class="doc-actions"><a class="doctor-profile-link" href="/doctors/${encodeURIComponent(doctor.slug)}">View profile →</a><a class="doctor-book" href="/book-appointment?doctor=${encodeURIComponent(doctor.id)}${doctor.speciality_id != null ? `&amp;speciality_id=${encodeURIComponent(doctor.speciality_id)}` : ""}">Book appointment</a></div></div></article>`;
+  return `<article class="doc doctor-card${index >= 8 ? " extra" : ""}" data-doctor-department="${esc(doctor.speciality_id || "")}"><div class="ava"><img class="doctor-photo" src="${esc(doctor.photo_url || "/images/doctor-placeholder.svg")}" alt="${esc(doctor.name)}" loading="lazy" width="260" height="220"></div><div class="doc-b"><h3>${esc(doctor.name)}</h3>${label ? `<div class="sp">${esc(label)}</div>` : ""}${doctor.qualification ? `<p>${esc(doctor.qualification)}</p>` : ""}${doctorSurgeriesBadge(doctor)}<div class="doc-actions"><a class="doctor-profile-link" href="/doctors/${encodeURIComponent(doctor.slug)}">View profile →</a><a class="doctor-book" href="/book-appointment?doctor=${encodeURIComponent(doctor.id)}${doctor.speciality_id != null ? `&amp;speciality_id=${encodeURIComponent(doctor.speciality_id)}` : ""}">Book appointment</a></div></div></article>`;
 }
 
 
