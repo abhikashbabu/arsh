@@ -1,5 +1,4 @@
-import { getRequestLanguage, getLanguageReport } from "@/lib/request-language";
-import { ApiLanguageStatus } from "@/components/LanguageProvider";
+import { getRequestLanguage } from "@/lib/request-language";
 import { localizeHtml } from "@/lib/language";
 import { PageBehavior } from "@/components/PageBehavior";
 import { stripLegacySiteChrome } from "@/lib/site-navigation";
@@ -24,7 +23,6 @@ export async function SourcePage({ data }: { data: SourcePageData }) {
       {data.needsBootstrap ? (
         <link rel="preload" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" as="script" />
       ) : null}
-      <ApiLanguageStatus initialStatus={getLanguageReport()} />
       <div className={`source-page source-page-${data.slug}`} dangerouslySetInnerHTML={{ __html: body }} />
       {data.initialApiData ? (
         <script

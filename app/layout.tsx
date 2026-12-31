@@ -44,7 +44,6 @@ ${responsivePageSpacingCss}
 ${siteFooterCss}
 html[lang="hi"] body,html[lang="hi"] :is(button,input,select,textarea,h1,h2,h3,h4,h5,h6,p,label,summary,strong,small,a,.kicker,.cap){font-family:'Noto Sans Devanagari','DM Sans',sans-serif!important;letter-spacing:normal}
 ${languageSwitcherCss}
-.arsh-language-status{font-size:12px;color:#66788d;padding:4px 20px;margin:0}
 @media(min-width:1200px) and (max-width:1399.98px){#arsh-site-header>.wrap{gap:5px}#arsh-site-header .main-nav a,#arsh-site-header .mega-trigger{padding-inline:5px;font-size:13px}#arsh-site-header .logo img{width:100px}#arsh-site-header .header-emergency{padding:6px;gap:5px;font-size:11px}#arsh-site-header .header-cta{padding-inline:10px;font-size:12px}}
 html[lang="hi"] #arsh-site-header .main-nav{gap:0}
 html[lang="hi"] #arsh-site-header .main-nav a,html[lang="hi"] #arsh-site-header .mega-trigger{padding-inline:7px;font-size:13px}

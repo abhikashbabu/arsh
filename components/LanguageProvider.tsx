@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { LANGUAGE_COOKIE, localizeHtml, localizeText, normalizeLanguage, type Language, type ResponseLanguage } from "@/lib/language";
+import { LANGUAGE_COOKIE, localizeHtml, localizeText, normalizeLanguage, type Language } from "@/lib/language";
 import { setApiLanguage } from "@/public/page-scripts/localized-api.js";
 
 const Context = createContext({ language:"en" as Language, setLanguage:(_value:Language) => {}, pending:false });
@@ -40,19 +40,4 @@ export function LanguageSwitcher() {
   return <div id="arsh-language-toggle" className="arsh-language-switch" role="group" aria-label="Language / भाषा" aria-busy={pending}>
     <button type="button" lang="en" title="English" aria-pressed={language === "en"} onClick={() => setLanguage("en")}>EN</button><button type="button" lang="hi" title="हिन्दी" aria-pressed={language === "hi"} onClick={() => setLanguage("hi")}>हिन्दी</button>
   </div>;
-}
-
-export function ApiLanguageStatus({initialStatus}: {initialStatus?:ResponseLanguage}) {
-  const {language} = useLanguage();
-  const [status, setStatus] = useState<ResponseLanguage | null>(initialStatus || null);
-  useEffect(() => {
-    setStatus(initialStatus || null);
-    const receive = (event:Event) => {
-      const detail = (event as CustomEvent<ResponseLanguage>).detail;
-      if (detail.requested === language) setStatus(previous => previous?.status === "fallback" ? previous : detail);
-    };
-    window.addEventListener("arsh:api-language", receive);
-    return () => window.removeEventListener("arsh:api-language", receive);
-  }, [language, initialStatus]);
-  return language === "hi" && status && status.status !== "complete" ? <p className="arsh-language-status" role="status">कुछ सामग्री अभी अंग्रेज़ी में उपलब्ध है।</p> : null;
 }

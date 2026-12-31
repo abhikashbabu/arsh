@@ -1,6 +1,6 @@
 "use client";
 import { localizeReactTree } from "@/lib/localize-react";
-import { useLanguage, ApiLanguageStatus } from "@/components/LanguageProvider";
+import { useLanguage } from "@/components/LanguageProvider";
 import { publicGet } from "@/public/page-scripts/localized-api.js";
 
 
@@ -52,7 +52,6 @@ export default function SearchPage() {
     <div className="api-content-page" style={{ minHeight: "100vh", background: "#f5f9fc", color: "#17324b", fontFamily: "'DM Sans', sans-serif" }}>
       <style dangerouslySetInnerHTML={{ __html: homePage.css }} />
       <main className="container py-5">
-        <ApiLanguageStatus />
         <p className="text-secondary small"><Link href="/">Home</Link> / Search</p><h1 className="fw-bold">Search ARSH Hospital</h1>
         <form className="input-group my-4" onSubmit={submit}><input className="form-control" value={term} onChange={event => setTerm(event.target.value)} aria-label="Search doctors, specialities or blogs" placeholder="Search doctors, specialities or services" /><button className="btn btn-primary" type="submit">Search</button></form>
         {loading && <p className="text-secondary">Searching…</p>}{error && <div className="alert alert-warning">{error}</div>}

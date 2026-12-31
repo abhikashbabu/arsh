@@ -1,7 +1,6 @@
 import { localizedMetadata } from "@/lib/localized-metadata";
 import { localizeReactTree } from "@/lib/localize-react";
-import { getRequestLanguage, getLanguageReport } from "@/lib/request-language";
-import { ApiLanguageStatus } from "@/components/LanguageProvider";
+import { getRequestLanguage } from "@/lib/request-language";
 import type { Metadata } from "next";
 import { CareerApplicationForm } from "@/components/CareerApplicationForm";
 import { careersConfig } from "@/lib/careers";
@@ -24,7 +23,6 @@ export default async function CareersPage() {
   const language = await getRequestLanguage();
   const config = careersConfig(await getCi4("careers").catch(() => null));
   return localizeReactTree(<main className={`api-content-page ${styles.page}`}>
-    <ApiLanguageStatus initialStatus={getLanguageReport()} />
     <section className={styles.hero} aria-labelledby="career-title">
       <div className={`wrap ${styles.wrap}`}>
         <h1 id="career-title">Practise medicine where your work matters</h1>

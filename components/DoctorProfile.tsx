@@ -1,6 +1,5 @@
 import { localizeReactTree } from "@/lib/localize-react";
-import { getRequestLanguage, getLanguageReport } from "@/lib/request-language";
-import { ApiLanguageStatus } from "@/components/LanguageProvider";
+import { getRequestLanguage } from "@/lib/request-language";
 import Link from "next/link";
 import { doctorLabel } from "@/public/page-scripts/doctor-label.js";
 import homePage from "@/content/home.json";
@@ -22,7 +21,6 @@ export async function DoctorProfile({ doctor }: { doctor: DoctorProfileData }) {
   const schedules = (doctor.schedule || []).filter(slot => slot.start && slot.end);
 
   return localizeReactTree(<div className="doctor-profile-page">
-    <ApiLanguageStatus initialStatus={getLanguageReport()} />
     <style dangerouslySetInnerHTML={{ __html: `${homePage.css}\n${profileCss}` }} />
     <main className="dp-main">
       <nav className="dp-breadcrumb" aria-label="Breadcrumb"><Link href="/">Home</Link><Icon name="chevron-right" /><Link href="/doctors">Doctors</Link><Icon name="chevron-right" /><span aria-current="page">{doctor.name}</span></nav>

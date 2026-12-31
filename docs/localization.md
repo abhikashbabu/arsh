@@ -12,7 +12,7 @@ Local English/Hindi dictionaries cover navigation, static page copy, buttons, fo
 - Existing query/search/filter/page parameters are retained and every JSON GET adds `lang=en` or `lang=hi`. Cookie-selected server requests and explicit API query parameters are supported.
 - Server success/list fallbacks, browser header menus and the doctor directory use separate language keys. Browser GETs share cancellation state across Next bundles and legacy modules; switching languages aborts pending requests and rejects late responses.
 - Doctor search retains an original English index from the English public APIs alongside localized display fields. English queries continue to work in Hindi. This is ordinary public-data fetching, not another translation service.
-- `response.language` is read centrally. Partial/fallback content remains visible with a Hindi availability notice. There are no automatic translation/error retry loops. Existing normal cache refresh intervals remain in place.
+- `response.language` is read centrally. Partial/fallback content remains visible without a frontend availability notice. There are no automatic translation/error retry loops. Existing normal cache refresh intervals remain in place.
 - An offline Hindi request can use the existing English published snapshot with explicit fallback metadata. Availability and POST submissions never use snapshot fallbacks.
 - Media URLs and POST endpoints stay unchanged. No Google translation key or browser translation API was added.
 

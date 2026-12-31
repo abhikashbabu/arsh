@@ -1,6 +1,6 @@
 "use client";
 import { localizeReactTree } from "@/lib/localize-react";
-import { useLanguage, ApiLanguageStatus } from "@/components/LanguageProvider";
+import { useLanguage } from "@/components/LanguageProvider";
 import { publicGet } from "@/public/page-scripts/localized-api.js";
 
 
@@ -73,7 +73,6 @@ export function ApiDetailPage({ kind, slug }: ApiDetailPageProps) {
     <div className="api-content-page" style={{ minHeight: "100vh", color: "#17324b", background: "#f7fbfe", fontFamily: "'DM Sans', sans-serif" }}>
       <style dangerouslySetInnerHTML={{ __html: homePage.css }} />
       <main className="container py-5">
-        <ApiLanguageStatus />
         <div className="text-secondary small mb-3"><Link href="/">Home</Link> / {kind === "doctor" ? <Link href="/doctors">Doctors</Link> : <Link href="/specialities">Specialities</Link>} / {title}</div>
         {error ? <div className="alert alert-warning">{error}</div> : !item ? <div className="py-5 text-center"><span className="spinner-border text-primary" aria-label="Loading" /></div> : (
           <>
