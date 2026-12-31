@@ -1,5 +1,5 @@
 import { doctorLabel } from './doctor-label.js';
-import { hasSurgeriesPerformed, doctorSurgeriesBadge } from './doctor-surgeries.js';
+import { doctorSurgeryCount, doctorSurgeriesBadge } from './doctor-surgeries.js';
 import { orderDoctors, orderSpecialities } from './display-order.js';
 
 /** @typedef {import('../../lib/doctor-profile').DoctorProfileData} DirectoryDoctor */
@@ -22,7 +22,7 @@ export function normalizeDoctorDirectory(value) {
     ...(hasId(d.speciality_id) ? {speciality_id:d.speciality_id} : {}),
     speciality: text(d.speciality), designation: text(d.designation), qualification: text(d.qualification),
     experience: typeof d.experience === 'number' || typeof d.experience === 'string' ? d.experience : '',
-    status: text(d.status), photo_url: text(d.photo_url), description: text(d.description), surgeries_performed:hasSurgeriesPerformed(d),
+    status: text(d.status), photo_url: text(d.photo_url), description: text(d.description), surgeries_performed:doctorSurgeryCount(d),
   }));
   if (value.doctors.length && !doctors.length) return null;
   const specialities = value.specialities.filter(s => s && hasId(s.id) && (text(s.name) || text(s.title))).map(s => ({
@@ -36,13 +36,13 @@ const cacheKey = language => language === 'hi' ? `${DIRECTORY_CACHE_KEY}:hi` : D
 export function readDoctorDirectoryCache(storage, language='en') {
   try {
     const cached = JSON.parse(storage?.getItem(cacheKey(language)) || 'null');
-    const normalized = cached?.version === 2 ? normalizeDoctorDirectory(cached) : null;
+    const normalized = cached?.version === 3 ? normalizeDoctorDirectory(cached) : null;
     return normalized?.language === language ? normalized : null;
   } catch { return null; }
 }
 
 export function storeDoctorDirectoryCache(storage, directory) {
-  try { storage?.setItem(cacheKey(directory.language), JSON.stringify({version:2,...directory})); } catch { /* Storage is optional. */ }
+  try { storage?.setItem(cacheKey(directory.language), JSON.stringify({version:3,...directory})); } catch { /* Storage is optional. */ }
 }
 
 const pendingDirectories = new Map();

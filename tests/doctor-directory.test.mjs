@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadDoctorDirectory, normalizeDoctorDirectory, filterDirectoryDoctors, doctorDirectoryCard, readDoctorDirectoryCache, storeDoctorDirectoryCache, DIRECTORY_CACHE_KEY, DIRECTORY_CACHE_TTL } from '../public/page-scripts/doctor-directory.js';
-import {hasSurgeriesPerformed,doctorSurgeriesBadge} from '../public/page-scripts/doctor-surgeries.js';
+import {hasSurgeriesPerformed,doctorSurgeriesBadge,doctorSurgeryCount} from '../public/page-scripts/doctor-surgeries.js';
 
 const now=Date.now();
 const snapshot=(savedAt=now)=>({savedAt,doctors:[
@@ -13,19 +13,23 @@ const storage=()=>{
   return {getItem:key=>values.get(key)||null,setItem:(key,value)=>values.set(key,value)};
 };
 
-test('surgery flags survive browser storage and unticking removes the badge',()=>{
-  for(const flag of [true,1,'1','true'])assert(hasSurgeriesPerformed({surgeries_performed:flag}));
-  for(const flag of [false,0,'0','false',null,undefined,''])assert.equal(doctorSurgeriesBadge({surgeries_performed:flag}),'');
-  const cache=storage(),source=snapshot();source.doctors[0].surgeries_performed=true;
+test('surgery counts survive browser storage and zero removes the badge',()=>{
+  for(const flag of [1,24,'1','2400'])assert(hasSurgeriesPerformed({surgeries_performed:flag}));
+  for(const flag of [true,false,0,'0','true','false',null,undefined,'',-1,1.5,'24.5','<script>',Infinity,NaN])assert.equal(doctorSurgeriesBadge({surgeries_performed:flag}),'');
+  const cache=storage(),source=snapshot();source.doctors[0].surgeries_performed=24;
   storeDoctorDirectoryCache(cache,normalizeDoctorDirectory(source));
   let doctor=readDoctorDirectoryCache(cache).doctors.find(item=>item.id===2);
-  assert(doctorDirectoryCard(doctor).includes('Surgeries performed'));
-  source.doctors[0].surgeries_performed=false;
+  assert.equal(doctor.surgeries_performed,24);
+  assert.equal(doctorSurgeryCount({surgeries_performed:'2400'}),2400);
+  assert(doctorDirectoryCard(doctor).includes('24 <span>Surgeries performed</span>'));
+  source.doctors[0].surgeries_performed=0;
   storeDoctorDirectoryCache(cache,normalizeDoctorDirectory(source));
   doctor=readDoctorDirectoryCache(cache).doctors.find(item=>item.id===2);
   assert(!doctorDirectoryCard(doctor).includes('Surgeries performed'));
   cache.setItem(DIRECTORY_CACHE_KEY,JSON.stringify({version:1,...snapshot()}));
   assert.equal(readDoctorDirectoryCache(cache),null,'pre-feature caches are refreshed');
+  cache.setItem(DIRECTORY_CACHE_KEY,JSON.stringify({version:2,...source}));
+  assert.equal(readDoctorDirectoryCache(cache),null,'boolean-only caches are refreshed');
 });
 
 test('server seed and subsequent stored visits need no directory API calls',async()=>{

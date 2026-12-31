@@ -1,10 +1,18 @@
-/** The API field is a visibility flag, not a surgery count. */
+/** Preserve the API's positive integer count; old boolean flags are not counts. */
+export function doctorSurgeryCount(doctor) {
+  const value = doctor?.surgeries_performed;
+  if (typeof value !== 'number' && !(typeof value === 'string' && /^\d+$/.test(value.trim()))) return 0;
+  const count = Number(value);
+  return Number.isSafeInteger(count) && count > 0 ? count : 0;
+}
+
 export function hasSurgeriesPerformed(doctor) {
-  return [true, 1, '1', 'true'].includes(doctor?.surgeries_performed);
+  return doctorSurgeryCount(doctor) > 0;
 }
 
 export function doctorSurgeriesBadge(doctor) {
-  return hasSurgeriesPerformed(doctor) ? '<span class="doctor-surgeries"><i class="bi bi-check2-circle" aria-hidden="true"></i><span>Surgeries performed</span></span>' : '';
+  const count = doctorSurgeryCount(doctor);
+  return count ? `<span class="doctor-surgeries"><i class="bi bi-check2-circle" aria-hidden="true"></i><span>${count} <span>Surgeries performed</span></span></span>` : '';
 }
 
 export const doctorSurgeriesCss = `

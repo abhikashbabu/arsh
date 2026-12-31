@@ -24,9 +24,10 @@ function modules(language='en'){
 }
 
 test('home, speciality and profile render the badge only for doctors with the API flag enabled',async()=>{
-  const load=modules(),doctors=[{id:1,slug:'enabled',name:'Enabled doctor',surgeries_performed:true},{id:2,slug:'disabled',name:'Disabled doctor',surgeries_performed:false}];
+  const load=modules(),doctors=[{id:1,slug:'enabled',name:'Enabled doctor',surgeries_performed:24},{id:2,slug:'disabled',name:'Disabled doctor',surgeries_performed:0}];
   const home=load('@/lib/home-v2').renderHomeV2({specialities:[],doctors,facilities:[],blogs:[],stories:[],sliders:[]});
   assert.equal((home.match(/class="doctor-surgeries"/g)||[]).length,1);
+  assert(home.includes('24 <span>Surgeries performed</span>'));
   const template=JSON.parse(fs.readFileSync('content/orthopedic-doctor-in-gaya-bihar.json','utf8'));
   const speciality=load('@/lib/speciality-page').renderSpecialityBody(template.body,{id:3,slug:'orthopaedics',name:'Orthopaedics'},doctors);
   assert.equal((speciality.match(/class="doctor-surgeries"/g)||[]).length,1);
