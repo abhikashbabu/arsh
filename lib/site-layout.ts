@@ -30,10 +30,12 @@ export const languageSwitcherCss = `
 #arsh-language-toggle button[aria-pressed="true"]:hover{background:#244276;color:#fff}
 #arsh-language-toggle button:focus-visible{outline:2px solid #d7192e;outline-offset:1px}
 @media(max-width:767.98px){
- body #arsh-site-header{height:auto;padding-bottom:6px}
- #arsh-language-toggle{position:relative;top:auto;right:auto;margin:0 10px 0 auto;width:132px;padding:3px;gap:2px;border-top-width:1px;border-radius:9px;box-shadow:none}
- #arsh-language-toggle button{min-height:34px;padding:3px;font-size:12px}
- .drawer-language #arsh-language-toggle{margin:6px 14px 4px auto}
+ #arsh-site-header>#arsh-language-toggle{display:none}
+ .drawer-language{flex:none;box-sizing:border-box;margin:12px 16px 8px;padding:12px;border:1px solid #dce9f4;border-radius:14px;background:#f4f8fc}
+ .drawer-language-label{display:flex;align-items:center;gap:8px;margin-bottom:9px;color:#073d78;font:600 13px/1.5 'DM Sans','Noto Sans Devanagari',sans-serif}
+ .drawer-language-label>i{font-size:17px}
+ .drawer-language #arsh-language-toggle{position:static;display:grid;box-sizing:border-box;width:100%;margin:0;padding:3px;gap:4px;border:1px solid #dce9f4;border-radius:10px;box-shadow:none;background:#fff}
+ .drawer-language #arsh-language-toggle button{min-height:40px;padding:6px 8px;font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){#arsh-language-toggle button{transition:none}}
 `;

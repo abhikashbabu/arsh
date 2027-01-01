@@ -169,7 +169,7 @@ export function SiteHeader({ initialMenu, initialLanguage = "en" }: { initialMen
       <div className="scrim" id="scrim" onClick={closeDrawer} />
       <aside className="drawer" id="drawer" aria-label="Mobile menu" aria-hidden={!openDrawer}>
         <div className="drawer-top"><img src={logo} alt="ARSH" /><button className="drawer-close" id="drawerClose" type="button" aria-label="Close menu" onClick={closeDrawer}><i className="bi bi-x-lg" /></button></div>
-        {openDrawer && <div className="drawer-language"><LanguageSwitcher /></div>}
+        {openDrawer && <div className="drawer-language"><div className="drawer-language-label"><i className="bi bi-translate" aria-hidden="true" /><span>Language / भाषा</span></div><LanguageSwitcher /></div>}
         <nav className="drawer-links">
           <Link href="/" onClick={closeDrawer}><i className="bi bi-house-door" />Home</Link>
           <Link href="/about" onClick={closeDrawer}><i className="bi bi-info-circle" />About</Link>
