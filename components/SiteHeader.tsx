@@ -1,6 +1,6 @@
 "use client";
 
-import { useLanguage } from "@/components/LanguageProvider";
+import { LanguageSwitcher, useLanguage } from "@/components/LanguageProvider";
 import { localizeReactTree } from "@/lib/localize-react";
 import { publicGet } from "@/public/page-scripts/localized-api.js";
 import type { Language } from "@/lib/language";
@@ -154,6 +154,7 @@ export function SiteHeader({ initialMenu, initialLanguage = "en" }: { initialMen
           <Link className="btn btn-arsh header-cta" href="/book-appointment"><i className="bi bi-calendar2-check me-1" />Book Appointment</Link>
           <button className="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded={openDrawer} aria-controls="drawer" onClick={() => setOpenDrawer(true)}><i className="bi bi-list" /></button>
         </div>
+        {!openDrawer && <LanguageSwitcher />}
         {(openMenu === "specialities" || openMenu === "facilities") && <MenuPanel kind={openMenu} close={closeMenus} specialities={specialities} facilities={facilities} />}
       </header>
 
@@ -168,6 +169,7 @@ export function SiteHeader({ initialMenu, initialLanguage = "en" }: { initialMen
       <div className="scrim" id="scrim" onClick={closeDrawer} />
       <aside className="drawer" id="drawer" aria-label="Mobile menu" aria-hidden={!openDrawer}>
         <div className="drawer-top"><img src={logo} alt="ARSH" /><button className="drawer-close" id="drawerClose" type="button" aria-label="Close menu" onClick={closeDrawer}><i className="bi bi-x-lg" /></button></div>
+        {openDrawer && <div className="drawer-language"><LanguageSwitcher /></div>}
         <nav className="drawer-links">
           <Link href="/" onClick={closeDrawer}><i className="bi bi-house-door" />Home</Link>
           <Link href="/about" onClick={closeDrawer}><i className="bi bi-info-circle" />About</Link>

@@ -29,6 +29,11 @@ export const languageSwitcherCss = `
 #arsh-language-toggle button:hover{background:#edf2fa;color:#073d78}
 #arsh-language-toggle button[aria-pressed="true"]:hover{background:#244276;color:#fff}
 #arsh-language-toggle button:focus-visible{outline:2px solid #d7192e;outline-offset:1px}
-@media(max-width:767.98px){#arsh-language-toggle{top:calc(var(--header-h,84px) + 6px);right:8px;width:132px;gap:2px}#arsh-language-toggle button{min-height:40px;font-size:12px}}
+@media(max-width:767.98px){
+ body #arsh-site-header{height:auto;padding-bottom:6px}
+ #arsh-language-toggle{position:relative;top:auto;right:auto;margin:0 10px 0 auto;width:132px;padding:3px;gap:2px;border-top-width:1px;border-radius:9px;box-shadow:none}
+ #arsh-language-toggle button{min-height:34px;padding:3px;font-size:12px}
+ .drawer-language #arsh-language-toggle{margin:6px 14px 4px auto}
+}
 @media(prefers-reduced-motion:reduce){#arsh-language-toggle button{transition:none}}
 `;

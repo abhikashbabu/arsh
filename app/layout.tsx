@@ -1,7 +1,7 @@
 import { doctorSurgeriesCss } from "@/public/page-scripts/doctor-surgeries.js";
 import { localizedMetadata } from "@/lib/localized-metadata";
 import { getRequestLanguage } from "@/lib/request-language";
-import { LanguageProvider, LanguageSwitcher } from "@/components/LanguageProvider";
+import { LanguageProvider } from "@/components/LanguageProvider";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import homePage from "@/content/home.json";
@@ -78,7 +78,6 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <ApiMediaFallback />
         <LanguageProvider initialLanguage={language}>
         <SharedSiteHeader />
-        <LanguageSwitcher />
         {children}
         <SiteFooter />
         <MobileBottomBar />
