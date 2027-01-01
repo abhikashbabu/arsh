@@ -331,9 +331,11 @@ body:has(.source-page-home-v2) .site-mobile-bar>.site-mobile-book:hover{backgrou
 .source-page-home-v2 #prModal .tpa-cta{display:grid;grid-template-columns:minmax(0,1fr);width:100%;margin:0}
 .source-page-home-v2 #prModal a.popup-cta,.source-page-home-v2 #prModal .popup-query{display:flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;width:100%;min-width:0;min-height:44px;padding:10px 12px;border-radius:10px;font-family:inherit;font-size:13px;font-weight:700;line-height:1.5;text-align:center;white-space:normal}
 .source-page-home-v2 #prModal .popup-query{border:1px solid #cad8ed;background:#edf3fc;color:#073d78;cursor:pointer}
-.source-page-home-v2 .side-book{background:#d71932;color:#fff;border:2px solid #ffd34e;animation:appointment-attention 2.4s ease-in-out infinite}
+.source-page-home-v2 .side-book{overflow:hidden;isolation:isolate;background-color:#d71932;background-image:linear-gradient(135deg,rgba(255,255,255,.24),transparent 40%,rgba(255,255,255,.1) 70%,transparent);background-size:200% 200%;color:#fff;border:2px solid #ffd34e;animation:appointment-attention 3.6s cubic-bezier(.45,0,.55,1) infinite}
+.source-page-home-v2 .side-book::after{content:"";position:absolute;inset:-40% -120%;pointer-events:none;background:linear-gradient(115deg,transparent 43%,rgba(255,255,255,.32) 50%,transparent 57%);transform:translateY(-70%);animation:appointment-shine 3.6s ease-in-out infinite}
 .source-page-home-v2 .side-book:hover{filter:brightness(.96)}
-@keyframes appointment-attention{0%,35%,100%{background-color:#d71932;color:#fff;box-shadow:0 0 0 0 rgba(255,202,53,.15)}50%,85%{background-color:#ffd34e;color:#073d78;box-shadow:0 0 0 5px rgba(255,202,53,.4)}}
+@keyframes appointment-attention{0%,100%{background-color:#d71932;background-position:0% 0%;color:#fff;box-shadow:0 4px 18px rgba(215,25,50,.3),0 0 0 0 rgba(255,202,53,0)}50%{background-color:#ffd34e;background-position:100% 100%;color:#073d78;box-shadow:0 5px 24px rgba(255,183,35,.55),0 0 0 4px rgba(255,202,53,.18)}}
+@keyframes appointment-shine{0%,20%{transform:translateY(-70%);opacity:0}35%{opacity:1}65%,100%{transform:translateY(70%);opacity:0}}
 @media(max-width:767.98px){
  .source-page-home-v2 #tpaModal{width:calc(100vw - 24px);max-height:calc(100dvh - 32px)}
  .source-page-home-v2 #tpaModal .tpa-in{padding:20px 16px;gap:12px}
@@ -347,5 +349,5 @@ body:has(.source-page-home-v2) .site-mobile-bar>.site-mobile-book:hover{backgrou
  .source-page-home-v2 #prModal .pr-in{padding:20px;gap:10px}
  .source-page-home-v2 #prModal h3{font-size:18px}
 }
-@media(prefers-reduced-motion:reduce){.source-page-home-v2 .side-book{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.source-page-home-v2 .side-book,.source-page-home-v2 .side-book::after{animation:none!important}.source-page-home-v2 .side-book::after{display:none}}
 `;

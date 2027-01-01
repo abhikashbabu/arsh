@@ -64,6 +64,25 @@ test('home health card has the requested heading and website subtitle',()=>{
   assert(!home.includes('<b>arshhospitals.ai</b><small>Open in a new tab</small>'));
 });
 
+test('imported home styles cannot pin the animated side booking button to blue',()=>{
+  const template=JSON.parse(fs.readFileSync('content/home-v2.json','utf8'));
+  const {homeV2Css}=modules()('@/lib/home-v2');
+  const postcss=require('postcss');
+  const css=postcss.parse(template.css+'\n'+homeV2Css);
+  css.walkRules(rule=>{
+    if(!rule.selector.split(',').some(selector=>selector.trim().endsWith('.side-book')))return;
+    rule.walkDecls(declaration=>{
+      if(['background','background-color','color','box-shadow'].includes(declaration.prop)) {
+        assert(!declaration.important,`Side button animation blocked by ${declaration.toString()}`);
+      }
+    });
+  });
+  const frames=css.nodes.find(node=>node.type==='atrule' && node.name==='keyframes' && node.params==='appointment-attention');
+  const colours=[];
+  frames.walkDecls('background-color',declaration=>colours.push(declaration.value));
+  assert.deepEqual(colours,['#d71932','#ffd34e']);
+});
+
 test('home, speciality and profile render the badge only for doctors with the API flag enabled',async()=>{
   const load=modules(),doctors=[{id:1,slug:'enabled',name:'Enabled doctor',surgeries_performed:24},{id:2,slug:'disabled',name:'Disabled doctor',surgeries_performed:0}];
   const home=load('@/lib/home-v2').renderHomeV2({specialities:[],doctors,facilities:[],blogs:[],stories:[],sliders:[]});
