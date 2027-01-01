@@ -94,6 +94,7 @@ export function renderHomeV2(data: HomeData, now = Date.now()) {
   body = body.replace('<a class="more" href="/doctors">Find a doctor →</a>', "")
     .replace('<section class="section intl-sec" id="international">', '<section class="section intl-sec" id="international" hidden>');
   body = body.replace(/<dialog\b[^>]*\bid="tpaModal"[\s\S]*?<\/dialog>/, () => renderTpaInsurance(data.tpaInsurance));
+  body = body.replace('<b>arshhospitals.ai</b><small>Open in a new tab</small>', '<b>Know Your Health Instantly</b><small>arshhospitals.ai</small>');
   body = body.replace(/<a class="cn( help)?"[^>]*>/g, (_opening, help: string | undefined) => `<a class="cn${help || ""}" href="${ARSH_AI_URL}" target="_blank" rel="noopener noreferrer">`);
   body = body.replace("<main>", '<main><h1 class="visually-hidden">ARSH Super Speciality Hospital, Gaya</h1>');
   if (hasNewNewsMedia(data.newsMedia || {}, now)) {
@@ -305,4 +306,44 @@ body:has(.source-page-home-v2) .site-mobile-bar>.site-mobile-book:hover{backgrou
 .source-page-home-v2 #prModal a.popup-cta:hover{background:#c98a29!important}
 .source-page-home-v2 #prModal .cb-x{position:absolute;top:8px;right:8px;width:26px;height:26px;font-size:12px}
 @media(max-width:767.98px){.source-page-home-v2 #prModal{left:12px;bottom:calc(90px + env(safe-area-inset-bottom,0px));width:min(320px,calc(100vw - 64px))}}
+
+/* Insurance partners keep their brand colours and fit a readable card grid. */
+.source-page-home-v2 #tpaModal{width:min(720px,calc(100vw - 40px));max-height:calc(100dvh - 40px);border-radius:22px}
+.source-page-home-v2 #tpaModal .tpa-in{padding:28px;gap:14px}
+.source-page-home-v2 #tpaModal h3{font-size:24px}
+.source-page-home-v2 #tpaModal p{font-size:14px}
+.source-page-home-v2 #tpaModal .tpa-list{grid-template-columns:repeat(2,minmax(0,1fr));max-height:min(360px,42dvh);gap:10px}
+.source-page-home-v2 #tpaModal .tpa-list li{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:10px;padding:16px;min-width:0;border-radius:14px;background:#f7f9fd;font-size:14px}
+.source-page-home-v2 #tpaModal .tpa-list li:before{content:none}
+.source-page-home-v2 #tpaModal .tpa-logo{display:flex;align-items:center;justify-content:center;width:140px;max-width:100%;height:64px;padding:5px 8px;background:#fff;border-radius:8px}
+.source-page-home-v2 #tpaModal .tpa-logo img{width:100%;height:100%;object-fit:contain;filter:none!important}
+.source-page-home-v2 #tpaModal .tpa-logo>i{font-size:28px}
+.source-page-home-v2 #tpaModal .tpa-check{position:absolute;right:12px;top:12px;color:#1c865f}
+.source-page-home-v2 #tpaModal .tpa-cta .btn{font-size:14px;min-height:46px}
+
+/* Keep the announcement visible on every new page load, above the mobile bar. */
+.source-page-home-v2 #prModal{width:min(420px,calc(100vw - 32px));max-height:calc(100dvh - var(--header-h,100px) - 40px)}
+.source-page-home-v2 #prModal .pr-in{padding:24px;gap:12px}
+.source-page-home-v2 #prModal h3{font-size:20px;line-height:1.4;padding-right:26px}
+.source-page-home-v2 #prModal p{font-size:14px;line-height:1.6}
+.source-page-home-v2 #prModal .pr-meta li{font-size:12px}
+.source-page-home-v2 #prModal .cb-x{position:sticky;top:0;justify-self:end;width:32px;height:32px;margin-bottom:-34px;z-index:1}
+.source-page-home-v2 #prModal .popup-query{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;padding:10px 12px;border:1px solid #cad8ed;border-radius:10px;background:#edf3fc;color:#073d78;font-family:inherit;font-size:13px;font-weight:700;line-height:1.5;cursor:pointer;text-align:left}
+.source-page-home-v2 .side-book{background:#d71932!important;color:#fff!important;border:2px solid #ffd34e!important;animation:appointment-attention 2.4s ease-in-out infinite}
+.source-page-home-v2 .side-book:hover{background:#b9162b!important;color:#fff!important}
+@keyframes appointment-attention{0%,100%{box-shadow:0 0 0 0 rgba(255,202,53,.15)}50%{box-shadow:0 0 0 5px rgba(255,202,53,.5);border-color:#ffeaa0}}
+@media(max-width:767.98px){
+ .source-page-home-v2 #tpaModal{width:calc(100vw - 24px);max-height:calc(100dvh - 32px)}
+ .source-page-home-v2 #tpaModal .tpa-in{padding:20px 16px;gap:12px}
+ .source-page-home-v2 #tpaModal h3{font-size:21px}
+ .source-page-home-v2 #tpaModal .tpa-list{grid-template-columns:minmax(0,1fr);max-height:32dvh}
+ .source-page-home-v2 #tpaModal .tpa-list li{flex-direction:row;align-items:center;padding:12px 30px 12px 10px;font-size:13px}
+ .source-page-home-v2 #tpaModal .tpa-logo{flex:none;width:96px;height:54px}
+ .source-page-home-v2 #tpaModal .tpa-check{right:8px;top:50%;transform:translateY(-50%)}
+ .source-page-home-v2 #tpaModal .tpa-cta .btn{font-size:12px}
+ .source-page-home-v2 #prModal{left:12px;width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - var(--header-h,100px) - 120px);bottom:calc(90px + env(safe-area-inset-bottom,0px))}
+ .source-page-home-v2 #prModal .pr-in{padding:20px;gap:10px}
+ .source-page-home-v2 #prModal h3{font-size:18px}
+}
+@media(prefers-reduced-motion:reduce){.source-page-home-v2 .side-book{animation:none!important}}
 `;

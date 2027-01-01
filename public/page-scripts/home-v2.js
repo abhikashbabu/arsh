@@ -176,18 +176,18 @@
   listen(insurance, 'click', event => { if (event.target === insurance) insurance.close(); });
   listen(insurance, 'close', () => insuranceOpener?.focus());
   if (news) {
-    const key = news.dataset.popupKey;
-    let seen = false;
-    try { seen = localStorage.getItem('arsh:home-popup-dismissed') === key; } catch {}
-    if (!seen) {
-      const timer = setTimeout(() => {
-        if (!disposed && root.isConnected && !document.querySelector('dialog[open]')) news.show();
-      }, 1800);
-      cleanups.push(() => clearTimeout(timer));
-    }
-    listen(news, 'close', () => { try { localStorage.setItem('arsh:home-popup-dismissed', key); } catch {} });
+    let pending = true;
+    const showPopup = () => {
+      if (pending && !disposed && root.isConnected && !document.querySelector('dialog[open]')) {
+        news.show(); pending = false;
+      }
+    };
+    const timer = setTimeout(showPopup, 1800);
+    cleanups.push(() => clearTimeout(timer));
+    // If another dialog was open at startup, show the announcement after it closes.
+    listen(root, 'close', showPopup, { capture: true });
     listen(news, 'keydown', event => { if (event.key === 'Escape') { event.preventDefault(); news.close(); } });
-    listen(news.querySelector('a'), 'click', () => news.close());
+    listen(news, 'click', event => { if (event.target instanceof Element && event.target.closest('a,[data-cb]')) news.close(); });
   }
   cleanups.push(() => { if (insurance?.open) insurance.close(); if (news?.open) news.close(); });
 

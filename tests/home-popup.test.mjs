@@ -16,6 +16,8 @@ test('popup uses the active API record and renders all supplied fields', () => {
   const html = renderHomePopup([{...popup, id:2, is_active:false, title:'Hidden'}, popup]);
   for (const text of ['Health camp', 'Hospital camp', 'Gaya', '31 Dec', '9 AM', 'Meet our team.', 'tel:+919262260554']) assert(html.includes(text));
   assert(!html.includes('Hidden'));
+  assert(html.includes('data-cb="callback"'));
+  assert(html.includes('Have a query about this?'));
   assert.notEqual(html, renderHomePopup([{...popup, updated_at:'2026-12-31 12:00:00'}]));
 });
 test('empty and disabled feeds show no popup or placeholder announcement', () => {

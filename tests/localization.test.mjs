@@ -45,6 +45,25 @@ test('TPA public API accepts lists and preserves its last successful response on
   }finally{global.fetch=original;}
 });
 
+test('insurance cards use official logos, prefer uploaded logos and reject unsafe image URLs',()=>{
+  const {renderTpaInsurance}=modules()('@/lib/tpa-insurance');
+  const html=renderTpaInsurance([
+    {id:1,name:'Translated name',value:'Niva Bupa Health Insurance'},
+    {id:2,name:'API insurer',logo_url:'https://example.com/uploaded-logo.png'},
+    {id:3,name:'Unknown insurer',logo_url:'javascript:alert(1)'},
+  ]);
+  assert(html.includes('/images/insurance/niva-bupa.svg'));
+  assert(html.includes('https://example.com/uploaded-logo.png'));
+  assert(!html.includes('javascript:'));
+  assert(html.includes('bi-shield-check'));
+});
+
+test('home health card has the requested heading and website subtitle',()=>{
+  const home=modules()('@/lib/home-v2').renderHomeV2({specialities:[],doctors:[],facilities:[],blogs:[],stories:[],sliders:[]});
+  assert(home.includes('<b>Know Your Health Instantly</b><small>arshhospitals.ai</small>'));
+  assert(!home.includes('<b>arshhospitals.ai</b><small>Open in a new tab</small>'));
+});
+
 test('home, speciality and profile render the badge only for doctors with the API flag enabled',async()=>{
   const load=modules(),doctors=[{id:1,slug:'enabled',name:'Enabled doctor',surgeries_performed:24},{id:2,slug:'disabled',name:'Disabled doctor',surgeries_performed:0}];
   const home=load('@/lib/home-v2').renderHomeV2({specialities:[],doctors,facilities:[],blogs:[],stories:[],sliders:[]});
