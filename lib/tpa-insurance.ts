@@ -1,17 +1,8 @@
 import { escapeHtml as esc } from "@/lib/server-page-data";
 
-// Official brand assets for the current feed, which does not yet include logos.
-const insurerLogos: [RegExp, string][] = [
-  [/aditya\s*birla/i, "aditya-birla.jpg"], [/bajaj/i, "bajaj.gif"],
-  [/chola/i, "chola.png"], [/manipal\s*cigna/i, "manipal-cigna.png"],
-  [/niva\s*bupa/i, "niva-bupa.svg"], [/tata\s*aig/i, "tata-aig.png"], [/zuno|edelweiss/i, "zuno.svg"],
-];
-
 function insurerCard(item: Record<string, unknown>) {
   const name = String(item.name).trim();
-  const uploaded = [item.logo_url, item.image_url].find(value => typeof value === "string" && /^(https?:\/\/|\/(?!\/))/i.test(value));
-  const brand = insurerLogos.find(([pattern]) => pattern.test(String(item.value || name)))?.[1];
-  const logo = uploaded || (brand ? `/images/insurance/${brand}` : "");
+  const logo = [item.image_url, item.logo_url].find(value => typeof value === "string" && /^(https?:\/\/|\/(?!\/))/i.test(value));
   const mark = logo ? `<img src="${esc(String(logo))}" alt="" width="120" height="54" loading="lazy">` : '<i class="bi bi-shield-check" aria-hidden="true"></i>';
   return `<li data-tpa-search="${esc(`${name} ${typeof item.value === "string" ? item.value : ""}`)}"><span class="tpa-logo">${mark}</span><span class="tpa-name">${esc(name)}</span><i class="bi bi-check-circle-fill tpa-check" aria-hidden="true"></i></li>`;
 }

@@ -45,14 +45,16 @@ test('TPA public API accepts lists and preserves its last successful response on
   }finally{global.fetch=original;}
 });
 
-test('insurance cards use official logos, prefer uploaded logos and reject unsafe image URLs',()=>{
+test('insurance cards prefer API image_url, support logo_url and reject unsafe image URLs',()=>{
   const {renderTpaInsurance}=modules()('@/lib/tpa-insurance');
   const html=renderTpaInsurance([
-    {id:1,name:'Translated name',value:'Niva Bupa Health Insurance'},
+    {id:1,name:'Translated name',value:'Niva Bupa Health Insurance',image_media_id:555,image_url:'https://arsh.appsredx.com/media/file/555',logo_url:'https://example.com/older-logo.png'},
     {id:2,name:'API insurer',logo_url:'https://example.com/uploaded-logo.png'},
     {id:3,name:'Unknown insurer',logo_url:'javascript:alert(1)'},
   ]);
-  assert(html.includes('/images/insurance/niva-bupa.svg'));
+  assert(html.includes('src="https://arsh.appsredx.com/media/file/555"'));
+  assert(!html.includes('older-logo.png'));
+  assert(!html.includes('/images/insurance/'));
   assert(html.includes('https://example.com/uploaded-logo.png'));
   assert(!html.includes('javascript:'));
   assert(html.includes('bi-shield-check'));
