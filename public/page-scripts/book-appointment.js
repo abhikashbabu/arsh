@@ -23,7 +23,7 @@ const summaryCard=$("payBtn").closest(".sum-card");
 summaryCard.querySelector(".test-note")?.remove();
 summaryCard.querySelector(".sum-total span").textContent=window.ArshI18n.t("Payment method / भुगतान का तरीका");
 $("sPay").textContent=window.ArshI18n.t("Pay at hospital / अस्पताल में भुगतान");$("sBal").textContent=window.ArshI18n.t("");
-$("payBtn").innerHTML=window.ArshI18n.html('<i class="bi bi-calendar2-check me-2"></i>Request appointment / अपॉइंटमेंट अनुरोध भेजें');
+$("payBtn").innerHTML=window.ArshI18n.html('<i class="bi bi-calendar2-check me-2"></i>Book Appointment / अपॉइंटमेंट बुक करें');
 summaryCard.querySelector(".secure").innerHTML=window.ArshI18n.html('<i class="bi bi-shield-check"></i>Appointment details are sent securely / आपकी जानकारी सुरक्षित भेजी जाती है');
 document.querySelector(".page-hero p").textContent=window.ArshI18n.t("Choose a speciality or doctor. Selecting a time slot is optional. Our team will help confirm your appointment.");
 const processingModal=$("payModal");if(processingModal){processingModal.querySelector("h2").textContent=window.ArshI18n.t("Submitting appointment / अनुरोध भेजा जा रहा है");processingModal.querySelector("p").textContent=window.ArshI18n.t("Please wait while we save your request. / कृपया थोड़ी देर प्रतीक्षा करें।");}
