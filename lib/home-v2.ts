@@ -221,10 +221,10 @@ body:has(.source-page-home-v2) #arsh-site-header .header-cta:hover{background:#2
  .source-page-home-v2 #tpaModal .tpa-list{max-height:min(144px,22dvh)}
 }
 .source-page-home-v2 .btn.blue,.source-page-home-v2 .finder-search{background:#305293!important;color:#fff!important;border-color:#305293!important}
-.source-page-home-v2 .submit,.source-page-home-v2 .side-book{background:#305293!important;color:#fff!important;border-color:#305293!important}
+.source-page-home-v2 .submit{background:#305293!important;color:#fff!important;border-color:#305293!important}
 .source-page-home-v2 .btn.blue:hover,.source-page-home-v2 .finder-search:hover,.source-page-home-v2 .submit:hover{background:#244276!important;color:#fff!important}
 .source-page-home-v2 .btn.red{background:#de343a!important;color:#fff!important;border-color:#de343a!important}
-.source-page-home-v2 .btn.red:hover,.source-page-home-v2 .submit:hover,.source-page-home-v2 .side-book:hover{background:#bd252e!important;color:#fff!important;border-color:#bd252e!important}
+.source-page-home-v2 .btn.red:hover,.source-page-home-v2 .submit:hover{background:#bd252e!important;color:#fff!important;border-color:#bd252e!important}
 .source-page-home-v2 .btn.red.finder-search{background:#305293!important;border-color:#305293!important}
 .source-page-home-v2 .btn.red.finder-search:hover{background:#244276!important;border-color:#244276!important}
 .source-page-home-v2 .emg-band .btn.red{background:#fff!important;color:#de343a!important;border-color:#fff!important}
@@ -288,8 +288,8 @@ body:has(.source-page-home-v2) #arsh-site-header .header-cta:hover{background:#2
 .source-page-home-v2 #doctors .head{align-items:flex-start}
 .source-page-home-v2 #doctors .head>div{max-width:850px}
 .source-page-home-v2 #doctors .doctors-intro{max-width:760px;margin:16px 0 0;color:var(--muted);font-size:16px;line-height:1.7}
-.source-page-home-v2 a.btn[href^="/book-appointment"],.source-page-home-v2 .submit,.source-page-home-v2 .side-book{background:#305293!important;color:#fff!important;border-color:#305293!important}
-.source-page-home-v2 a.btn[href^="/book-appointment"]:hover,.source-page-home-v2 .submit:hover,.source-page-home-v2 .side-book:hover{background:#244276!important;color:#fff!important;border-color:#244276!important}
+.source-page-home-v2 a.btn[href^="/book-appointment"],.source-page-home-v2 .submit{background:#305293!important;color:#fff!important;border-color:#305293!important}
+.source-page-home-v2 a.btn[href^="/book-appointment"]:hover,.source-page-home-v2 .submit:hover{background:#244276!important;color:#fff!important;border-color:#244276!important}
 .source-page-home-v2 .qk.red i{background:#eaf0fb!important;color:#305293!important}
 .source-page-home-v2 .qk.red:hover i{background:#305293!important;color:#fff!important}
 body:has(.source-page-home-v2) .site-mobile-bar>.site-mobile-book{background:#305293;color:#fff}
@@ -328,10 +328,12 @@ body:has(.source-page-home-v2) .site-mobile-bar>.site-mobile-book:hover{backgrou
 .source-page-home-v2 #prModal p{font-size:14px;line-height:1.6}
 .source-page-home-v2 #prModal .pr-meta li{font-size:12px}
 .source-page-home-v2 #prModal .cb-x{position:sticky;top:0;justify-self:end;width:32px;height:32px;margin-bottom:-34px;z-index:1}
-.source-page-home-v2 #prModal .popup-query{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;padding:10px 12px;border:1px solid #cad8ed;border-radius:10px;background:#edf3fc;color:#073d78;font-family:inherit;font-size:13px;font-weight:700;line-height:1.5;cursor:pointer;text-align:left}
-.source-page-home-v2 .side-book{background:#d71932!important;color:#fff!important;border:2px solid #ffd34e!important;animation:appointment-attention 2.4s ease-in-out infinite}
-.source-page-home-v2 .side-book:hover{background:#b9162b!important;color:#fff!important}
-@keyframes appointment-attention{0%,100%{box-shadow:0 0 0 0 rgba(255,202,53,.15)}50%{box-shadow:0 0 0 5px rgba(255,202,53,.5);border-color:#ffeaa0}}
+.source-page-home-v2 #prModal .tpa-cta{display:grid;grid-template-columns:minmax(0,1fr);width:100%;margin:0}
+.source-page-home-v2 #prModal a.popup-cta,.source-page-home-v2 #prModal .popup-query{display:flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;width:100%;min-width:0;min-height:44px;padding:10px 12px;border-radius:10px;font-family:inherit;font-size:13px;font-weight:700;line-height:1.5;text-align:center;white-space:normal}
+.source-page-home-v2 #prModal .popup-query{border:1px solid #cad8ed;background:#edf3fc;color:#073d78;cursor:pointer}
+.source-page-home-v2 .side-book{background:#d71932;color:#fff;border:2px solid #ffd34e;animation:appointment-attention 2.4s ease-in-out infinite}
+.source-page-home-v2 .side-book:hover{filter:brightness(.96)}
+@keyframes appointment-attention{0%,35%,100%{background-color:#d71932;color:#fff;box-shadow:0 0 0 0 rgba(255,202,53,.15)}50%,85%{background-color:#ffd34e;color:#073d78;box-shadow:0 0 0 5px rgba(255,202,53,.4)}}
 @media(max-width:767.98px){
  .source-page-home-v2 #tpaModal{width:calc(100vw - 24px);max-height:calc(100dvh - 32px)}
  .source-page-home-v2 #tpaModal .tpa-in{padding:20px 16px;gap:12px}
