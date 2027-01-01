@@ -3,11 +3,11 @@ const api=window.ArshApi,$=id=>document.getElementById(id),esc=value=>String(val
 const inr=value=>value==null?"—":"₹"+Number(value).toLocaleString("en-IN"),pad=value=>String(value).padStart(2,"0");
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;};
 const formatDate=value=>value?new Date(value+"T00:00:00").toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short",year:"numeric"}):"-";
-const formatTime=value=>{const [hour,minute]=String(value||"").split(":").map(Number),date=new Date();date.setHours(hour||0,minute||0,0,0);return date.toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"});};
+const formatTime=value=>{if(!value)return "-";const [hour,minute]=String(value).split(":").map(Number),date=new Date();date.setHours(hour||0,minute||0,0,0);return date.toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"});};
 const specSel=$("pSpec"),docSel=$("pDoc"),dateInput=$("pDate"),form=$("bookForm");
-docSel.required=true;
+specSel.required=false;docSel.required=false;$("pGender").required=false;
 const doctorLabel=document.querySelector('label[for="pDoc"]');if(doctorLabel)doctorLabel.innerHTML=window.ArshI18n.html('Doctor / <span lang="hi">डॉक्टर</span>');
-let specialities=[],doctors=[],slots=[],hospitalConfig={payment_method:"pay_at_hospital",max_advance_days:90},selectedSlot="",currentBooking=null;
+let specialities=[],doctors=[],slots=[],hospitalConfig={payment_method:"pay_at_hospital",max_advance_days:90},selectedSlot="",currentBooking=null,availabilityTicket=0,doctorTicket=0;
 
 // The CI4 booking contract accepts a visit type and payment_method=pay_at_hospital.
 const paymentCard=form.querySelector('input[name="payType"]')?.closest(".fcard");
@@ -25,7 +25,7 @@ summaryCard.querySelector(".sum-total span").textContent=window.ArshI18n.t("Paym
 $("sPay").textContent=window.ArshI18n.t("Pay at hospital / अस्पताल में भुगतान");$("sBal").textContent=window.ArshI18n.t("");
 $("payBtn").innerHTML=window.ArshI18n.html('<i class="bi bi-calendar2-check me-2"></i>Request appointment / अपॉइंटमेंट अनुरोध भेजें');
 summaryCard.querySelector(".secure").innerHTML=window.ArshI18n.html('<i class="bi bi-shield-check"></i>Appointment details are sent securely / आपकी जानकारी सुरक्षित भेजी जाती है');
-document.querySelector(".page-hero p").textContent=window.ArshI18n.t("Choose your doctor, check live availability and request an appointment. Pay the consultation fee at the hospital.");
+document.querySelector(".page-hero p").textContent=window.ArshI18n.t("Choose a speciality or doctor. Selecting a time slot is optional. Our team will help confirm your appointment.");
 const processingModal=$("payModal");if(processingModal){processingModal.querySelector("h2").textContent=window.ArshI18n.t("Submitting appointment / अनुरोध भेजा जा रहा है");processingModal.querySelector("p").textContent=window.ArshI18n.t("Please wait while we save your request. / कृपया थोड़ी देर प्रतीक्षा करें।");}
 renderSlots();
 
@@ -58,27 +58,30 @@ function updateSummary(){
   $("sFee").textContent=window.ArshI18n.t(inr(selectedFee()));$("sPay").textContent=window.ArshI18n.t("Pay at hospital / अस्पताल में भुगतान");$("amtFull").textContent=window.ArshI18n.t(inr(selectedFee()));
 }
 function renderSlots(){
-  const box=$("slotBox");selectedSlot="";updateSummary();
+  const box=$("slotBox"),ticket=++availabilityTicket;selectedSlot="";updateSummary();
   if(!dateInput.value){box.innerHTML=window.ArshI18n.html('<div class="slot-hint"><i class="bi bi-info-circle me-1"></i>Select a doctor and date to see live availability. / उपलब्ध समय देखने के लिए डॉक्टर और तारीख चुनें।</div>');return;}
   if(!docSel.value){box.innerHTML=window.ArshI18n.html('<div class="slot-hint"><i class="bi bi-info-circle me-1"></i>Select a doctor first to see available times. / पहले डॉक्टर चुनें।</div>');return;}
   box.innerHTML=window.ArshI18n.html('<div class="slot-hint"><span class="spinner-border spinner-border-sm me-2"></span>Checking available times… / उपलब्ध समय देखा जा रहा है…</div>');
   api.get("appointments/availability",{doctor_id:docSel.value,date:dateInput.value}).then(response=>{
+    if(ticket!==availabilityTicket)return;
     slots=Array.isArray(response.data?.slots)?response.data.slots:[];
-    if(!slots.length){box.innerHTML=window.ArshI18n.html('<div class="slot-hint">No appointments are available for this doctor and date. Choose another date. / इस तारीख पर समय उपलब्ध नहीं है। दूसरी तारीख चुनें।</div>');return;}
+    if(!slots.length){box.innerHTML=window.ArshI18n.html('<div class="slot-hint">No time slots are listed. You can request an appointment without selecting a time slot.</div>');return;}
     box.innerHTML=window.ArshI18n.html(`<div class="slot-group"><h3><i class="bi bi-clock"></i>Available times / उपलब्ध समय</h3><div class="slots">${slots.map((slot,index)=>{const value=slot.start||slot.time||"",disabled=Number(slot.remaining??1)<=0,id=`slot-${index}-${value.replace(/\W/g,"")}`;return `<input type="radio" class="btn-check" name="slot" id="${id}" value="${esc(value)}" ${disabled?"disabled":""} autocomplete="off"><label class="btn" for="${id}">${esc(formatTime(value))}</label>`;}).join("")}</div></div>`);
     box.querySelectorAll('input[name="slot"]').forEach(radio=>radio.addEventListener("change",()=>{selectedSlot=radio.value;$("slotErr").style.display="none";updateSummary();}));
-  }).catch(error=>{if(error?.name==="AbortError")return;box.innerHTML=window.ArshI18n.html(`<div class="slot-hint text-danger">${esc(error.message||"Could not load availability. Try again. / समय नहीं दिख पा रहा है। दोबारा कोशिश करें।")}</div>`);});
+  }).catch(error=>{if(ticket!==availabilityTicket||error?.name==="AbortError")return;box.innerHTML=window.ArshI18n.html(`<div class="slot-hint text-danger">${esc(error.message||"Could not load availability. Try again. / समय नहीं दिख पा रहा है। दोबारा कोशिश करें।")}</div>`);});
 }
-async function loadDoctors(){
+async function loadDoctors(selectedId=""){
+  const ticket=++doctorTicket,filters=specSel.value?{speciality_id:specSel.value}:{};
   docSel.disabled=true;docSel.innerHTML=window.ArshI18n.html('<option value="">Loading doctors… / डॉक्टर लोड हो रहे हैं…</option>');doctors=[];
-  const response=await api.get("doctors",{speciality_id:specSel.value,per_page:12,page:1});
+  const response=await api.get("doctors",{...filters,per_page:12,page:1});
+  if(ticket!==doctorTicket)return;
   doctors=Array.isArray(response.data)?response.data:[];
   const pageSize=Number(response.meta?.per_page)||12,total=Number(response.meta?.total)||doctors.length;
   for(let nextPage=2;doctors.length<total;nextPage++){
-    const next=await api.get("doctors",{speciality_id:specSel.value,per_page:pageSize,page:nextPage});
+    const next=await api.get("doctors",{...filters,per_page:pageSize,page:nextPage});
+    if(ticket!==doctorTicket)return;
     const items=Array.isArray(next.data)?next.data:[];if(!items.length)break;doctors.push(...items);
   }
-  const selectedId=new URLSearchParams(location.search).get("doctor");
   docSel.innerHTML=window.ArshI18n.html('<option value="">Select a doctor / डॉक्टर चुनें</option>'+doctors.map(doctor=>`<option value="${esc(doctor.id)}">${esc(doctor.name)}${doctor.status?` — ${esc(doctor.status)}`:""}</option>`).join(""));
   if(selectedId&&doctors.some(doctor=>String(doctor.id)===selectedId))docSel.value=selectedId;
   docSel.disabled=false;
@@ -106,18 +109,19 @@ function showThanks(response,request){
 }
 form.addEventListener("submit",async event=>{
   event.preventDefault();
-  $("slotErr").style.display=selectedSlot?"none":"block";
+  if($("payBtn").disabled)return;
+  $("slotErr").style.display="none";
   form.classList.add("was-validated");
-  if(!form.checkValidity()||!selectedSlot){const invalid=form.querySelector(":invalid")||$("slotBox");invalid.scrollIntoView({behavior:"smooth",block:"center"});invalid.focus?.({preventScroll:true});return;}
-  const doctor=selectedDoctor();if(!doctor){messageBox("Choose a doctor before requesting an appointment. / कृपया पहले डॉक्टर चुनें।",true);return;}
+  if(!form.checkValidity()){const invalid=form.querySelector(":invalid");invalid?.scrollIntoView({behavior:"smooth",block:"center"});invalid?.focus?.({preventScroll:true});return;}
+  const doctor=selectedDoctor();if(!doctor&&!specSel.value){messageBox("Choose a speciality or a doctor to continue.",true);specSel.focus();return;}
   const email=$("pEmail").value.trim();
-  const request={doctor_id:Number(doctor.id),date:dateInput.value,start:selectedSlot,name:$("pName").value.trim(),...(email?{email}:{}),phone:$("pMobile").value.trim(),age:Number($("pAge").value),gender:$("pGender").value,type:appointmentApiType(),consent:$("consent").checked?1:0,payment_method:hospitalConfig.payment_method||"pay_at_hospital"};
+  const request={...(doctor?{doctor_id:Number(doctor.id)}:{}),...(specSel.value?{speciality_id:Number(specSel.value)}:{}),date:dateInput.value,...(selectedSlot?{start:selectedSlot}:{}),name:$("pName").value.trim(),...(email?{email}:{}),phone:$("pMobile").value.trim(),age:Number($("pAge").value),...($("pGender").value?{gender:$("pGender").value}:{}),type:appointmentApiType(),consent:$("consent").checked?1:0,payment_method:hospitalConfig.payment_method||"pay_at_hospital"};
   const button=$("payBtn"),old=button.innerHTML;button.disabled=true;button.innerHTML=window.ArshI18n.html('<span class="spinner-border spinner-border-sm me-2"></span>Sending appointment… / अनुरोध भेजा जा रहा है…');$("bookingMessage")?.remove();
   try{const response=await api.post("appointments",request);showThanks(response,request);}
   catch(error){if(error?.name==="AbortError")return;messageBox(error.message||"Appointment could not be saved. Please try again or call the hospital. / अनुरोध नहीं भेजा जा सका। दोबारा कोशिश करें या अस्पताल से संपर्क करें।",true);}
   finally{button.disabled=false;button.innerHTML=window.ArshI18n.html(old);}
 });
-$("newBooking").addEventListener("click",()=>{currentBooking=null;form.reset();form.classList.remove("was-validated");$("bookingMessage")?.remove();specSel.value="";docSel.disabled=true;docSel.innerHTML=window.ArshI18n.html('<option value="">Choose a speciality first / पहले विभाग चुनें</option>');dateInput.min=today();dateInput.value="";renderConsultationOptions(true);renderSlots();updateSummary();$("thanksView").classList.add("d-none");$("bookView").classList.remove("d-none");window.scrollTo({top:0,behavior:"smooth"});});
+$("newBooking").addEventListener("click",()=>{currentBooking=null;form.reset();form.classList.remove("was-validated");$("bookingMessage")?.remove();specSel.value="";loadDoctors().catch(()=>{docSel.disabled=true;});dateInput.min=today();dateInput.value="";renderConsultationOptions(true);renderSlots();updateSummary();$("thanksView").classList.add("d-none");$("bookView").classList.remove("d-none");window.scrollTo({top:0,behavior:"smooth"});});
 
 async function init(){
   try{
@@ -125,7 +129,8 @@ async function init(){
     specialities=Array.isArray(specResponse.data)?specResponse.data:[];hospitalConfig=homeResponse.data?.booking||hospitalConfig;
     const query=new URLSearchParams(location.search),requestedSpec=query.get("speciality_id");
     specSel.innerHTML=window.ArshI18n.html('<option value="">Select speciality / विभाग चुनें</option>'+specialities.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join(""));
-    if(requestedSpec&&specialities.some(s=>String(s.id)===requestedSpec)){specSel.value=requestedSpec;await loadDoctors();}
+    if(requestedSpec&&specialities.some(s=>String(s.id)===requestedSpec))specSel.value=requestedSpec;
+    await loadDoctors(query.get("doctor")||"");
     const maxDate=new Date();maxDate.setDate(maxDate.getDate()+Number(hospitalConfig.max_advance_days||90));dateInput.max=`${maxDate.getFullYear()}-${pad(maxDate.getMonth()+1)}-${pad(maxDate.getDate())}`;
   }catch(error){if(error?.name==="AbortError")return;messageBox(error.message||"Appointment information could not be loaded. / अपॉइंटमेंट की जानकारी नहीं मिल पाई।",true);}
   updateSummary();renderSlots();

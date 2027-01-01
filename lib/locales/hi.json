@@ -706,5 +706,9 @@
   "Insurance information is temporarily unavailable. Please contact our team.": "बीमा की जानकारी अभी उपलब्ध नहीं है। कृपया हमारी टीम से संपर्क करें।",
   "Cashless approval depends on your policy and the insurer’s terms. Please carry your insurance card and a photo ID. Our team helps with pre-authorisation and claim paperwork.": "कैशलेस स्वीकृति आपकी पॉलिसी और बीमाकर्ता की शर्तों पर निर्भर करती है। अपना बीमा कार्ड और फोटो पहचान पत्र साथ लाएं। हमारी टीम पूर्व-स्वीकृति और क्लेम के दस्तावेज़ों में सहायता करती है।",
   "Know Your Health Instantly": "अपनी सेहत के बारे में तुरंत जानें",
-  "Have a query about this?": "क्या इससे जुड़ा कोई सवाल है?"
+  "Have a query about this?": "क्या इससे जुड़ा कोई सवाल है?",
+  "Choose a speciality or doctor. Selecting a time slot is optional. Our team will help confirm your appointment.": "विभाग या डॉक्टर चुनें। समय चुनना वैकल्पिक है। अपॉइंटमेंट की पुष्टि के लिए हमारी टीम सहायता करेगी।",
+  "Choose a speciality or a doctor to continue.": "आगे बढ़ने के लिए विभाग या डॉक्टर में से कोई एक चुनें।",
+  "Time slot (optional)": "समय (वैकल्पिक)",
+  "No time slots are listed. You can request an appointment without selecting a time slot.": "कोई समय उपलब्ध नहीं दिख रहा है। आप बिना समय चुने भी अपॉइंटमेंट का अनुरोध भेज सकते हैं।"
 }

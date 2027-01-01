@@ -13,7 +13,7 @@ export function renderAppointmentBody(body: string) {
     "Speciality": mixed("Speciality", "विभाग"),
     'Doctor <span class="opt">(optional)</span>': mixed("Doctor", "डॉक्टर"),
     "Appointment date": mixed("Appointment date", "अपॉइंटमेंट की तारीख"),
-    "Time slot": mixed("Time slot", "समय चुनें"),
+    "Time slot": mixed("Time slot (optional)", "समय (वैकल्पिक)"),
     "Payment option": mixed("Consultation option", "परामर्श का विकल्प"),
     "Booking summary": mixed("Booking summary", "अपॉइंटमेंट का विवरण"),
     "Patient": mixed("Patient", "मरीज़"),
@@ -51,7 +51,11 @@ export function renderAppointmentBody(body: string) {
   };
   for (const [english, translation] of Object.entries(placeholders)) body = body.replaceAll(`placeholder="${english}"`, `placeholder="${translation}"`);
   body = body.replace('<option value="">Select</option>', '<option value="">Select / चुनें</option>');
-  body = body.replace('<option value="">Any available doctor</option>', '<option value="">Choose a speciality first / पहले विभाग चुनें</option>');
+  body = body.replace('<option value="">Any available doctor</option>', '<option value="">Select a doctor / डॉक्टर चुनें</option>');
+  body = body.replace(/(<select\b[^>]*id="pSpec") required/, "$1")
+    .replace(/(<select\b[^>]*id="pDoc") disabled/, "$1")
+    .replace(/(<select\b[^>]*id="pGender") required/, "$1");
+  body = body.replace('<div class="fhead"><span class="step-no">2</span>', '<p class="slot-hint">Choose a speciality or a doctor. / विभाग या डॉक्टर में से कोई एक चुनें।</p><div class="fhead"><span class="step-no">2</span>');
   for (const [value, hindi] of [["Male", "पुरुष"], ["Female", "महिला"], ["Other", "अन्य"]]) body = body.replace(`<option>${value}</option>`, `<option value="${value}">${value} / ${hindi}</option>`);
   return body.replace('Choose your speciality or doctor, pick a time slot and pay online. You will get a token number right away.', 'Choose your doctor, check live availability and request an appointment. Pay the consultation fee at the hospital.');
 }
