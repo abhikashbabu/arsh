@@ -31,7 +31,7 @@ export function initializeInformationPage(root) {
         await window.ArshApi.post('enquiries', {
           name: String(fields.get('name') || '').trim(), phone: String(fields.get('phone') || '').trim(),
           email: String(fields.get('email') || '').trim(),
-          subject: international ? 'International patient enquiry' : selectedReason, message,
+          subject: international ? 'International patient enquiry' : 'Request a call back', message,
         });
         if (disposed) return;
         status.textContent = window.ArshI18n.t(international ? 'Thank you. Your enquiry has been sent to our international patient desk.' : 'Thank you. Your callback request has been sent to our patient care team.');

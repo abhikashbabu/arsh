@@ -214,13 +214,14 @@
       event.preventDefault();
       if (!form.reportValidity()) return;
       const submit = form.querySelector('[type="submit"]'), original = submit.textContent, fields = new FormData(form);
+      if (submit.disabled) return;
       const selected = form.querySelector('select');
       const reason = selected?.selectedOptions[0]?.textContent || 'General enquiry';
       const message = callback ? `Callback request: ${reason}` : [`Appointment assistance request`, `Speciality: ${reason}`, `Preferred date: ${fields.get('date') || 'Please call to arrange'}`, String(fields.get('message') || '')].join('\n');
       status.style.display = 'none'; status.classList.remove('is-error');
-      submit.disabled = true; submit.textContent = window.ArshI18n.t('Sending…');
+      submit.disabled = true; submit.textContent = window.ArshI18n.t('Sending…'); form.setAttribute('aria-busy', 'true');
       try {
-        await window.ArshApi.post('enquiries', { name: String(fields.get('name') || '').trim(), phone: String(fields.get('phone') || '').trim(), email: '', subject: callback ? reason : 'Appointment assistance', message });
+        await window.ArshApi.post('enquiries', { name: String(fields.get('name') || '').trim(), phone: String(fields.get('phone') || '').trim(), email: String(fields.get('email') || '').trim(), subject: callback ? 'Request a call back' : 'Appointment assistance', message });
         if (disposed) return;
         status.textContent = window.ArshI18n.t(callback ? 'Thank you. Your callback request has been sent to our patient care team.' : 'Thank you. Your request has been sent. Our team will contact you to confirm availability.');
         form.reset();
@@ -229,7 +230,7 @@
         status.classList.add('is-error');
         status.textContent = window.ArshI18n.t(error.message || 'Unable to send your request. Please try again or call the hospital.');
       } finally {
-        if (!disposed) { submit.disabled = false; submit.textContent = window.ArshI18n.t(original); status.style.display = 'block'; }
+        if (!disposed) { submit.disabled = false; submit.textContent = window.ArshI18n.t(original); status.style.display = 'block'; form.removeAttribute('aria-busy'); }
       }
     });
   }
