@@ -21,6 +21,13 @@ const plain = (text = "", limit = 125) => {
   return value.length > limit ? `${value.slice(0, limit).replace(/\s+\S*$/, "")}…` : value;
 };
 
+const statIcons: Record<string, string> = {
+  hospital: '<path d="M3 5v15m18-8v8M3 16h18M11 10h7a3 3 0 0 1 3 3v3M3 12h8v4"/><circle cx="7" cy="8" r="2"/>',
+  clock: '<path d="M3 6h11v11H3zM14 10h4l3 4v3h-3m-7 0h4M7 9v5m-2-2.5h4"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
+  grid: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M10 21v-5h4v5M12 5v4m-2-2h4M8 12h2m4 0h2"/>',
+  'person-badge': '<circle cx="10" cy="7" r="3"/><path d="M3 21v-3a7 7 0 0 1 11-5.7M7 14v3m6-3v3M7 17a3 3 0 0 0 6 0M18 13v6m-3-3h6"/>',
+};
+
 function specialityIcon(item: Ci4Speciality) {
   const icon = getHeaderMenuIcon(item);
   return icon.url ? `<img class="api-icon-image" src="${esc(icon.url)}" width="30" height="30" alt="" loading="lazy">` : `<span class="${esc(icon.className)} api-icon-glyph" aria-hidden="true"></span>`;
@@ -91,6 +98,7 @@ export function renderHomeV2(data: HomeData, now = Date.now()) {
     DOCTOR_COUNT: "23",
   };
   let body = template.body.replace(/<!--ARSH:([A-Z_]+)-->/g, (_marker, name: string) => slots[name] || "").replace("Doctors in our team", "Featured doctors");
+  body = body.replace(/<span class="si"><span class="bi bi-(hospital|clock|grid|person-badge) home-static-icon" aria-hidden="true"><\/span><\/span>/g, (_match, icon: string) => `<span class="si"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${statIcons[icon]}</svg></span>`);
   body = body.replace('<a class="more" href="/doctors">Find a doctor →</a>', "")
     .replace('<section class="section intl-sec" id="international">', '<section class="section intl-sec" id="international" hidden>');
   body = body.replace(/<dialog\b[^>]*\bid="tpaModal"[\s\S]*?<\/dialog>/, () => renderTpaInsurance(data.tpaInsurance));
@@ -181,6 +189,8 @@ ${newsHighlightCss}
 .source-page-home-v2 .feed-empty{grid-column:1/-1;padding:20px;border:1px solid var(--line);border-radius:14px;color:var(--muted)}
 .source-page-home-v2 .feed-empty a{color:#073d78;font-weight:700}
 .source-page-home-v2 .emg-band h2{color:#fff}
+.source-page-home-v2 .stat-panel .stat .si{display:grid;place-items:center;flex:none;color:#ffd34e}
+.source-page-home-v2 .stat-panel .stat .si svg{display:block;width:28px;height:28px;flex:none}
 .source-page-home-v2 .success.is-error{background:#fff0f0;color:#ad2330}
 .source-page-home-v2 .submit:disabled{opacity:.65;cursor:wait}
 .source-page-home-v2 .appt,.source-page-home-v2 .form,.source-page-home-v2 .field{min-width:0}
