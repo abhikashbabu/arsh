@@ -12,7 +12,7 @@ type PageRuntimeWindow = Window & {
   __arshRegisterEvent?: (...args: any[]) => void;
   ArshApi?: {
     get: (path: string, params?: Record<string, string | number | undefined>) => Promise<any>;
-    post: (path: string, body: Record<string, unknown>) => Promise<any>;
+    post: (path: string, body: Record<string, unknown>, options?: { idempotencyKey?: string }) => Promise<any>;
   };
 };
 
@@ -45,10 +45,14 @@ export function PageBehavior({ slug, language = "en" }: { slug: string; language
       async get(path, params = {}) {
         return publicGet(`/api/ci4/${path.replace(/^\/+/, "")}`, params, {signal:apiController.signal});
       },
-      async post(path, body) {
+      async post(path, body, options = {}) {
+        const headers = new Headers({ Accept: "application/json", "Content-Type": "application/json" });
+        if (path.replace(/^\/+|\/+$/g, "") === "appointments" && options.idempotencyKey) {
+          headers.set("Idempotency-Key", options.idempotencyKey);
+        }
         const response = await fetch(`/api/ci4/${path.replace(/^\/+/, "")}`, {
           method: "POST",
-          headers: { Accept: "application/json", "Content-Type": "application/json" },
+          headers,
           body: JSON.stringify(body),
         });
         return parseApiResponse(response, language);

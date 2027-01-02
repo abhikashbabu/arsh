@@ -2,15 +2,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import {webcrypto} from 'node:crypto';
 import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url);
 
-async function harness() {
+async function harness({failures=0}={}) {
   const nodes=new Map(), sent=[],getCalls=[];
   function node(id='') {
     if(nodes.has(id))return nodes.get(id);
     const item={id,value:'',innerHTML:'',textContent:'',style:{},disabled:false,handlers:{},classList:{add(){},remove(){},toggle(){}},
-      addEventListener(type,fn){this.handlers[type]=fn;},setAttribute(){},removeAttribute(){},remove(){},scrollIntoView(){},focus(){},prepend(){},
+      addEventListener(type,fn){this.handlers[type]=fn;},setAttribute(){},removeAttribute(){},remove(){},scrollIntoView(){},focus(){},prepend(){},reset(){},
       closest:()=>node('summary'),querySelector:s=>s.includes('payType')||s==='input:checked'?null:node('query:'+s),querySelectorAll:()=>[],checkValidity:()=>true};
     nodes.set(id,item);return item;
   }
@@ -18,8 +19,8 @@ async function harness() {
   const api={get:async(path,params)=>{
     getCalls.push({path,params});
     return {data:path==='specialities'?[{id:3,name:'Orthopaedics'}]:path==='doctors'?[{id:7,name:'Example Doctor'}]:{},meta:{total:1}};
-  },post:async(path,payload)=>{sent.push({path,payload});return {ok:true,data:{id:'mock-only'}};}};
-  const context={window:{ArshApi:api,ArshI18n:{t:x=>x,html:x=>x},__arshRegisterEvent(){},scrollTo(){}},
+  },post:async(path,payload,options)=>{sent.push({path,payload,options});if(sent.length<=failures)throw Error('Temporary failure');return {ok:true,data:{id:'mock-only'}};}};
+  const context={window:{ArshApi:api,ArshI18n:{t:x=>x,html:x=>x},crypto:webcrypto,__arshRegisterEvent(){},scrollTo(){}},
     document:{getElementById:get,querySelector:s=>node('query:'+s),querySelectorAll:()=>[],body:{classList:{toggle(){}}}},
     location:{search:''},URLSearchParams,Date,setTimeout};
   vm.runInNewContext(fs.readFileSync('public/page-scripts/book-appointment.js','utf8'),context);
@@ -45,6 +46,21 @@ test('speciality-only, doctor-only and combined requests can be sent without a s
 
 test('an appointment cannot be sent with neither speciality nor doctor',async()=>{
   const h=await harness();await h.submit();assert.equal(h.sent.length,0);
+});
+
+test('booking idempotency key is random, stable on retry and renewed for changed/new requests',async()=>{
+  const h=await harness({failures:2});h.node('pSpec').value='3';
+  await h.submit();await h.submit();
+  const first=h.sent[0].options.idempotencyKey;
+  assert.match(first,/^[a-f0-9-]{36}$/);
+  assert.equal(h.sent[1].options.idempotencyKey,first);
+  h.node('pAge').value='43';await h.submit();
+  assert.notEqual(h.sent[2].options.idempotencyKey,first);
+  h.node('newBooking').handlers.click();
+  await new Promise(resolve=>setImmediate(resolve));
+  h.node('pSpec').value='3';h.node('pDate').value='2030-01-01';
+  await h.submit();
+  assert.notEqual(h.sent[3].options.idempotencyKey,h.sent[2].options.idempotencyKey);
 });
 
 test('rendered patient fields preserve required name, mobile and age and original gender codes',()=>{

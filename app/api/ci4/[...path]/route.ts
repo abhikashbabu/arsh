@@ -45,6 +45,10 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
   const headers = new Headers({ Accept: "application/json" });
   const contentType = request.headers.get("content-type");
   if (contentType) headers.set("content-type", contentType);
+  if (request.method === "POST" && resource === "appointments") {
+    const idempotencyKey = request.headers.get("Idempotency-Key");
+    if (idempotencyKey) headers.set("Idempotency-Key", idempotencyKey);
+  }
 
   try {
     if (request.method === "GET" && isPublicApiResource(resource)) {

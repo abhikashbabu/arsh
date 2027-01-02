@@ -34,12 +34,14 @@ test('the actual POST proxy corrects cached client payloads without sending any 
     '@/lib/public-api-snapshot':{isPublicApiResource:()=>false},
     '@/lib/request-language':{getRequestLanguage:async()=> 'en'},
   });
-  const original=global.fetch;let calls=0,captured;
-  global.fetch=async(_url,options)=>{calls++;captured=JSON.parse(options.body);return new Response(JSON.stringify({ok:true,data:{id:'test-only'}}),{headers:{'Content-Type':'application/json'}});};
-  const send=value=>route.POST(new NextRequest('http://localhost/api/ci4/appointments',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(value)}),{params:Promise.resolve({path:['appointments']})});
+  const original=global.fetch;let calls=0,captured,capturedHeaders;
+  global.fetch=async(_url,options)=>{calls++;captured=JSON.parse(options.body);capturedHeaders=new Headers(options.headers);return new Response(JSON.stringify({ok:true,data:{id:'test-only'}}),{headers:{'Content-Type':'application/json'}});};
+  const send=(value,key)=>route.POST(new NextRequest('http://localhost/api/ci4/appointments',{method:'POST',headers:{'Content-Type':'application/json',...(key?{'Idempotency-Key':key}:{})},body:JSON.stringify(value)}),{params:Promise.resolve({path:['appointments']})});
   try{
-    const result=await send({doctor_id:1,type:'normal',consent:true});
+    const key='fb2f2576-842a-487b-9320-8b927e5f3f9e';
+    const result=await send({doctor_id:1,type:'normal',consent:true},key);
     assert.equal(result.status,200);assert.equal(calls,1);assert.equal(captured.type,'Normal');assert.equal(captured.consent,1);
+    assert.equal(capturedHeaders.get('Idempotency-Key'),key);
     const rejected=await send({doctor_id:1,type:'normal',consent:false});
     assert.equal(rejected.status,400);assert.equal(calls,1);
     const bad=await send({doctor_id:1,type:'invalid',consent:1});

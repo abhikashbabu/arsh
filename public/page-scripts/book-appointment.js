@@ -8,6 +8,15 @@ const specSel=$("pSpec"),docSel=$("pDoc"),dateInput=$("pDate"),form=$("bookForm"
 specSel.required=false;docSel.required=false;$("pGender").required=false;
 const doctorLabel=document.querySelector('label[for="pDoc"]');if(doctorLabel)doctorLabel.innerHTML=window.ArshI18n.html('Doctor / <span lang="hi">डॉक्टर</span>');
 let specialities=[],doctors=[],slots=[],hospitalConfig={payment_method:"pay_at_hospital",max_advance_days:90},selectedSlot="",currentBooking=null,availabilityTicket=0,doctorTicket=0;
+let submissionKey="",submissionPayload="";
+function appointmentSubmissionKey(request){
+  const payload=JSON.stringify(request);
+  if(!submissionKey||payload!==submissionPayload){
+    submissionKey=window.crypto.randomUUID ? window.crypto.randomUUID() : Array.from(window.crypto.getRandomValues(new Uint8Array(24)),byte=>byte.toString(16).padStart(2,"0")).join("");
+    submissionPayload=payload;
+  }
+  return submissionKey;
+}
 
 // The CI4 booking contract accepts a visit type and payment_method=pay_at_hospital.
 const paymentCard=form.querySelector('input[name="payType"]')?.closest(".fcard");
@@ -117,11 +126,11 @@ form.addEventListener("submit",async event=>{
   const email=$("pEmail").value.trim();
   const request={...(doctor?{doctor_id:Number(doctor.id)}:{}),...(specSel.value?{speciality_id:Number(specSel.value)}:{}),date:dateInput.value,...(selectedSlot?{start:selectedSlot}:{}),name:$("pName").value.trim(),...(email?{email}:{}),phone:$("pMobile").value.trim(),age:Number($("pAge").value),...($("pGender").value?{gender:$("pGender").value}:{}),type:appointmentApiType(),consent:$("consent").checked?1:0,payment_method:hospitalConfig.payment_method||"pay_at_hospital"};
   const button=$("payBtn"),old=button.innerHTML;button.disabled=true;button.innerHTML=window.ArshI18n.html('<span class="spinner-border spinner-border-sm me-2"></span>Sending appointment… / अनुरोध भेजा जा रहा है…');$("bookingMessage")?.remove();
-  try{const response=await api.post("appointments",request);showThanks(response,request);}
+  try{const response=await api.post("appointments",request,{idempotencyKey:appointmentSubmissionKey(request)});showThanks(response,request);}
   catch(error){if(error?.name==="AbortError")return;messageBox(error.message||"Appointment could not be saved. Please try again or call the hospital. / अनुरोध नहीं भेजा जा सका। दोबारा कोशिश करें या अस्पताल से संपर्क करें।",true);}
   finally{button.disabled=false;button.innerHTML=window.ArshI18n.html(old);}
 });
-$("newBooking").addEventListener("click",()=>{currentBooking=null;form.reset();form.classList.remove("was-validated");$("bookingMessage")?.remove();specSel.value="";loadDoctors().catch(()=>{docSel.disabled=true;});dateInput.min=today();dateInput.value="";renderConsultationOptions(true);renderSlots();updateSummary();$("thanksView").classList.add("d-none");$("bookView").classList.remove("d-none");window.scrollTo({top:0,behavior:"smooth"});});
+$("newBooking").addEventListener("click",()=>{currentBooking=null;submissionKey="";submissionPayload="";form.reset();form.classList.remove("was-validated");$("bookingMessage")?.remove();specSel.value="";loadDoctors().catch(()=>{docSel.disabled=true;});dateInput.min=today();dateInput.value="";renderConsultationOptions(true);renderSlots();updateSummary();$("thanksView").classList.add("d-none");$("bookView").classList.remove("d-none");window.scrollTo({top:0,behavior:"smooth"});});
 
 async function init(){
   try{
