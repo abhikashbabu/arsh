@@ -5,7 +5,7 @@ import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url),swc=require('next/dist/build/swc');
 function compile(filename,dependencies={}){
   const m={exports:{}};
-  const code=swc.transformSync(fs.readFileSync(filename,'utf8'),{filename,jsc:{parser:{syntax:'typescript'}},module:{type:'commonjs'}}).code;
+  const code=swc.transformSync(fs.readFileSync(filename,'utf8'),{filename,jsc:{parser:{syntax:'typescript',tsx:filename.endsWith('.tsx')},transform:{react:{runtime:'automatic'}}},module:{type:'commonjs'}}).code;
   new Function('require','module','exports',code)(name=>name in dependencies?dependencies[name]:require(name),m,m.exports);
   return m.exports;
 }
@@ -32,6 +32,33 @@ test('validation errors, rate limits and unavailable services do not automatical
       assert.equal(calls,1);
     }
   }finally{global.fetch=original;}
+});
+
+test('detail requests include the selected appointment and phone in a POST body',async()=>{
+  const original=global.fetch;
+  global.fetch=async(url,options)=>{
+    assert.equal(url,'/api/ci4/appointments/status/details');
+    assert.deepEqual(JSON.parse(options.body),{phone:'9000000000',appointment_id:123,token_number:'TEST-123'});
+    return Response.json({ok:true,data:{id:123,token_number:'TEST-123',status:'pending'}});
+  };
+  try{const result=await api.appointmentStatusPost('details',{phone:'9000000000',appointment_id:123,token_number:'TEST-123'});assert.equal(result.data.id,123);}finally{global.fetch=original;}
+});
+
+test('history receipt uses returned data, escapes patient text, and preserves completed/cancelled status',()=>{
+  const React=require('react'),{renderToStaticMarkup}=require('react-dom/server');
+  const {AppointmentHistoryReceipt}=compile('components/AppointmentHistoryReceipt.tsx',{
+    '@/components/LanguageProvider':{useLanguage:()=>({language:'en'})},
+    '@/lib/language':{localizeText:value=>value},
+    '@/content/appointment-thank-you.json':JSON.parse(fs.readFileSync('content/appointment-thank-you.json','utf8')),
+    'next/link':({children,...props})=>React.createElement('a',props,children),
+  });
+  for(const status of ['completed','cancelled']){
+    const html=renderToStaticMarkup(React.createElement(AppointmentHistoryReceipt,{appointment:{id:123,token_number:'TEST-123',status,name:'<script>patient</script>',doctor_name:'Example Doctor',speciality_name:'Example Department',age:0,date:'2027-01-03',consultation_fee:500},phone:'9000000000',busy:false,error:'',back(){},reload(){}}));
+    assert(html.includes('TEST-123'));assert(html.includes('Example Doctor'));assert(html.includes('₹500'));
+    assert(html.includes('&lt;script&gt;patient&lt;/script&gt;'));assert(!html.includes('<script>patient'));
+    assert(html.includes('Back to appointments'));assert(html.includes('Print or save as PDF'));assert(!html.includes('We confirm your doctor and time.'));
+    assert(html.includes(status==='completed'?'Completed':'Cancelled'));
+  }
 });
 
 test('private history proxy rejects GET and forwards POST without public snapshots or response caching',async()=>{

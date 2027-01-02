@@ -767,5 +767,9 @@
   "Use the mobile number entered when booking your appointment.": "अपॉइंटमेंट बुक करते समय दिया गया मोबाइल नंबर भरें।",
   "View appointment status": "अपॉइंटमेंट की स्थिति देखें",
   "No appointments were found for this mobile number.": "इस मोबाइल नंबर पर कोई अपॉइंटमेंट नहीं मिला।",
-  "Check your past and upcoming ARSH appointments using your mobile number.": "मोबाइल नंबर से अपने पुराने और आगामी अर्श अपॉइंटमेंट की स्थिति देखें।"
+  "Check your past and upcoming ARSH appointments using your mobile number.": "मोबाइल नंबर से अपने पुराने और आगामी अर्श अपॉइंटमेंट की स्थिति देखें।",
+  "View appointment details": "अपॉइंटमेंट की जानकारी देखें",
+  "Back to appointments": "अपॉइंटमेंट सूची पर वापस जाएँ",
+  "Loading appointment details…": "अपॉइंटमेंट की जानकारी लोड हो रही है…",
+  "Appointment details are currently unavailable. Please try again later.": "अपॉइंटमेंट की पूरी जानकारी अभी उपलब्ध नहीं है। कुछ देर बाद कोशिश करें।"
 }

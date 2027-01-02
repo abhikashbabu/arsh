@@ -20,5 +20,8 @@
 .appointment{min-width:0;padding:20px;border:1px solid #dce9f4;border-radius:14px;background:#fbfdff}.appointment h3{font-size:18px;margin:14px 0}
 .recordHead{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.badge{padding:5px 10px;border-radius:20px;background:#edf2fa;color:#305293;font-size:12px;font-weight:600}
 .details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0 0}.details dt{font-size:12px;color:#5f7387;margin-bottom:4px}.details dd{font-size:14px;margin:0;overflow-wrap:anywhere}
+.viewButton{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin-top:16px;padding:10px 16px;border:1px solid #cbd9ed;border-radius:9px;background:#edf3fc;color:#073d78;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.viewButton:hover{background:#dfeafa}
+@media print{.hero{display:none}.page{background:#fff}.content{margin-top:0}.wrap{width:100%;max-width:none}}
 .help{margin-top:24px;border-top:1px solid #e5edf4;padding-top:16px}.help a,.book{color:#073d78;font-weight:600}.book{display:inline-block;margin-top:20px}
 @media(max-width:600px){.hero{padding:28px 0 56px}.card{padding:20px 16px}.heading h2{font-size:19px}.heading{gap:10px}.heading>i{width:38px;height:38px;font-size:20px}.details{grid-template-columns:repeat(2,minmax(0,1fr))}.appointment{padding:16px}.form{max-width:none}.primary{width:100%}.actions{align-items:flex-start}.help a{display:block}}

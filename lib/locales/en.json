@@ -767,5 +767,9 @@
   "Use the mobile number entered when booking your appointment.": "Use the mobile number entered when booking your appointment.",
   "View appointment status": "View appointment status",
   "No appointments were found for this mobile number.": "No appointments were found for this mobile number.",
-  "Check your past and upcoming ARSH appointments using your mobile number.": "Check your past and upcoming ARSH appointments using your mobile number."
+  "Check your past and upcoming ARSH appointments using your mobile number.": "Check your past and upcoming ARSH appointments using your mobile number.",
+  "View appointment details": "View appointment details",
+  "Back to appointments": "Back to appointments",
+  "Loading appointment details…": "Loading appointment details…",
+  "Appointment details are currently unavailable. Please try again later.": "Appointment details are currently unavailable. Please try again later."
 }

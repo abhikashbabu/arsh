@@ -17,7 +17,7 @@ const ALLOWED_PATHS = [
   /^doctors\/[a-z0-9-]+$/i,
   /^appointments$/,
   /^appointments\/availability$/,
-  /^appointments\/status\/history$/,
+  /^appointments\/status\/(?:history|details)$/,
   /^enquiries$/,
   /^search$/,
   /^blogs$/,
