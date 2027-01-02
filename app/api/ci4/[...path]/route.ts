@@ -17,6 +17,7 @@ const ALLOWED_PATHS = [
   /^doctors\/[a-z0-9-]+$/i,
   /^appointments$/,
   /^appointments\/availability$/,
+  /^appointments\/status\/history$/,
   /^enquiries$/,
   /^search$/,
   /^blogs$/,
@@ -36,6 +37,9 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
   const resource = path.join("/");
   if (!ALLOWED_PATHS.some((pattern) => pattern.test(resource))) {
     return NextResponse.json({ ok: false, errors: ["API route not allowed"] }, { status: 404 });
+  }
+  if (resource.startsWith("appointments/status/") && request.method !== "POST") {
+    return NextResponse.json({ ok: false, errors: ["Use POST for appointment status lookup."] }, { status: 405, headers: { Allow: "POST", "Cache-Control": "private, no-store" } });
   }
 
   const target = new URL(`${API_BASE}/${path.map(encodeURIComponent).join("/")}`);
@@ -69,6 +73,7 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
       cache: "no-store",
     });
     const responseHeaders = new Headers();
+    if (request.method === "POST") responseHeaders.set("Cache-Control", "private, no-store");
     const upstreamType = upstream.headers.get("content-type");
     if (upstreamType) responseHeaders.set("content-type", upstreamType);
     return new NextResponse(upstream.body, { status: upstream.status, headers: responseHeaders });
