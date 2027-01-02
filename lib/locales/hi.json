@@ -710,5 +710,16 @@
   "Choose a speciality or doctor. Selecting a time slot is optional. Our team will help confirm your appointment.": "विभाग या डॉक्टर चुनें। समय चुनना वैकल्पिक है। अपॉइंटमेंट की पुष्टि के लिए हमारी टीम सहायता करेगी।",
   "Choose a speciality or a doctor to continue.": "आगे बढ़ने के लिए विभाग या डॉक्टर में से कोई एक चुनें।",
   "Time slot (optional)": "समय (वैकल्पिक)",
-  "No time slots are listed. You can request an appointment without selecting a time slot.": "कोई समय उपलब्ध नहीं दिख रहा है। आप बिना समय चुने भी अपॉइंटमेंट का अनुरोध भेज सकते हैं।"
+  "No time slots are listed. You can request an appointment without selecting a time slot.": "कोई समय उपलब्ध नहीं दिख रहा है। आप बिना समय चुने भी अपॉइंटमेंट का अनुरोध भेज सकते हैं।",
+  "Pending confirmation": "पुष्टि बाकी है",
+  "Confirmed appointment": "पुष्ट अपॉइंटमेंट",
+  "Appointment confirmed": "अपॉइंटमेंट की पुष्टि हो गई",
+  "Appointment request received": "अपॉइंटमेंट अनुरोध प्राप्त हुआ",
+  "Appointment reference": "अपॉइंटमेंट संदर्भ संख्या",
+  "To be assigned": "अभी तय होना बाकी है",
+  "Preferred time": "पसंदीदा समय",
+  "Your doctor and time slot are confirmed.": "आपके डॉक्टर और समय की पुष्टि हो गई है।",
+  "Your request is pending. Our team will contact you to confirm the doctor and time.": "आपका अनुरोध लंबित है। डॉक्टर और समय की पुष्टि के लिए हमारी टीम आपसे संपर्क करेगी।",
+  "Please reach the hospital 15 minutes before your confirmed slot. Carry previous reports and prescriptions, if any.": "कृपया पुष्ट समय से 15 मिनट पहले अस्पताल पहुँचें। पुरानी रिपोर्ट और पर्चे साथ लाएँ।",
+  "This is an appointment request, not a confirmed slot. Please wait for our team to confirm the doctor and time before your visit.": "यह अपॉइंटमेंट अनुरोध है, समय की पुष्टि अभी नहीं हुई है। अस्पताल आने से पहले हमारी टीम द्वारा डॉक्टर और समय की पुष्टि का इंतज़ार करें।"
 }

@@ -710,5 +710,16 @@
   "Choose a speciality or doctor. Selecting a time slot is optional. Our team will help confirm your appointment.": "Choose a speciality or doctor. Selecting a time slot is optional. Our team will help confirm your appointment.",
   "Choose a speciality or a doctor to continue.": "Choose a speciality or a doctor to continue.",
   "Time slot (optional)": "Time slot (optional)",
-  "No time slots are listed. You can request an appointment without selecting a time slot.": "No time slots are listed. You can request an appointment without selecting a time slot."
+  "No time slots are listed. You can request an appointment without selecting a time slot.": "No time slots are listed. You can request an appointment without selecting a time slot.",
+  "Pending confirmation": "Pending confirmation",
+  "Confirmed appointment": "Confirmed appointment",
+  "Appointment confirmed": "Appointment confirmed",
+  "Appointment request received": "Appointment request received",
+  "Appointment reference": "Appointment reference",
+  "To be assigned": "To be assigned",
+  "Preferred time": "Preferred time",
+  "Your doctor and time slot are confirmed.": "Your doctor and time slot are confirmed.",
+  "Your request is pending. Our team will contact you to confirm the doctor and time.": "Your request is pending. Our team will contact you to confirm the doctor and time.",
+  "Please reach the hospital 15 minutes before your confirmed slot. Carry previous reports and prescriptions, if any.": "Please reach the hospital 15 minutes before your confirmed slot. Carry previous reports and prescriptions, if any.",
+  "This is an appointment request, not a confirmed slot. Please wait for our team to confirm the doctor and time before your visit.": "This is an appointment request, not a confirmed slot. Please wait for our team to confirm the doctor and time before your visit."
 }

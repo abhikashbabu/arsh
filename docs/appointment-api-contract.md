@@ -14,6 +14,10 @@ will not save until the backend supports the contract below.
 - Allow `start` and `gender` to be absent; do not substitute a fake time or gender.
 - Validate availability only when a doctor and slot have been supplied.
 - Store requests without an assigned doctor or slot for staff confirmation.
+- Return `status: "pending"` for such saved requests. Return `status: "confirmed"`
+  only after a doctor and a real slot are assigned and confirmed, with `doctor_id`
+  and `start` in the response. The frontend defaults to pending when confirmation
+  is absent; it hides the token and confirmed-visit instructions for pending requests.
 - Compute fees and booking status on the server, including the speciality-only case.
 - Update persistence requirements as well as request validation if existing database
   columns require a doctor, gender or slot.

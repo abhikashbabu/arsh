@@ -6,20 +6,21 @@ import {webcrypto} from 'node:crypto';
 import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url);
 
-async function harness({failures=0}={}) {
+async function harness({failures=0,responseData={id:'mock-only'}}={}) {
   const nodes=new Map(), sent=[],getCalls=[];
   function node(id='') {
     if(nodes.has(id))return nodes.get(id);
-    const item={id,value:'',innerHTML:'',textContent:'',style:{},disabled:false,handlers:{},classList:{add(){},remove(){},toggle(){}},
+    const classes=new Set(id==='thanksView'?['d-none']:[]);
+    const item={id,value:'',innerHTML:'',textContent:'',style:{},disabled:false,handlers:{},classList:{add:x=>classes.add(x),remove:x=>classes.delete(x),contains:x=>classes.has(x),toggle(){}},
       addEventListener(type,fn){this.handlers[type]=fn;},setAttribute(){},removeAttribute(){},remove(){},scrollIntoView(){},focus(){},prepend(){},reset(){},
-      closest:()=>node('summary'),querySelector:s=>s.includes('payType')||s==='input:checked'?null:node('query:'+s),querySelectorAll:()=>[],checkValidity:()=>true};
+      closest:s=>node(s==='.token'?'token-box':'summary'),querySelector:s=>s.includes('payType')||s==='input:checked'?null:node('query:'+s),querySelectorAll:()=>[],checkValidity:()=>true};
     nodes.set(id,item);return item;
   }
   const get=id=>id==='consultationChoices'?null:node(id);
   const api={get:async(path,params)=>{
     getCalls.push({path,params});
     return {data:path==='specialities'?[{id:3,name:'Orthopaedics'}]:path==='doctors'?[{id:7,name:'Example Doctor'}]:{},meta:{total:1}};
-  },post:async(path,payload,options)=>{sent.push({path,payload,options});if(sent.length<=failures)throw Error('Temporary failure');return {ok:true,data:{id:'mock-only'}};}};
+  },post:async(path,payload,options)=>{sent.push({path,payload,options});if(sent.length<=failures)throw Error('Temporary failure');return {ok:true,data:responseData};}};
   const context={window:{ArshApi:api,ArshI18n:{t:x=>x,html:x=>x},crypto:webcrypto,__arshRegisterEvent(){},scrollTo(){}},
     document:{getElementById:get,querySelector:s=>node('query:'+s),querySelectorAll:()=>[],body:{classList:{toggle(){}}}},
     location:{search:''},URLSearchParams,Date,setTimeout};
@@ -46,6 +47,32 @@ test('speciality-only, doctor-only and combined requests can be sent without a s
 
 test('an appointment cannot be sent with neither speciality nor doctor',async()=>{
   const h=await harness();await h.submit();assert.equal(h.sent.length,0);
+});
+
+test('saved requests stay pending without explicit confirmation and do not show a token',async()=>{
+  for(const responseData of [{id:1,status:'pending',token_number:12},{id:2},{id:3,status:'confirmed'}]){
+    const h=await harness({responseData});h.node('pSpec').value='3';await h.submit();
+    assert.equal(h.node('query:.ty-head h2').textContent,'Appointment request received');
+    assert.equal(h.node('token-box').hidden,true);
+    assert.match(h.node('query:.ty-note').textContent,/not a confirmed slot/);
+    assert.match(h.node('dlAppt').innerHTML,/Pending confirmation/);
+    assert(h.node('thanksView').classList.contains('d-none')===false);
+  }
+});
+
+test('only an explicitly confirmed response with assigned doctor and time shows confirmed details',async()=>{
+  const h=await harness({responseData:{id:1,status:'confirmed',doctor_id:7,start:'10:00',token_number:12}});
+  h.node('pSpec').value='3';await h.submit();
+  assert.equal(h.node('query:.ty-head h2').textContent,'Appointment confirmed');
+  assert.equal(h.node('token-box').hidden,false);
+  assert.equal(h.node('tyToken').textContent,'12');
+  assert.match(h.node('query:.ty-note').textContent,/15 minutes/);
+});
+
+test('a rejected booking never opens a pending or confirmed success screen',async()=>{
+  const h=await harness({failures:1});h.node('pSpec').value='3';await h.submit();
+  assert(h.node('thanksView').classList.contains('d-none'));
+  assert.equal(h.node('bookingMessage').textContent,'Temporary failure');
 });
 
 test('booking idempotency key is random, stable on retry and renewed for changed/new requests',async()=>{

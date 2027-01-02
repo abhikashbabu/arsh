@@ -108,11 +108,17 @@ dateInput.min=today();
 function messageBox(text,isError){let box=$("bookingMessage");if(!box){box=document.createElement("div");box.id="bookingMessage";box.setAttribute("role","status");form.prepend(box);}box.className=`alert ${isError?"alert-danger":"alert-success"} mb-3`;box.textContent=window.ArshI18n.t(text);box.scrollIntoView({behavior:"smooth",block:"center"});}
 function row(label,value){return `<div class="r"><span>${esc(label)}</span><span>${esc(value||"-")}</span></div>`;}
 function showThanks(response,request){
-  const data=response.data||response,bookingId=data.booking_id||data.bookingId||data.appointment_id||data.id||"Request received",token=data.token_number||data.token||data.token_no||"Assigned by reception";
+  const data=response.data||response,bookingId=data.booking_id||data.bookingId||data.appointment_id||data.id||"Request received",token=data.token_number??data.token??data.token_no;
+  const doctorId=data.doctor_id||request.doctor_id,start=data.start||request.start;
+  const confirmed=String(data.status||"").toLowerCase()==="confirmed"&&Boolean(doctorId&&start);
+  const status=confirmed?"Confirmed appointment":"Pending confirmation";
   currentBooking={...request,...data,booking_id:bookingId,token_number:token};
-  $("tyToken").textContent=window.ArshI18n.t(token);$("tyMsg").textContent=window.ArshI18n.t(`Appointment reference: ${bookingId}. Our team will contact you to confirm the request. / पुष्टि के लिए हमारी टीम आपसे संपर्क करेगी।`);
+  $("thanksView").querySelector('.ty-head h2').textContent=window.ArshI18n.t(confirmed?"Appointment confirmed":"Appointment request received");
+  $("tyToken").textContent=token==null?"":String(token);$("tyToken").closest('.token').hidden=!confirmed||token==null;
+  $("tyMsg").textContent=`${window.ArshI18n.t("Appointment reference")}: ${bookingId}. ${window.ArshI18n.t(confirmed?"Your doctor and time slot are confirmed.":"Your request is pending. Our team will contact you to confirm the doctor and time.")}`;
+  $("thanksView").querySelector('.ty-note').textContent=window.ArshI18n.t(confirmed?"Please reach the hospital 15 minutes before your confirmed slot. Carry previous reports and prescriptions, if any.":"This is an appointment request, not a confirmed slot. Please wait for our team to confirm the doctor and time before your visit.");
   $("dlPatient").innerHTML=window.ArshI18n.html(row("Patient name / मरीज़ का नाम",request.name)+row("Mobile / मोबाइल","+91 "+request.phone)+row("Gender / लिंग",request.gender)+row("Age / उम्र",request.age+" years"));
-  $("dlAppt").innerHTML=window.ArshI18n.html(row("Speciality / विभाग",specialities.find(s=>String(s.id)===String(request.speciality_id))?.name)+row("Doctor / डॉक्टर",selectedDoctor()?.name)+row("Date / तारीख",formatDate(request.date))+row("Time slot / समय",formatTime(request.start))+row("Visit type / परामर्श का प्रकार",request.type)+row("Appointment reference / अनुरोध संख्या",bookingId));
+  $("dlAppt").innerHTML=window.ArshI18n.html(row("Status",status)+row("Speciality / विभाग",specialities.find(s=>String(s.id)===String(data.speciality_id||request.speciality_id))?.name)+row("Doctor / डॉक्टर",doctors.find(d=>String(d.id)===String(doctorId))?.name||data.doctor_name||"To be assigned")+row("Date / तारीख",formatDate(data.date||request.date))+row(confirmed?"Time slot":"Preferred time",start?formatTime(start):"To be assigned")+row("Visit type / परामर्श का प्रकार",request.type)+row("Appointment reference / अनुरोध संख्या",bookingId));
   $("dlPay").innerHTML=window.ArshI18n.html(row("Payment method / भुगतान का तरीका","Pay at hospital / अस्पताल में भुगतान")+row("Consultation fee / परामर्श शुल्क",inr(selectedFee())));
   $("thanksView").classList.remove("d-none");$("bookView").classList.add("d-none");window.scrollTo({top:0,behavior:"smooth"});
 }
