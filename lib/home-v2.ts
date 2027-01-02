@@ -228,8 +228,8 @@ body:has(.source-page-home-v2) #arsh-site-header .header-cta:hover{background:#2
 .source-page-home-v2 .btn.red.finder-search{background:#305293!important;border-color:#305293!important}
 .source-page-home-v2 .btn.red.finder-search:hover{background:#244276!important;border-color:#244276!important}
 .source-page-home-v2 .emg-band .btn.red{background:#fff!important;color:#de343a!important;border-color:#fff!important}
-.source-page-home-v2 .doc-actions{display:grid;grid-template-columns:1fr 1fr;align-items:stretch;gap:8px;width:100%;margin-top:auto;padding-top:14px}
-.source-page-home-v2 .doc .doc-actions a{display:flex;align-items:center;justify-content:center;min-height:46px;padding:10px 8px!important;border-radius:10px;font-size:13px;line-height:1.4;text-align:center;white-space:normal}
+.source-page-home-v2 .doc-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:8px;width:100%;margin-top:auto;padding-top:14px}
+.source-page-home-v2 .doc .doc-actions a{display:flex;align-self:stretch;align-items:center;justify-content:center;box-sizing:border-box;min-width:0;height:100%;min-height:46px;padding:10px 8px!important;border:1px solid transparent;border-radius:10px;font-size:13px;line-height:1.4;text-align:center;white-space:normal}
 .source-page-home-v2 .doc .doctor-book{background:#305293!important;color:#fff!important}
 .source-page-home-v2 .doc .doctor-profile-link{background:#edf1f8!important;color:#305293!important;border:1px solid #d3deed}
 .source-page-home-v2 .doc .doctor-book:hover{background:#244276!important}
