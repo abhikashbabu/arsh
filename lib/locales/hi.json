@@ -721,5 +721,19 @@
   "Your doctor and time slot are confirmed.": "आपके डॉक्टर और समय की पुष्टि हो गई है।",
   "Your request is pending. Our team will contact you to confirm the doctor and time.": "आपका अनुरोध लंबित है। डॉक्टर और समय की पुष्टि के लिए हमारी टीम आपसे संपर्क करेगी।",
   "Please reach the hospital 15 minutes before your confirmed slot. Carry previous reports and prescriptions, if any.": "कृपया पुष्ट समय से 15 मिनट पहले अस्पताल पहुँचें। पुरानी रिपोर्ट और पर्चे साथ लाएँ।",
-  "This is an appointment request, not a confirmed slot. Please wait for our team to confirm the doctor and time before your visit.": "यह अपॉइंटमेंट अनुरोध है, समय की पुष्टि अभी नहीं हुई है। अस्पताल आने से पहले हमारी टीम द्वारा डॉक्टर और समय की पुष्टि का इंतज़ार करें।"
+  "This is an appointment request, not a confirmed slot. Please wait for our team to confirm the doctor and time before your visit.": "यह अपॉइंटमेंट अनुरोध है, समय की पुष्टि अभी नहीं हुई है। अस्पताल आने से पहले हमारी टीम द्वारा डॉक्टर और समय की पुष्टि का इंतज़ार करें।",
+  "Token number": "टोकन नंबर",
+  "Gender and age": "लिंग और उम्र",
+  "Visit and payment": "परामर्श और भुगतान",
+  "What happens next": "आगे क्या होगा",
+  "Our team will contact you to confirm the doctor and time.": "डॉक्टर और समय की पुष्टि के लिए हमारी टीम आपसे संपर्क करेगी।",
+  "Our team calls you on your mobile number.": "हमारी टीम आपके मोबाइल नंबर पर कॉल करेगी।",
+  "We confirm your doctor and time.": "हम डॉक्टर और समय की पुष्टि करेंगे।",
+  "You visit the hospital and pay at the counter.": "आप अस्पताल आएँ और काउंटर पर भुगतान करें।",
+  "Print or save as PDF": "प्रिंट करें या पीडीएफ सेव करें",
+  "Fee confirmed at hospital": "शुल्क अस्पताल में बताया जाएगा",
+  "Please reach the hospital 15 minutes before your confirmed slot.": "अपने पुष्ट समय से 15 मिनट पहले अस्पताल पहुँचें।",
+  "Carry previous reports and prescriptions, if any.": "पुरानी रिपोर्ट और पर्चे साथ लाएँ।",
+  "Medical emergency?": "चिकित्सा आपातकाल?",
+  "Do not wait for confirmation. Go to the nearest emergency department or call 112 now.": "पुष्टि का इंतज़ार न करें। नज़दीकी आपातकालीन विभाग जाएँ या अभी 112 पर कॉल करें।"
 }

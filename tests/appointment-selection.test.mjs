@@ -49,13 +49,14 @@ test('an appointment cannot be sent with neither speciality nor doctor',async()=
   const h=await harness();await h.submit();assert.equal(h.sent.length,0);
 });
 
-test('saved requests stay pending without explicit confirmation and do not show a token',async()=>{
+test('saved requests stay pending even when the backend supplies a token',async()=>{
   for(const responseData of [{id:1,status:'pending',token_number:12},{id:2},{id:3,status:'confirmed'}]){
     const h=await harness({responseData});h.node('pSpec').value='3';await h.submit();
     assert.equal(h.node('query:.ty-head h2').textContent,'Appointment request received');
-    assert.equal(h.node('token-box').hidden,true);
-    assert.match(h.node('query:.ty-note').textContent,/not a confirmed slot/);
-    assert.match(h.node('dlAppt').innerHTML,/Pending confirmation/);
+    assert.equal(h.node('tyToken').textContent,responseData.token_number==null?'To be assigned':String(responseData.token_number));
+    assert.equal(h.node('tyStatus').textContent,'Pending confirmation');
+    assert.equal(h.node('tyDoctor').textContent,'To be assigned');
+    assert.match(h.node('tyNextSteps').innerHTML,/We confirm your doctor and time/);
     assert(h.node('thanksView').classList.contains('d-none')===false);
   }
 });
@@ -64,9 +65,20 @@ test('only an explicitly confirmed response with assigned doctor and time shows 
   const h=await harness({responseData:{id:1,status:'confirmed',doctor_id:7,start:'10:00',token_number:12}});
   h.node('pSpec').value='3';await h.submit();
   assert.equal(h.node('query:.ty-head h2').textContent,'Appointment confirmed');
-  assert.equal(h.node('token-box').hidden,false);
+  assert.equal(h.node('tyStatus').textContent,'Confirmed appointment');
   assert.equal(h.node('tyToken').textContent,'12');
-  assert.match(h.node('query:.ty-note').textContent,/15 minutes/);
+  assert.match(h.node('tyNextSteps').innerHTML,/15 minutes/);
+});
+
+test('thank-you receipt maps backend token and fee and shows emergency guidance only for emergency visits',async()=>{
+  const h=await harness({responseData:{id:25,status:'pending',token_number:'ARSH-025',consultation_fee:1500,type:'Emergency',doctor_name:'Backend Doctor'}});
+  h.node('pSpec').value='3';await h.submit();
+  assert.equal(h.node('tyToken').textContent,'ARSH-025');
+  assert.equal(h.node('tyDoctor').textContent,'Backend Doctor');
+  assert.equal(h.node('tyFee').textContent,'₹1,500 (Pay at hospital)');
+  assert.equal(h.node('tyEmergency').hidden,false);
+  assert.equal(h.node('tyPatientName').textContent,'Example Patient');
+  assert.equal(h.node('tyStatus').textContent,'Pending confirmation');
 });
 
 test('a rejected booking never opens a pending or confirmed success screen',async()=>{
@@ -93,7 +105,7 @@ test('booking idempotency key is random, stable on retry and renewed for changed
 test('rendered patient fields preserve required name, mobile and age and original gender codes',()=>{
   const swc=require('next/dist/build/swc'),m={exports:{}};
   const code=swc.transformSync(fs.readFileSync('lib/appointment-page.ts','utf8'),{filename:'appointment-page.ts',jsc:{parser:{syntax:'typescript'}},module:{type:'commonjs'}}).code;
-  new Function('module','exports',code)(m,m.exports);
+  new Function('require','module','exports',code)(name=>name==='@/content/appointment-thank-you.json'?JSON.parse(fs.readFileSync('content/appointment-thank-you.json','utf8')):require(name),m,m.exports);
   const body=m.exports.renderAppointmentBody(JSON.parse(fs.readFileSync('content/book-appointment.json','utf8')).body);
   for(const id of ['pName','pMobile','pAge'])assert.match(body,new RegExp(`<input[^>]*id="${id}"[^>]*required`));
   for(const id of ['pSpec','pDoc','pGender'])assert(!new RegExp(`<select[^>]*id="${id}"[^>]*required`).test(body));

@@ -106,20 +106,32 @@ $("pMobile").addEventListener("input",event=>{event.target.value=event.target.va
 dateInput.min=today();
 
 function messageBox(text,isError){let box=$("bookingMessage");if(!box){box=document.createElement("div");box.id="bookingMessage";box.setAttribute("role","status");form.prepend(box);}box.className=`alert ${isError?"alert-danger":"alert-success"} mb-3`;box.textContent=window.ArshI18n.t(text);box.scrollIntoView({behavior:"smooth",block:"center"});}
-function row(label,value){return `<div class="r"><span>${esc(label)}</span><span>${esc(value||"-")}</span></div>`;}
 function showThanks(response,request){
   const data=response.data||response,bookingId=data.booking_id||data.bookingId||data.appointment_id||data.id||"Request received",token=data.token_number??data.token??data.token_no;
   const doctorId=data.doctor_id||request.doctor_id,start=data.start||request.start;
   const confirmed=String(data.status||"").toLowerCase()==="confirmed"&&Boolean(doctorId&&start);
-  const status=confirmed?"Confirmed appointment":"Pending confirmation";
+  const doctor=doctors.find(d=>String(d.id)===String(doctorId));
+  const t=window.ArshI18n.t,set=(id,value)=>{$(id).textContent=String(value??"—");};
   currentBooking={...request,...data,booking_id:bookingId,token_number:token};
-  $("thanksView").querySelector('.ty-head h2').textContent=window.ArshI18n.t(confirmed?"Appointment confirmed":"Appointment request received");
-  $("tyToken").textContent=token==null?"":String(token);$("tyToken").closest('.token').hidden=!confirmed||token==null;
-  $("tyMsg").textContent=`${window.ArshI18n.t("Appointment reference")}: ${bookingId}. ${window.ArshI18n.t(confirmed?"Your doctor and time slot are confirmed.":"Your request is pending. Our team will contact you to confirm the doctor and time.")}`;
-  $("thanksView").querySelector('.ty-note').textContent=window.ArshI18n.t(confirmed?"Please reach the hospital 15 minutes before your confirmed slot. Carry previous reports and prescriptions, if any.":"This is an appointment request, not a confirmed slot. Please wait for our team to confirm the doctor and time before your visit.");
-  $("dlPatient").innerHTML=window.ArshI18n.html(row("Patient name / मरीज़ का नाम",request.name)+row("Mobile / मोबाइल","+91 "+request.phone)+row("Gender / लिंग",request.gender)+row("Age / उम्र",request.age+" years"));
-  $("dlAppt").innerHTML=window.ArshI18n.html(row("Status",status)+row("Speciality / विभाग",specialities.find(s=>String(s.id)===String(data.speciality_id||request.speciality_id))?.name)+row("Doctor / डॉक्टर",doctors.find(d=>String(d.id)===String(doctorId))?.name||data.doctor_name||"To be assigned")+row("Date / तारीख",formatDate(data.date||request.date))+row(confirmed?"Time slot":"Preferred time",start?formatTime(start):"To be assigned")+row("Visit type / परामर्श का प्रकार",request.type)+row("Appointment reference / अनुरोध संख्या",bookingId));
-  $("dlPay").innerHTML=window.ArshI18n.html(row("Payment method / भुगतान का तरीका","Pay at hospital / अस्पताल में भुगतान")+row("Consultation fee / परामर्श शुल्क",inr(selectedFee())));
+  $("thanksView").querySelector('.ty-head h2').textContent=t(confirmed?"Appointment confirmed":"Appointment request received");
+  set("tyToken",token==null||token===""?t("To be assigned"):token);
+  set("tyStatus",t(confirmed?"Confirmed appointment":"Pending confirmation"));
+  set("tyMsg",`${t("Appointment reference")}: ${bookingId}. ${t(confirmed?"Your doctor and time slot are confirmed.":"Our team will contact you to confirm the doctor and time.")}`);
+  set("tyDoctor",data.doctor_name||doctor?.name||t("To be assigned"));
+  set("tyDate",formatDate(data.date||request.date));
+  set("tyTime",start?formatTime(start):t("To be assigned"));
+  set("tyPatientName",data.name||request.name);
+  const phone=String(data.phone||request.phone||"");set("tyMobile",phone.startsWith("+")?phone:`+91 ${phone}`);
+  const gender=data.gender??request.gender,age=data.age??request.age;
+  set("tyGenderAge",[gender?t(gender):"",age!=null?`${age} ${t("years")}`:""].filter(Boolean).join(", ")||"—");
+  set("tySpeciality",data.speciality_name||specialities.find(s=>String(s.id)===String(data.speciality_id||request.speciality_id))?.name||"—");
+  set("tyVisitType",t(data.type||request.type));
+  const fee=data.consultation_fee??selectedFee();
+  set("tyFee",fee!=null&&fee!==""&&Number.isFinite(Number(fee))&&Number(fee)>=0?`${inr(fee)} (${t("Pay at hospital")})`:t("Fee confirmed at hospital"));
+  $("tyEmergency").hidden=String(data.type||request.type).toLowerCase()!=="emergency";
+  const steps=confirmed?["Please reach the hospital 15 minutes before your confirmed slot.","Carry previous reports and prescriptions, if any.","You visit the hospital and pay at the counter."]:["Our team calls you on your mobile number.","We confirm your doctor and time.","You visit the hospital and pay at the counter."];
+  $("tyNextSteps").innerHTML=steps.map(step=>`<li>${esc(t(step))}</li>`).join("");
+  document.querySelector(".page-hero")?.classList.add("d-none");
   $("thanksView").classList.remove("d-none");$("bookView").classList.add("d-none");window.scrollTo({top:0,behavior:"smooth"});
 }
 form.addEventListener("submit",async event=>{
@@ -136,7 +148,7 @@ form.addEventListener("submit",async event=>{
   catch(error){if(error?.name==="AbortError")return;messageBox(error.message||"Appointment could not be saved. Please try again or call the hospital. / अनुरोध नहीं भेजा जा सका। दोबारा कोशिश करें या अस्पताल से संपर्क करें।",true);}
   finally{button.disabled=false;button.innerHTML=window.ArshI18n.html(old);}
 });
-$("newBooking").addEventListener("click",()=>{currentBooking=null;submissionKey="";submissionPayload="";form.reset();form.classList.remove("was-validated");$("bookingMessage")?.remove();specSel.value="";loadDoctors().catch(()=>{docSel.disabled=true;});dateInput.min=today();dateInput.value="";renderConsultationOptions(true);renderSlots();updateSummary();$("thanksView").classList.add("d-none");$("bookView").classList.remove("d-none");window.scrollTo({top:0,behavior:"smooth"});});
+$("newBooking").addEventListener("click",()=>{document.querySelector(".page-hero")?.classList.remove("d-none");currentBooking=null;submissionKey="";submissionPayload="";form.reset();form.classList.remove("was-validated");$("bookingMessage")?.remove();specSel.value="";loadDoctors().catch(()=>{docSel.disabled=true;});dateInput.min=today();dateInput.value="";renderConsultationOptions(true);renderSlots();updateSummary();$("thanksView").classList.add("d-none");$("bookView").classList.remove("d-none");window.scrollTo({top:0,behavior:"smooth"});});
 
 async function init(){
   try{

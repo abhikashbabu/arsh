@@ -1,3 +1,5 @@
+import thankYou from "@/content/appointment-thank-you.json";
+
 const hi = (text: string) => `<span lang="hi">${text}</span>`;
 const mixed = (english: string, hindi: string) => `${english} / ${hi(hindi)}`;
 
@@ -57,10 +59,19 @@ export function renderAppointmentBody(body: string) {
     .replace(/(<select\b[^>]*id="pGender") required/, "$1");
   body = body.replace('<div class="fhead"><span class="step-no">2</span>', '<p class="slot-hint">Choose a speciality or a doctor. / विभाग या डॉक्टर में से कोई एक चुनें।</p><div class="fhead"><span class="step-no">2</span>');
   for (const [value, hindi] of [["Male", "पुरुष"], ["Female", "महिला"], ["Other", "अन्य"]]) body = body.replace(`<option>${value}</option>`, `<option value="${value}">${value} / ${hindi}</option>`);
-  return body.replace('Choose your speciality or doctor, pick a time slot and pay online. You will get a token number right away.', 'Choose your doctor, check live availability and request an appointment. Pay the consultation fee at the hospital.');
+  return body.replace('Choose your speciality or doctor, pick a time slot and pay online. You will get a token number right away.', 'Choose your doctor, check live availability and request an appointment. Pay the consultation fee at the hospital.').replace('<!--ARSH:APPOINTMENT_THANK_YOU-->', thankYou.body);
 }
 
 export const appointmentPageCss = `
+${thankYou.css}
+.source-page-book-appointment:has(#thanksView:not(.d-none)) .main-pull{margin-top:0;padding-top:24px}
+.source-page-book-appointment #thanksView [hidden]{display:none!important}
+.source-page-book-appointment #thanksView .ty{width:100%;max-width:680px}
+.source-page-book-appointment #thanksView .ty-head h2{color:#fff;border:0;padding:0;margin:0;font-size:21px;line-height:1.3}
+.source-page-book-appointment #thanksView .ty-head{text-align:left}
+.source-page-book-appointment #thanksView .ty-badge{max-width:100%}
+.source-page-book-appointment #thanksView .ty dd{min-width:0}
+@media(max-width:560px){.source-page-book-appointment #thanksView .ty{margin:12px 0}.source-page-book-appointment #thanksView .ty-head h2{font-size:19px}}
 .source-page-book-appointment .page-hero{text-align:center}
 .source-page-book-appointment .page-hero h1{margin-inline:auto;line-height:1.2}
 .source-page-book-appointment .page-hero p{max-width:46rem;margin-inline:auto}

@@ -721,5 +721,19 @@
   "Your doctor and time slot are confirmed.": "Your doctor and time slot are confirmed.",
   "Your request is pending. Our team will contact you to confirm the doctor and time.": "Your request is pending. Our team will contact you to confirm the doctor and time.",
   "Please reach the hospital 15 minutes before your confirmed slot. Carry previous reports and prescriptions, if any.": "Please reach the hospital 15 minutes before your confirmed slot. Carry previous reports and prescriptions, if any.",
-  "This is an appointment request, not a confirmed slot. Please wait for our team to confirm the doctor and time before your visit.": "This is an appointment request, not a confirmed slot. Please wait for our team to confirm the doctor and time before your visit."
+  "This is an appointment request, not a confirmed slot. Please wait for our team to confirm the doctor and time before your visit.": "This is an appointment request, not a confirmed slot. Please wait for our team to confirm the doctor and time before your visit.",
+  "Token number": "Token number",
+  "Gender and age": "Gender and age",
+  "Visit and payment": "Visit and payment",
+  "What happens next": "What happens next",
+  "Our team will contact you to confirm the doctor and time.": "Our team will contact you to confirm the doctor and time.",
+  "Our team calls you on your mobile number.": "Our team calls you on your mobile number.",
+  "We confirm your doctor and time.": "We confirm your doctor and time.",
+  "You visit the hospital and pay at the counter.": "You visit the hospital and pay at the counter.",
+  "Print or save as PDF": "Print or save as PDF",
+  "Fee confirmed at hospital": "Fee confirmed at hospital",
+  "Please reach the hospital 15 minutes before your confirmed slot.": "Please reach the hospital 15 minutes before your confirmed slot.",
+  "Carry previous reports and prescriptions, if any.": "Carry previous reports and prescriptions, if any.",
+  "Medical emergency?": "Medical emergency?",
+  "Do not wait for confirmation. Go to the nearest emergency department or call 112 now.": "Do not wait for confirmation. Go to the nearest emergency department or call 112 now."
 }

@@ -17,7 +17,8 @@ will not save until the backend supports the contract below.
 - Return `status: "pending"` for such saved requests. Return `status: "confirmed"`
   only after a doctor and a real slot are assigned and confirmed, with `doctor_id`
   and `start` in the response. The frontend defaults to pending when confirmation
-  is absent; it hides the token and confirmed-visit instructions for pending requests.
+  is absent. A server-issued token can be shown for a pending request with a clear
+  Pending confirmation badge; it is never treated as proof of a confirmed slot.
 - Compute fees and booking status on the server, including the speciality-only case.
 - Update persistence requirements as well as request validation if existing database
   columns require a doctor, gender or slot.
@@ -25,3 +26,16 @@ will not save until the backend supports the contract below.
 The frontend continues using the same appointments endpoint and canonical IDs,
 gender values, consultation type and consent codes. It does not create an enquiry
 instead of an appointment, or invent a doctor/slot to bypass validation.
+
+## Successful POST response for the thank-you card
+
+Return the saved record from the same POST, including the server-generated token:
+
+```json
+{"ok":true,"data":{"id":123,"token_number":"ARSH-0123","status":"pending","doctor_id":null,"doctor_name":null,"speciality_id":3,"speciality_name":"Orthopaedics","date":"2027-01-03","start":null,"name":"Patient name","phone":"Patient phone","gender":null,"age":26,"type":"Normal","consultation_fee":null}}
+```
+
+Generate and persist `token_number` on the backend, including for pending requests
+if those have tokens. An idempotent retry must return the same saved record/token.
+Only use `confirmed` when a doctor and slot are actually confirmed. The frontend
+reads the returned token and never generates a token itself.
