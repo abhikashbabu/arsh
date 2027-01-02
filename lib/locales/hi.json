@@ -771,5 +771,10 @@
   "View appointment details": "अपॉइंटमेंट की जानकारी देखें",
   "Back to appointments": "अपॉइंटमेंट सूची पर वापस जाएँ",
   "Loading appointment details…": "अपॉइंटमेंट की जानकारी लोड हो रही है…",
-  "Appointment details are currently unavailable. Please try again later.": "अपॉइंटमेंट की पूरी जानकारी अभी उपलब्ध नहीं है। कुछ देर बाद कोशिश करें।"
+  "Appointment details are currently unavailable. Please try again later.": "अपॉइंटमेंट की पूरी जानकारी अभी उपलब्ध नहीं है। कुछ देर बाद कोशिश करें।",
+  "Your booking at a glance": "आपके अपॉइंटमेंट की जानकारी",
+  "Find every visit linked to your mobile number.": "अपने मोबाइल नंबर से जुड़े सभी अपॉइंटमेंट देखें।",
+  "View your appointment receipt": "अपॉइंटमेंट की रसीद देखें",
+  "Open a booking to see its details and print your receipt.": "पूरी जानकारी और रसीद प्रिंट करने के लिए अपॉइंटमेंट खोलें।",
+  "Our patient care team is here to help.": "हमारी मरीज सहायता टीम आपकी मदद के लिए उपलब्ध है।"
 }

@@ -62,31 +62,38 @@ export default function AppointmentStatus() {
     return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString(language === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "short", year: "numeric" });
   };
   const statusLabel = (value: string) => t(({ pending: "Pending confirmation", confirmed: "Confirmed appointment", cancelled: "Cancelled", completed: "Completed" } as Record<string, string>)[String(value).toLowerCase()] || value);
+  const statusTone = (value: string) => ({ pending: styles.pending, confirmed: styles.confirmed, cancelled: styles.cancelled, completed: styles.completed } as Record<string, string>)[String(value).toLowerCase()] || styles.neutral;
+  const dateParts = (value?: string | null) => {
+    const date = value ? new Date(`${value.slice(0, 10)}T00:00:00`) : null;
+    return date && !Number.isNaN(date.getTime()) ? { day: date.toLocaleDateString(language === "hi" ? "hi-IN" : "en-IN", { day: "2-digit" }), month: date.toLocaleDateString(language === "hi" ? "hi-IN" : "en-IN", { month: "short" }) } : null;
+  };
 
   return <main className={`api-content-page ${styles.page}`}>
-    <section className={styles.hero}><div className={`wrap ${styles.wrap}`}><span className={styles.kicker}>{t("Patient care")}</span><h1>{t("Appointment Status")}</h1><p>{t("Enter your mobile number to view your past and upcoming appointment status.")}</p></div></section>
+    <section className={styles.hero}><div className={`wrap ${styles.wrap} ${styles.heroInner}`}><div><span className={styles.kicker}><span />{t("Patient care")}</span><h1>{t("Appointment Status")}</h1><p>{t("Enter your mobile number to view your past and upcoming appointment status.")}</p><div className={styles.heroTags}><span><i className="bi bi-ticket-perforated" aria-hidden="true" />{t("Token number")}</span><span><i className="bi bi-calendar2-check" aria-hidden="true" />{t("Appointment details")}</span></div></div><div className={styles.heroArt} aria-hidden="true"><div className={styles.artTop}><span>ARSH</span><i className="bi bi-calendar2-week" /></div><div className={styles.artRow}><i className="bi bi-check2" /><span /></div><div className={styles.artRow}><i className="bi bi-clock" /><span /></div><div className={styles.artRow}><i className="bi bi-ticket-perforated" /><span /></div></div></div></section>
     <section className={`wrap ${styles.wrap} ${styles.content}`}>
       {selected ? <AppointmentHistoryReceipt appointment={selected} phone={searchedPhone} busy={busy} error={detailError} back={backToList} reload={() => void details(selected)} /> : <><div className={styles.card} aria-busy={busy}>
-        <div className={styles.heading}><i className="bi bi-calendar2-check" aria-hidden="true" /><div><h2>{t("Find your appointments")}</h2><p>{t("Use the mobile number entered when booking your appointment.")}</p></div></div>
-        {error && <p className={styles.error} role="alert">{t(error)}</p>}
-        <form onSubmit={search} className={styles.form}>
-          <label htmlFor="status-phone">{t("Mobile number")}</label><div className={styles.phone}><span>+91</span><input id="status-phone" type="tel" inputMode="numeric" autoComplete="tel-national" required pattern="[6-9][0-9]{9}" maxLength={10} value={phone} onChange={event => { setPhone(event.target.value.replace(/\D/g, "").slice(0, 10)); setSearchedPhone(""); setRecords([]); setPage(0); setMore(false); setError(""); }} placeholder={t("10-digit mobile number")} disabled={busy} /></div>
-          <button className={styles.primary} disabled={busy}>{t(busy ? "Please wait…" : "View appointment status")}</button>
-        </form>
+        <div className={styles.searchGrid}><div className={styles.lookupPanel}>
+          <div className={styles.heading}><i className="bi bi-phone" aria-hidden="true" /><div><h2>{t("Find your appointments")}</h2><p>{t("Use the mobile number entered when booking your appointment.")}</p></div></div>
+          {error && <p className={styles.error} role="alert">{t(error)}</p>}
+          <form onSubmit={search} className={styles.form}>
+            <label htmlFor="status-phone">{t("Mobile number")}</label><div className={styles.phone}><span>+91</span><input id="status-phone" type="tel" inputMode="numeric" autoComplete="tel-national" required pattern="[6-9][0-9]{9}" maxLength={10} value={phone} onChange={event => { setPhone(event.target.value.replace(/\D/g, "").slice(0, 10)); setSearchedPhone(""); setRecords([]); setPage(0); setMore(false); setError(""); }} placeholder={t("10-digit mobile number")} disabled={busy} /></div>
+            <button className={styles.primary} disabled={busy}><span>{t(busy ? "Please wait…" : "View appointment status")}</span><i className={`bi bi-${busy ? "hourglass-split" : "arrow-right"}`} aria-hidden="true" /></button>
+          </form>
+        </div><aside className={styles.guide}><h3>{t("Your booking at a glance")}</h3><ul><li><i className="bi bi-clock-history" aria-hidden="true" /><div><strong>{t("Past and upcoming appointments")}</strong><span>{t("Find every visit linked to your mobile number.")}</span></div></li><li><i className="bi bi-receipt" aria-hidden="true" /><div><strong>{t("View your appointment receipt")}</strong><span>{t("Open a booking to see its details and print your receipt.")}</span></div></li></ul></aside></div>
         {searchedPhone && <>
-          <div className={styles.actions}><span>{t("Past and upcoming appointments")}</span><button type="button" onClick={clear}>{t("Close and clear details")}</button></div>
-          {records.length === 0 && <p className={styles.empty}>{t("No appointments were found for this mobile number.")}</p>}
+          <div className={styles.actions}><h2>{t("Your appointments")}</h2><button type="button" onClick={clear}><i className="bi bi-x-circle" aria-hidden="true" /> {t("Close and clear details")}</button></div>
+          {records.length === 0 && <div className={styles.empty}><i className="bi bi-calendar2-x" aria-hidden="true" /><p>{t("No appointments were found for this mobile number.")}</p></div>}
           <div className={styles.list}>{records.map(item => <article key={item.id} className={styles.appointment}>
-            <div className={styles.recordHead}><strong>{item.token_number || `#${item.id}`}</strong><span className={styles.badge}>{statusLabel(item.status)}</span></div>
+            <div className={styles.dateTile} aria-hidden="true">{dateParts(item.date) ? <><strong>{dateParts(item.date)!.day}</strong><span>{dateParts(item.date)!.month}</span></> : <i className="bi bi-calendar2" />}</div>
+            <div className={styles.recordBody}><div className={styles.recordHead}><div><small>{t("Token number")}</small><strong>{item.token_number || `#${item.id}`}</strong></div><span className={`${styles.badge} ${statusTone(item.status)}`}><span />{statusLabel(item.status)}</span></div>
             <dl className={styles.details}>
-              <div><dt>{t("Date")}</dt><dd>{dateLabel(item.date)}</dd></div><div><dt>{t("Time slot")}</dt><dd>{item.start ? item.start.slice(0, 5) : t("To be assigned")}</dd></div>
-
-            </dl>
-            <button id={`status-view-${item.id}`} type="button" className={styles.viewButton} onClick={() => void details(item)} disabled={busy}>{t("View appointment details")} →</button>
+              <div><dt><i className="bi bi-calendar3" aria-hidden="true" /> {t("Date")}</dt><dd>{dateLabel(item.date)}</dd></div><div><dt><i className="bi bi-clock" aria-hidden="true" /> {t("Time slot")}</dt><dd>{item.start ? item.start.slice(0, 5) : t("To be assigned")}</dd></div>
+            </dl></div>
+            <button id={`status-view-${item.id}`} type="button" className={styles.viewButton} onClick={() => void details(item)} disabled={busy}><span>{t("View appointment details")}</span><i className="bi bi-arrow-right" aria-hidden="true" /></button>
           </article>)}</div>
           {more && <button className={styles.primary} disabled={busy} onClick={() => void history(searchedPhone, page + 1)}>{t(busy ? "Please wait…" : "Load more appointments")}</button>}
         </>}
-        <p className={styles.help}>{t("Need help?")} <a href="tel:+919262260554">{t("Call the hospital")} +91 92622 60554</a></p>
+        <div className={styles.help}><i className="bi bi-headset" aria-hidden="true" /><div><strong>{t("Need help?")}</strong><p>{t("Our patient care team is here to help.")}</p></div><a href="tel:+919262260554"><i className="bi bi-telephone" aria-hidden="true" /> +91 92622 60554</a></div>
       </div><Link className={styles.book} href="/book-appointment">{t("Book Appointment")} →</Link></>}
     </section>
   </main>;
